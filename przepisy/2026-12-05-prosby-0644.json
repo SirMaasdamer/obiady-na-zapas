@@ -1,0 +1,8 @@
+{
+  "opis": "Przepisy na życzenie: wynik prośby o ciasto maślankowe (nie jest daniem obiadowym)",
+  "products": [],
+  "recipes": [],
+  "prosby": [
+    { "id": "588bcff2-e019-46de-bd1e-368de4ab7750", "status": "blad", "note": "Link prowadzi do przepisu na ciasto maślankowe z owocami, a to nie jest danie obiadowe. Wklej link do przepisu na obiad." }
+  ]
+}
