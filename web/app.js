@@ -18,12 +18,12 @@ const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
 const visible = r => !S.hh[r.id]?.removed; // wszystkie przepisy z bazy, poza usuniętymi przez dom
 const activeRecipes = () => Object.values(S.recipes).filter(visible);
 const ui = {
-  tab: 'przepisy', listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
+  tab: 'dzis', tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
   portions: lsGet('portions', 8), trip: lsGet('trip', 8), plan: null, sheet: null,
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
@@ -138,6 +138,9 @@ const TABLES = {
   recipe_requests: q => q.select('*').order('created_at', { ascending: false }).limit(50),
   hh_members: q => q.select('id,name,device,created_at,last_seen').order('created_at'),
   hh_aliases: q => q.select('raw,name,category,updated_at').order('raw'),
+  hh_task_lists: q => q.select('*').order('position'),
+  hh_tasks: q => q.select('*').order('created_at').limit(3000),
+  hh_task_log: q => q.select('*').order('created_at', { ascending: false }).limit(500),
 };
 const ONE_PAGE = new Set(['scrape_runs', 'recipe_requests', 'hh_settings']);
 // Supabase oddaje najwyżej 1000 wierszy na zapytanie, więc większe tabele pobieramy stronami.
@@ -388,6 +391,11 @@ function renderToday() {
   $('#d-hello').textContent = ui.member ? `${hello}, ${ui.member}` : hello;
   $('#d-date').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) + (house?.name ? ' · ' + house.name : '');
   let out = readyHtml();
+  // zadania na dziś (moje i wspólne, z zaległymi)
+  const t0 = today(), dueNow = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).sort((a, b) => String(a.due).localeCompare(b.due));
+  const openN = (S.hh_tasks || []).filter(taskOpen).length;
+  if (dueNow.length || openN) out += `<div class="dcard"><h3>Twoje zadania na dziś <button class="btn sm" data-act="go" data-k="zadania">Wszystkie</button></h3>${dueNow.length ? `<div class="grp" style="box-shadow:none;margin:0 -16px">${dueNow.slice(0, 6).map(taskRow).join('')}</div>${dueNow.length > 6 ? `<div class="sub">i ${dueNow.length - 6} więcej</div>` : ''}` : '<div class="sub">Na dziś nic. Odpocznij.</div>'}</div>`;
+  else out += `<div class="dcard"><h3>Obowiązki domowe <button class="btn sm" data-act="go" data-k="zadania">Zacznij</button></h3><div class="sub">Podziel obowiązki między domowników: sprzątanie, rachunki, rośliny. Gotowe listy dodasz jednym stuknięciem.</div></div>`;
   // zakupy
   const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
   let shop = '';
@@ -419,7 +427,170 @@ function renderMore() {
   ];
   $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
 }
+/* ---------- ZADANIA DOMOWE ---------- */
+const TGROUPS = [['zalegle', 'Zaległe'], ['dzis', 'Dziś'], ['jutro', 'Jutro'], ['tydzien', 'W tym tygodniu'], ['pozniej', 'Później'], ['bez', 'Bez terminu']];
+const TEMPLATES = [
+  { name: 'Sprzątanie', icon: 'clean', tasks: [['Odkurzanie', 'w:6'], ['Łazienka', 'w:6'], ['Pranie', 'w:3,7'], ['Wyniesienie śmieci', 'w:2,5'], ['Zmiana pościeli', 'd:14'], ['Mycie lodówki', 'm:1'], ['Mycie podłóg', 'w:6']] },
+  { name: 'Rachunki', icon: 'bill', tasks: [['Czynsz', 'm:10'], ['Prąd', 'm:15'], ['Internet i telefon', 'm:20'], ['Gaz', 'm:25']] },
+  { name: 'Dom i sprzęty', icon: 'home', tasks: [['Wymiana filtra wody', 'd:90'], ['Odkamienianie czajnika', 'd:30'], ['Czyszczenie pralki', 'd:60'], ['Odczyt liczników', 'm:28'], ['Przegląd kotła', 'd:365']] },
+  { name: 'Rośliny', icon: 'leaf', tasks: [['Podlewanie kwiatów', 'w:1,4'], ['Nawożenie roślin', 'd:30']] },
+];
+const memberName = id => (S.hh_members || []).find(m => m.id === id)?.name || null;
+const myTask = t => !t.assignee || t.assignee === house?.member_id;
+const taskOpen = t => !t.done_at || t.repeat; // powtarzalne nigdy nie są „zrobione na zawsze”
+function tasksFor(filter, listId) {
+  const t0 = today();
+  return (S.hh_tasks || []).filter(t => (!listId || t.list_id === listId) && (
+    filter === 'done' ? !!t.done_at && !t.repeat :
+    !taskOpen(t) ? false :
+    filter === 'moje' ? t.assignee === house?.member_id || !t.assignee :
+    filter === 'zalegle' ? t.due && t.due < t0 : true));
+}
+function taskRow(t) {
+  const who = memberName(t.assignee), g = L.dueGroup(t.due), list = (S.hh_task_lists || []).find(l => l.id === t.list_id);
+  const bits = [];
+  if (t.done_at && !t.repeat) bits.push(`zrobione ${dPL(String(t.done_at).slice(0, 10))}${t.done_by ? ' · ' + esc(t.done_by) : ''}`);
+  else if (t.due) bits.push(`<span class="${g === 'zalegle' ? 'late' : g === 'dzis' ? 'now' : ''}">${L.dueLabel(t.due)}</span>`);
+  if (t.repeat) bits.push(esc(L.repeatLabel(t.repeat)) + (t.rotate ? ' · na zmianę' : ''));
+  if (who) bits.push(`<span class="who"><span class="face" style="background:${colorOf(who)}">${esc(who[0].toUpperCase())}</span>${esc(who)}</span>`);
+  else bits.push('ktokolwiek');
+  if (list && ui.tlist !== list.id) bits.push(esc(list.name));
+  const done = !!t.done_at && !t.repeat;
+  return `<div class="task ${done ? 'done' : ''}"><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small>${bits.join(' · ')}</small></button><span></span></div>`;
+}
+function renderTasks() {
+  const lists = [...(S.hh_task_lists || [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pl'));
+  if (ui.tlist && !lists.some(l => l.id === ui.tlist)) ui.tlist = null;
+  const all = (S.hh_tasks || []).filter(taskOpen), t0 = today();
+  const late = all.filter(t => t.due && t.due < t0).length, mine = all.filter(t => t.assignee === house?.member_id && t.due && t.due <= t0).length;
+  $('#tsub').textContent = all.length ? `${all.length} otwartych${late ? ` · ${late} zaległych` : ''}${mine ? ` · ${mine} Twoich na dziś` : ''}` : 'Obowiązki domowe całego domu';
+  const F = [['moje', 'Moje i wspólne'], ['wszystkie', 'Wszystkie'], ['zalegle', 'Zaległe'], ['done', 'Zrobione']];
+  $('#tfilters').innerHTML = F.map(([k, n]) => `<button class="chip" data-act="tfilter" data-k="${k}" aria-pressed="${ui.tfilter === k}">${n}</button>`).join('');
+  $('#tlists').innerHTML = lists.length ? `<button class="chip soft" data-act="tlist" data-k="" aria-pressed="${!ui.tlist}">Wszystkie listy</button>` + lists.map(l => `<button class="chip soft" data-act="tlist" data-k="${esc(l.id)}" aria-pressed="${ui.tlist === l.id}">${esc(l.name)}</button>`).join('') + `<button class="chip soft" data-act="tlist-new">Listy…</button>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
+  const box = $('#tlist');
+  if (!(S.hh_tasks || []).length) {
+    box.innerHTML = `<div class="empty"><h3>Zacznij od gotowej listy</h3><div>Wybierz listę z typowymi obowiązkami (terminy i powtarzanie da się potem zmienić) albo wklej notatkę z obowiązkami, np. z Notatek na iPhonie.</div><div class="tpl">${TEMPLATES.map((tp, i) => `<button class="btn" data-act="tpl" data-i="${i}">${esc(tp.name)} <span class="sub">· ${tp.tasks.length} zadań</span></button>`).join('')}<button class="btn pri" data-act="task-paste">Wklej notatkę</button></div></div>`;
+    return;
+  }
+  const xs = tasksFor(ui.tfilter, ui.tlist);
+  let h = '';
+  if (ui.tfilter === 'done') {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString(), score = {};
+    for (const l of (S.hh_task_log || [])) if (l.created_at >= since && l.member) score[l.member] = (score[l.member] || 0) + 1;
+    const sc = Object.entries(score).sort((a, b) => b[1] - a[1]);
+    if (sc.length) h += `<div class="dcard"><h3>Ostatnie 30 dni</h3><div class="score">${sc.map(([n, c]) => `<span>${esc(n)}: ${c}</span>`).join('')}</div></div>`;
+    const recent = [...(S.hh_task_log || [])].sort((a, b) => String(b.created_at).localeCompare(a.created_at)).slice(0, 30);
+    h += xs.length ? `<div class="grp"><div class="grp-h"><h3>Jednorazowe zrobione</h3></div>${xs.sort((a, b) => String(b.done_at).localeCompare(a.done_at)).map(taskRow).join('')}</div>` : '';
+    if (recent.length) h += `<div class="grp"><div class="grp-h"><h3>Historia</h3></div>${recent.map(l => `<div class="task"><span class="ck on">${CHECK}</span><span class="nm"><b>${esc(l.title)}</b><small>${dPL(String(l.created_at).slice(0, 10))} · ${esc(l.member || '')}</small></span><span></span></div>`).join('')}</div>`;
+    box.innerHTML = h || `<div class="empty"><h3>Nic jeszcze nie zrobiono</h3></div>`; return;
+  }
+  for (const [g, name] of TGROUPS) {
+    const gs = xs.filter(t => L.dueGroup(t.due) === g).sort((a, b) => String(a.due).localeCompare(String(b.due)) || a.position - b.position || a.title.localeCompare(b.title, 'pl'));
+    if (gs.length) h += `<div class="grp"><div class="grp-h"><h3>${name}</h3><span class="cnt">${gs.length}</span></div>${gs.map(taskRow).join('')}</div>`;
+  }
+  h += `<div class="row" style="justify-content:center"><button class="btn sm ghost" data-act="task-paste">Wklej notatkę z obowiązkami</button></div>`;
+  box.innerHTML = h || `<div class="empty"><h3>Wszystko zrobione</h3><div>${ui.tfilter === 'moje' ? 'Nie masz nic na głowie. ' : ''}Dodaj zadanie przyciskiem „+ Zadanie”.</div></div>`;
+}
+function renderTaskBadge() {
+  const t0 = today(), n = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).length;
+  const b = $('#tbadge'); if (b) { b.hidden = !n; b.textContent = n; }
+}
+// odhaczenie: jednorazowe → zrobione; powtarzalne → następny termin (i następna osoba, jeśli „na zmianę”)
+function tickTask(id) {
+  const t = (S.hh_tasks || []).find(x => x.id === id); if (!t) return;
+  const now = new Date().toISOString(), ops = [];
+  if (t.done_at && !t.repeat) { write({ t: 'hh_tasks', kind: 'update', match: { id }, values: { done_at: null, done_by: null, updated_at: now } }, 'Przywrócono'); return; }
+  ops.push({ t: 'hh_task_log', kind: 'insert', rows: [{ id: newId(), task_id: t.id, title: t.title, member: ui.member || null, member_id: house?.member_id || null }] });
+  let msg = 'Zrobione';
+  if (t.repeat) {
+    // co N dni liczymy od wykonania; dni tygodnia i miesiąca: zrobione przed terminem przesuwa na kolejny termin po nim
+    const base = /^[wm]:/.test(t.repeat) && t.due && t.due > today() ? t.due : today();
+    const due = L.nextDue(t.repeat, base), values = { due, updated_at: now };
+    if (t.rotate) { const ms = (S.hh_members || []); if (ms.length > 1) { const i = ms.findIndex(m => m.id === t.assignee); values.assignee = ms[(i + 1) % ms.length].id; } }
+    ops.push({ t: 'hh_tasks', kind: 'update', match: { id }, values });
+    msg = `Zrobione · następnym razem ${L.dueLabel(due)}${values.assignee ? ' · ' + memberName(values.assignee) : ''}`;
+  } else ops.push({ t: 'hh_tasks', kind: 'update', match: { id }, values: { done_at: now, done_by: ui.member || null, updated_at: now } });
+  write(ops, msg);
+}
+function taskSheet() {
+  const st = ui.sheet, t = st.id ? (S.hh_tasks || []).find(x => x.id === st.id) : null;
+  const f = st.f ??= t ? { title: t.title, notes: t.notes || '', list_id: t.list_id || '', assignee: t.assignee || '', due: t.due || '', repeat: t.repeat || '', rotate: !!t.rotate } : { title: st.q || '', notes: '', list_id: ui.tlist || '', assignee: '', due: today(), repeat: '', rotate: false };
+  const lists = S.hh_task_lists || [], ms = S.hh_members || [];
+  const kind = /^w:/.test(f.repeat) ? 'w' : /^m:/.test(f.repeat) ? 'm' : /^d:(\d+)$/.test(f.repeat) ? ({ 1: 'd1', 14: 'd14' }[f.repeat.slice(2)] || 'dn') : '';
+  const wdays = /^w:/.test(f.repeat) ? f.repeat.slice(2).split(',').map(Number) : [];
+  return `<div class="sheet-head"><div><h2>${t ? 'Zadanie' : 'Nowe zadanie'}</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-taskedit" class="sec" style="gap:12px" novalidate>
+    <div class="field"><label for="te-title">Co trzeba zrobić</label><input class="input" id="te-title" maxlength="200" value="${esc(f.title)}" required></div>
+    <div class="field"><label for="te-assignee">Kto</label><select class="input" id="te-assignee"><option value="">Ktokolwiek</option>${ms.map(m => `<option value="${esc(m.id)}" ${f.assignee === m.id ? 'selected' : ''}>${esc(m.name)}${m.id === house?.member_id ? ' (Ty)' : ''}</option>`).join('')}</select></div>
+    <div class="field"><label for="te-due">Termin</label><input class="input" id="te-due" type="date" value="${esc(f.due)}"></div>
+    <div class="field"><label for="te-repeat">Powtarzanie</label><select class="input" id="te-repeat">
+      ${[['', 'Nie powtarzaj'], ['d1', 'Codziennie'], ['w', 'Co tydzień, w wybrane dni'], ['d14', 'Co 2 tygodnie'], ['m', 'Co miesiąc'], ['dn', 'Co kilka dni…']].map(([k, n]) => `<option value="${k}" ${kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    ${kind === 'w' ? `<div class="dows">${['pn', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'].map((n, i) => `<button type="button" class="chip" data-act="te-dow" data-k="${i + 1}" aria-pressed="${wdays.includes(i + 1)}">${n}</button>`).join('')}</div>` : ''}
+    ${kind === 'dn' ? `<div class="field"><label for="te-n">Co ile dni</label><input class="input" id="te-n" type="number" min="1" max="999" value="${esc(f.repeat.slice(2) || '30')}"></div>` : ''}
+    ${kind === 'm' ? `<div class="sub">Co miesiąc, ${esc(f.repeat.slice(2) || String(+(f.due || today()).slice(8, 10)))}. dnia (od daty terminu).</div>` : ''}
+    ${kind && ms.length > 1 ? `<label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="te-rotate" ${f.rotate ? 'checked' : ''} style="width:22px;height:22px"> Na zmianę: po każdym wykonaniu zadanie przechodzi na kolejnego domownika</label>` : ''}
+    <div class="field"><label for="te-list">Lista</label><select class="input" id="te-list"><option value="">Bez listy</option>${lists.map(l => `<option value="${esc(l.id)}" ${f.list_id === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="te-notes">Notatka</label><textarea class="input" id="te-notes" maxlength="1000" style="min-height:70px">${esc(f.notes)}</textarea></div>
+    <div class="row"><button class="btn pri" type="submit">${t ? 'Zapisz' : 'Dodaj zadanie'}</button>${t ? `<button type="button" class="btn ghost danger" data-act="task-del" data-id="${esc(t.id)}">Usuń</button>` : ''}</div>
+  </form>`;
+}
+function readTaskForm() {
+  const f = ui.sheet.f, g = id => $(id);
+  f.title = g('#te-title').value; f.notes = g('#te-notes').value; f.assignee = g('#te-assignee').value; f.due = g('#te-due').value; f.list_id = g('#te-list').value;
+  f.rotate = !!g('#te-rotate')?.checked;
+  const kind = g('#te-repeat').value;
+  if (!kind) f.repeat = '';
+  else if (kind === 'd1') f.repeat = 'd:1';
+  else if (kind === 'd14') f.repeat = 'd:14';
+  else if (kind === 'dn') f.repeat = 'd:' + Math.min(999, Math.max(1, +(g('#te-n')?.value) || 30));
+  else if (kind === 'm') f.repeat = 'm:' + (/^m:/.test(f.repeat) ? f.repeat.slice(2) : String(+(f.due || today()).slice(8, 10)));
+  else if (kind === 'w') { if (!/^w:/.test(f.repeat)) f.repeat = 'w:' + (((new Date((f.due || today()) + 'T12:00:00Z').getUTCDay() + 6) % 7) + 1); }
+}
+const cleanT = (s, n) => String(s || '').replace(/[<>{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function saveTask() {
+  readTaskForm(); const st = ui.sheet, f = st.f, title = cleanT(f.title, 200);
+  if (!title) return toast('Wpisz, co trzeba zrobić.');
+  const repeat = f.repeat && /^(d:[1-9]\d{0,2}|w:[1-7](,[1-7]){0,6}|m:([1-9]|[12]\d|3[01]))$/.test(f.repeat) ? f.repeat : null;
+  const v = { title, notes: cleanT(f.notes, 1000) || null, assignee: f.assignee || null, due: f.due || (repeat ? today() : null), repeat, rotate: !!(repeat && f.rotate), list_id: f.list_id || null, updated_at: new Date().toISOString() };
+  if (st.id) write({ t: 'hh_tasks', kind: 'update', match: { id: st.id }, values: v }, 'Zapisano');
+  else write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), ...v, done_at: null, done_by: null, position: 0, created_by: ui.member || null }] }, 'Dodano zadanie');
+  closeSheet();
+}
+function tlistSheet() {
+  const lists = S.hh_task_lists || [];
+  return `<div class="sheet-head"><div><h2>Listy zadań</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-tlist" class="row" style="flex-wrap:nowrap"><input class="input" id="tl-name" maxlength="60" placeholder="Nowa lista, np. Ogród, Auto" autocomplete="off"><button class="btn pri" type="submit">Dodaj</button></form>
+  ${lists.length ? `<div class="sec"><h4>Wasze listy</h4><div class="grp">${lists.map(l => `<div class="item"><span></span><div class="nm"><b>${esc(l.name)}</b><small>${(S.hh_tasks || []).filter(t => t.list_id === l.id && taskOpen(t)).length} otwartych zadań</small></div><div class="pr"><button class="btn sm ghost" data-act="tlist-del" data-id="${esc(l.id)}">Usuń</button></div></div>`).join('')}</div></div>` : ''}
+  <div class="sec"><h4>Gotowe listy</h4><div class="tpl">${TEMPLATES.map((tp, i) => `<button class="btn" data-act="tpl" data-i="${i}">${esc(tp.name)} <span class="sub">· ${tp.tasks.map(x => x[0]).slice(0, 3).join(', ')}…</span></button>`).join('')}</div></div>`;
+}
+function pasteSheet() {
+  const st = ui.sheet, items = L.parseNote(st.text || ''), lists = S.hh_task_lists || [];
+  return `<div class="sheet-head"><div><h2>Wklej notatkę</h2><div class="sub" style="margin-top:4px">Skopiuj notatkę z obowiązkami (np. z Notatek na iPhonie) i wklej tutaj. Każda linia stanie się zadaniem, a odhaczone pozycje trafią do zrobionych.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-paste" class="sec" style="gap:12px">
+    <textarea class="input" id="pa-text" placeholder="Odkurzanie&#10;Wynieść śmieci&#10;Zapłacić za prąd">${esc(st.text || '')}</textarea>
+    <div class="field"><label for="pa-list">Do listy</label><select class="input" id="pa-list"><option value="__new">Nowa lista z pierwszej linii</option><option value="" ${ui.tlist ? '' : 'selected'}>Bez listy</option>${lists.map(l => `<option value="${esc(l.id)}" ${ui.tlist === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+    <div class="sub" id="pa-count">${items.length ? `${items.length} pozycji` : 'Wklej tekst powyżej'}</div>
+    <button class="btn pri" type="submit">Utwórz zadania</button>
+  </form>`;
+}
+function savePaste() {
+  let items = L.parseNote($('#pa-text').value); const sel = $('#pa-list').value; if (!items.length) return toast('Wklej najpierw notatkę.');
+  const ops = []; let list = sel || null;
+  if (sel === '__new') { const name = cleanT(items[0].title, 60); items = items.slice(1); list = newId(); ops.push({ t: 'hh_task_lists', kind: 'insert', rows: [{ id: list, name, icon: null, position: (S.hh_task_lists || []).length }] }); }
+  if (!items.length) return toast('Notatka ma tylko tytuł – dopisz pod nim obowiązki.');
+  const now = new Date().toISOString();
+  ops.push({ t: 'hh_tasks', kind: 'insert', rows: items.slice(0, 200).map((x, i) => ({ id: newId(), list_id: list, title: x.title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: x.done ? now : null, done_by: x.done ? ui.member || null : null, position: i, created_by: ui.member || null, updated_at: now })) });
+  write(ops, `Dodano ${items.length} zadań`); if (list && sel === '__new') ui.tlist = list; closeSheet();
+}
+function addTemplate(i) {
+  const tp = TEMPLATES[i]; if (!tp) return; const list = newId(), now = new Date().toISOString(), t0 = today();
+  write([{ t: 'hh_task_lists', kind: 'insert', rows: [{ id: list, name: tp.name, icon: tp.icon, position: (S.hh_task_lists || []).length }] },
+    { t: 'hh_tasks', kind: 'insert', rows: tp.tasks.map(([title, repeat], j) => ({ id: newId(), list_id: list, title, notes: null, assignee: null, rotate: false, due: L.nextDue(repeat, addDaysIso(t0, -1)), repeat, done_at: null, done_by: null, position: j, created_by: ui.member || null, updated_at: now })) }], `Dodano listę „${tp.name}”`);
+}
+const addDaysIso = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
 function renderBadge() {
+  renderTaskBadge();
   const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
   const b = $('#lbadge'); b.hidden = !left; b.textContent = left;
 }
@@ -745,7 +916,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -780,9 +951,9 @@ function lookSheet() {
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
 }
 function closeSheet() { ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
-const TABS = ['dzis', 'lista', 'przepisy', 'zamrazarka', 'wiecej', 'wydatki', 'ceny'];
+const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'zamrazarka', 'wiecej', 'wydatki', 'ceny'];
 // widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
-const TAB_OF = { dzis: 'dzis', lista: 'lista', przepisy: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej' };
+const TAB_OF = { dzis: 'dzis', lista: 'lista', zadania: 'zadania', przepisy: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej' };
 function setTab(t) {
   if (t === 'kuchnia') t = lsGet('kuchnia', 'przepisy'); // zakładka Kuchnia otwiera ostatnio używany widok
   if (!TABS.includes(t)) t = 'dzis';
@@ -816,6 +987,7 @@ function renderAll() { costCache = new Map();
   renderBadge();
   if (ui.tab === 'dzis') renderToday();
   else if (ui.tab === 'wiecej') renderMore();
+  else if (ui.tab === 'zadania') renderTasks();
   else if (ui.tab === 'przepisy') { renderCats(); renderRecipes(); }
   else if (ui.tab === 'lista') renderList();
   else if (ui.tab === 'zamrazarka') renderFreezer();
@@ -839,6 +1011,18 @@ document.addEventListener('click', async e => {
     case 'req-show': { const r = (S.recipe_requests || []).find(x => x.id === d.id); lsSet('seenReq', [...lsGet('seenReq', []), d.id].slice(-50)); ui.sheet = { type: 'ask' }; drawSheet(); renderRecipes(); break; }
     case 'look': ui.sheet = { type: 'look' }; drawSheet(); break;
     case 'go': closeSheet(); setTab(d.k); break;
+    case 'task-tick': tickTask(d.id); break;
+    case 'task-new': ui.sheet = { type: 'task' }; drawSheet(); break;
+    case 'task-edit': ui.sheet = { type: 'task', id: d.id }; drawSheet(); break;
+    case 'task-del': write({ t: 'hh_tasks', kind: 'delete', match: { id: d.id } }, 'Usunięto zadanie'); closeSheet(); break;
+    case 'task-paste': ui.sheet = { type: 'paste' }; drawSheet(); break;
+    case 'te-dow': { readTaskForm(); const f = ui.sheet.f, cur = /^w:/.test(f.repeat) ? f.repeat.slice(2).split(',').map(Number) : [], k = +d.k;
+      const nx = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]; if (nx.length) f.repeat = 'w:' + nx.sort().join(','); drawSheet(); break; }
+    case 'tfilter': ui.tfilter = d.k; lsSet('tfilter', d.k); renderTasks(); break;
+    case 'tlist': ui.tlist = d.k || null; renderTasks(); break;
+    case 'tlist-new': ui.sheet = { type: 'tlistnew' }; drawSheet(); break;
+    case 'tlist-del': { const l = (S.hh_task_lists || []).find(x => x.id === d.id); if (l) { write({ t: 'hh_task_lists', kind: 'delete', match: { id: l.id } }, `Usunięto listę „${l.name}” (zadania zostały, bez listy)`); ui.tlist = null; } closeSheet(); break; }
+    case 'tpl': addTemplate(+d.i); if (ui.sheet?.type === 'tlistnew') closeSheet(); break;
     case 'set-theme': lsSet('theme', d.k); window.THEME?.apply(); drawSheet(); break;
     case 'set-accent': lsSet('accent', d.k); window.THEME?.apply(); drawSheet(); break;
     case 'only-freezer': ui.onlyFreezer = !ui.onlyFreezer; lsSet('onlyFreezer', ui.onlyFreezer); renderCats(); renderRecipes(); break;
@@ -908,6 +1092,12 @@ $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeS
 document.addEventListener('submit', async e => {
   e.preventDefault(); const id = e.target.id;
   if (id === 'f-price') savePrice();
+  else if (id === 'f-taskedit') saveTask();
+  else if (id === 'f-paste') savePaste();
+  else if (id === 'f-tlist') { const name = cleanT($('#tl-name').value, 60); if (!name) return; const tid = newId();
+    write({ t: 'hh_task_lists', kind: 'insert', rows: [{ id: tid, name, icon: null, position: (S.hh_task_lists || []).length }] }, `Dodano listę „${name}”`); ui.tlist = tid; closeSheet(); }
+  else if (id === 'f-task') { const title = cleanT($('#task-q').value, 200); if (!title) return; $('#task-q').value = ''; $('#task-q').focus();
+    write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), list_id: ui.tlist || null, title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: null, done_by: null, position: 0, created_by: ui.member || null, updated_at: new Date().toISOString() }] }, 'Dodano zadanie'); }
   else if (id === 'f-who') {
     const n = $('#w-name').value.trim().slice(0, 40), hn = $('#w-house').value.trim().slice(0, 60);
     if (n) { const changed = n !== ui.member; ui.member = n; lsSet('member', n); $('#who').textContent = n; if (changed) heartbeat(true); }
@@ -922,7 +1112,7 @@ document.addEventListener('submit', async e => {
   else if (id === 'f-budget') saveBudget();
   else if (id === 'f-join') joinHouse();
 });
-document.addEventListener('change', e => { if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
+document.addEventListener('change', e => { if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
 // stuknięcie w podpowiedź albo „Dodaj” na liście zakupów nie chowa klawiatury: przycisk nie przejmuje fokusu
 document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #f-manual button')) e.preventDefault(); });
 document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #f-manual button')) e.preventDefault(); });
@@ -1022,7 +1212,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };

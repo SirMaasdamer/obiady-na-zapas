@@ -103,3 +103,55 @@ export function pickPlan(ps, trip, chosenKey) {
   const rec = [...ps].sort((a, b) => score(a) - score(b))[0];
   return { rec, chosen: ps.find(p => p.key === chosenKey) || rec };
 }
+
+/* ---------- zadania domowe ---------- */
+// powtarzanie: d:N – co N dni od wykonania, w:1,4 – w wybrane dni tygodnia (1 = pon), m:D – co miesiąc D. dnia
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const isoDow = iso => ((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7) + 1;
+export function nextDue(repeat, done = today()) {
+  const m = /^(d|w|m):(.+)$/.exec(repeat || ''); if (!m) return null;
+  if (m[1] === 'd') return addDays(done, Math.max(1, +m[2] || 1));
+  if (m[1] === 'w') { const days = m[2].split(',').map(Number); for (let i = 1; i <= 7; i++) { const d = addDays(done, i); if (days.includes(isoDow(d))) return d; } return addDays(done, 7); }
+  const day = Math.min(31, Math.max(1, +m[2] || 1));
+  for (let k = 0; k < 3; k++) { // ten albo następny miesiąc (dzień przycięty do długości miesiąca)
+    const [y, mo] = done.split('-').map(Number), base = new Date(Date.UTC(y, mo - 1 + k, 1, 12));
+    const last = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0, 12)).getUTCDate();
+    const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), Math.min(day, last), 12)).toISOString().slice(0, 10);
+    if (d > done) return d;
+  }
+  return addDays(done, 30);
+}
+const DOW = ['pn', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'];
+export function repeatLabel(repeat) {
+  const m = /^(d|w|m):(.+)$/.exec(repeat || ''); if (!m) return '';
+  if (m[1] === 'd') { const n = +m[2]; return n === 1 ? 'codziennie' : n === 7 ? 'co tydzień' : n === 14 ? 'co 2 tygodnie' : `co ${n} dni`; }
+  if (m[1] === 'w') { const ds = m[2].split(',').map(Number).sort(); return ds.length === 7 ? 'codziennie' : 'co tydzień: ' + ds.map(d => DOW[d - 1]).join(', '); }
+  return `co miesiąc, ${m[2]}.`;
+}
+export function dueLabel(due, t = today()) {
+  if (!due) return '';
+  if (due < t) { const n = Math.round((new Date(t) - new Date(due)) / 864e5); return n === 1 ? 'wczoraj' : `${n} dni temu`; }
+  if (due === t) return 'dziś';
+  if (due === addDays(t, 1)) return 'jutro';
+  const n = Math.round((new Date(due) - new Date(t)) / 864e5);
+  return n < 7 ? new Date(due + 'T12:00:00Z').toLocaleDateString('pl-PL', { weekday: 'long', timeZone: 'UTC' }) : dPL(due);
+}
+// grupa na liście zadań
+export function dueGroup(due, t = today()) {
+  if (!due) return 'bez';
+  if (due < t) return 'zalegle';
+  if (due === t) return 'dzis';
+  if (due === addDays(t, 1)) return 'jutro';
+  if (due <= addDays(t, 7)) return 'tydzien';
+  return 'pozniej';
+}
+// wklejona notatka (np. z Notatek iOS): każda linia to zadanie; znaczniki list i pól wyboru są usuwane
+export function parseNote(text) {
+  return String(text || '').split(/\r?\n/).map(l => {
+    let s = l.trim(), done = false;
+    const box = /^(?:[-*•◦▪︎]\s*)?(?:\[( |x|X|✓)\]|[☐☑✓✔✅⬜️])\s*/.exec(s);
+    if (box) { done = /[xX✓☑✔✅]/.test(box[0]); s = s.slice(box[0].length); }
+    s = s.replace(/^(?:[-*•◦▪]|\d{1,2}[.)])\s+/, '').replace(/[<>{}]/g, ' ').replace(/\s+/g, ' ').trim();
+    return { title: s.slice(0, 200), done };
+  }).filter(x => x.title.length >= 1);
+}

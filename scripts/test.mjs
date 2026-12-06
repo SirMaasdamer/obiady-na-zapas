@@ -117,4 +117,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(R.expandName('Banany luz'), 'Banany luz', 'paragon: zwykła nazwa bez zmian');
   eq(R.aliasKey('JogRyżBelr Pistac,200g'), 'jogryzbelr pistac 200g', 'paragon: klucz skrótu');
 }
+// --- zadania domowe ---
+{
+  eq(L.nextDue('d:1', '2026-12-06'), '2026-12-07', 'zadania: codziennie');
+  eq(L.nextDue('d:90', '2026-12-06'), '2027-03-06', 'zadania: co 90 dni');
+  eq(L.nextDue('w:1,4', '2026-12-06'), '2026-12-07', 'zadania: niedziela → poniedziałek');
+  eq(L.nextDue('w:1,4', '2026-12-07'), '2026-12-10', 'zadania: poniedziałek → czwartek');
+  eq(L.nextDue('m:31', '2027-02-10'), '2027-02-28', 'zadania: 31. dzień w lutym → ostatni dzień');
+  eq(L.nextDue('m:10', '2026-12-10'), '2027-01-10', 'zadania: co miesiąc, po terminie → następny miesiąc');
+  eq(L.repeatLabel('w:1,4'), 'co tydzień: pn, czw', 'zadania: opis powtarzania');
+  eq(L.dueGroup('2026-12-01', '2026-12-06') + L.dueGroup('2026-12-07', '2026-12-06') + L.dueGroup(null), 'zaleglejutrobez', 'zadania: grupy terminów');
+  eq(JSON.stringify(L.parseNote('Zakupy\n- [ ] odkurzyć\n☑ wynieść śmieci\n• pranie\n\n1. podlać kwiaty')), JSON.stringify([{ title: 'Zakupy', done: false }, { title: 'odkurzyć', done: false }, { title: 'wynieść śmieci', done: true }, { title: 'pranie', done: false }, { title: 'podlać kwiaty', done: false }]), 'zadania: wklejona notatka');
+}
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');

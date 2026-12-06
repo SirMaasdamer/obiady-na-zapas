@@ -421,6 +421,24 @@ input,select,textarea,.input{font-size:16px!important}
 .mitem b{display:block;font-size:15.5px}
 .mitem small{display:block;color:var(--muted);font-size:12.5px}
 #dlist,#mlist{display:flex;flex-direction:column;gap:12px}
+/* zadania domowe */
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 16px;border-top:1px solid var(--line)}
+.grp .task:first-of-type{border-top:0}
+.task .nm{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;min-height:28px}
+.task .nm b{display:block;font-weight:700;font-size:15px}
+.task .nm small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.task.done .nm b{text-decoration:line-through;color:var(--muted)}
+.task .who{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}
+.task .who .face{width:18px;height:18px;font-size:10px;margin:0;border:0}
+.task .late{color:#C2410C;font-weight:700}
+.task .now{color:var(--accent);font-weight:700}
+.grp-h .cnt{font-size:12.5px;color:var(--muted);font-weight:600}
+.dows{display:flex;gap:6px;flex-wrap:wrap}
+.dows .chip{min-width:44px;justify-content:center}
+.tpl{display:grid;gap:8px}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.score span{background:var(--soft);color:var(--soft-ink);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
+textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -460,6 +478,15 @@ input,select,textarea,.input{font-size:16px!important}
   <section class="view" id="v-dzis">
     <div class="vh"><div><h1 id="d-hello">Dziś</h1><div class="sub" id="d-date"></div></div></div>
     <div id="dlist"></div>
+  </section>
+
+  <section class="view" id="v-zadania" hidden>
+    <div class="vh"><div><h1>Zadania</h1><div class="sub" id="tsub">Obowiązki domowe całego domu</div></div>
+      <button class="btn pri sm" data-act="task-new">+ Zadanie</button></div>
+    <form class="row" id="f-task" style="flex-wrap:nowrap"><input class="input" id="task-q" placeholder="Szybko dopisz zadanie…" autocomplete="off" maxlength="200"><button class="btn pri" type="submit">Dodaj</button></form>
+    <div class="chips" id="tfilters"></div>
+    <div class="chips" id="tlists"></div>
+    <div id="tlist"></div>
   </section>
 
   <section class="view" id="v-wiecej" hidden>
@@ -510,6 +537,7 @@ input,select,textarea,.input{font-size:16px!important}
 <nav class="tabs" aria-label="Sekcje"><div class="wrap">
   <button class="tab" data-tab="dzis"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Dziś</button>
   <button class="tab" data-tab="lista"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Zakupy<span class="badge" id="lbadge" hidden></span></button>
+  <button class="tab" data-tab="zadania"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Zadania<span class="badge" id="tbadge" hidden></span></button>
   <button class="tab" data-tab="kuchnia"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Kuchnia</button>
   <button class="tab" data-tab="wiecej"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Więcej</button>
 </div></nav>

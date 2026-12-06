@@ -173,6 +173,17 @@ try {
   ok(M.members.has(keyA) && rowsOf('list_items', keyA).length > 0, 'A: pozostali domownicy działają bez zmian');
   ok(await until(() => B.page.locator('#lost').isVisible(), 8000), 'B: komunikat o utracie dostępu');
 
+  /* 11b. Zadania domowe: gotowa lista, odhaczenie zadania powtarzalnego przesuwa termin i zapisuje historię */
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  await A.page.click('button.tab[data-tab="zadania"]');
+  await A.page.click('[data-act="tpl"][data-i="1"]');
+  ok(await until(() => rowsOf('hh_tasks', keyA).length === 4 && rowsOf('hh_task_lists', keyA).length === 1), 'A: lista „Rachunki” z 4 zadaniami');
+  await A.page.click('[data-act="tfilter"][data-k="wszystkie"]');
+  const czynsz = () => rowsOf('hh_tasks', keyA).find(t => t.title === 'Czynsz');
+  const due0 = czynsz().due;
+  await A.page.locator('.task', { hasText: 'Czynsz' }).locator('[data-act="task-tick"]').click();
+  ok(await until(() => czynsz().due > due0 && rowsOf('hh_task_log', keyA).length === 1), 'A: odhaczony czynsz przesunięty na następny miesiąc, wpis w historii');
+
   /* 12. Paragony: PDF z tekstem, PDF z obrazkiem (OCR) – biblioteki z vendor/ pod CSP */
   const gen = await browser.newPage();
   const receiptHtml = `<pre style="font:30px/1.5 'DejaVu Sans Mono',monospace;padding:30px;margin:0;color:#000;background:#fff">BIEDRONKA
@@ -189,7 +200,7 @@ SUMA PLN                    19,74</pre>`;
   await gen.setContent(`<img src="data:image/png;base64,${png.toString('base64')}" style="width:100%">`);
   const imgPdf = await gen.pdf({ width: '800px', height: '900px' });
   await gen.close();
-  await A.page.click('[data-act="close"]');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   await A.page.click('button.tab[data-tab="wiecej"]');
   await A.page.click('[data-act="go"][data-k="wydatki"]');
   await A.page.setInputFiles('#rfile', { name: 'paragon.pdf', mimeType: 'application/pdf', buffer: textPdf });
