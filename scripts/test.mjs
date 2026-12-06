@@ -129,4 +129,23 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(L.dueGroup('2026-12-01', '2026-12-06') + L.dueGroup('2026-12-07', '2026-12-06') + L.dueGroup(null), 'zaleglejutrobez', 'zadania: grupy terminów');
   eq(JSON.stringify(L.parseNote('Zakupy\n- [ ] odkurzyć\n☑ wynieść śmieci\n• pranie\n\n1. podlać kwiaty')), JSON.stringify([{ title: 'Zakupy', done: false }, { title: 'odkurzyć', done: false }, { title: 'wynieść śmieci', done: true }, { title: 'pranie', done: false }, { title: 'podlać kwiaty', done: false }]), 'zadania: wklejona notatka');
 }
+// ---------- tablica domu i plan obiadów ----------
+{
+  const b = L.addReading(L.addReading('', '2026-11-01', 1200.5), '2026-12-01', '1290,5'.replace(',', '.'));
+  const rs = L.parseReadings(b + '\nśmieci\n2026-11-15 1250');
+  eq(!!(rs.length === 3 && rs[0].d === '2026-11-01' && rs[2].v === 1290.5), true, 'odczyty liczników: sortowanie i przecinek');
+  const s = L.meterStats(rs);
+  eq(!!(s.diff === 40.5 && s.days === 16 && Math.abs(s.perDay - 40.5 / 16) < 1e-9), true, 'zużycie od poprzedniego odczytu');
+  eq(!!(L.parseReadings(L.addReading(b, '2026-12-01', 1300)).length === 2), true, 'ten sam dzień nadpisuje odczyt');
+  let big = ''; for (let i = 0; i < 400; i++) big = L.addReading(big, L.addDays('2020-01-01', i), 100000 + i);
+  eq(!!(big.length <= 3900 && L.parseReadings(big).at(-1).v === 100399), true, 'długa historia odczytów: wypadają najstarsze');
+  eq(!!(L.meterStats([{ d: '2026-01-01', v: 1 }]).diff === null), true, 'jeden odczyt: brak zużycia');
+  const days = L.weekDays('2026-12-28', 7);
+  eq(!!(days.length === 7 && days[4] === '2027-01-01'), true, 'dni tygodnia przez Nowy Rok');
+  eq(!!(L.dayLabel('2026-12-06', '2026-12-06') === 'Dziś' && L.dayLabel('2026-12-07', '2026-12-06') === 'Jutro'), true, 'etykiety dni');
+  const fill = L.fillFromFreezer(days, [{ day: days[0], freezer_id: 'a', servings: 2 }], [{ id: 'a', name: 'Gulasz', portions: 4, frozen_on: '2026-10-01' }, { id: 'b', name: 'Leczo', portions: 1, frozen_on: '2026-11-01' }]);
+  eq(!!(fill.length === 2 && fill[0].day === days[1] && fill[0].freezer_id === 'a' && fill[1].freezer_id === 'b' && fill[1].servings === 1), true, 'plan z zamrażarki: najstarsze pudełka, bez przekroczenia porcji');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
+

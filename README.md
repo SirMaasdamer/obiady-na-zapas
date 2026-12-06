@@ -3,7 +3,11 @@
 Aplikacja na telefon do ogarniania domu: wspólna lista zakupów z cenami z gazetek, obowiązki domowe, przepisy z zamrażarką i wydatki z paragonów. (Wcześniej: „Obiady na Zapas”; repozytorium i adres aplikacji zostały bez zmian.)
 
 - **Przepisy w kategoriach** z przelicznikiem porcji. Nowe dania dobierasz z banku przepisów albo zamawiasz u Claude.
-- **Wspólna lista zakupów** dla domowników, z wyborem najtańszego sklepu.
+- **Wspólna lista zakupów** dla domowników, z wyborem najtańszego sklepu i bazą ok. 640 produktów (jedzenie, chemia, higiena, dziecko, zwierzęta, dom).
+- **Obowiązki domowe** z podziałem między domowników, powtarzaniem i trybem „na zmianę”.
+- **Zapasy domowe:** „kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.
+- **Plan obiadów** na tydzień z zamrażarki i przepisów; brakujące składniki jednym stuknięciem na liście.
+- **Tablica domu:** Wi‑Fi, telefony, wywóz śmieci, liczniki z odczytami i zużyciem.
 - **Ceny promocyjne** Biedronki, Lidla i Kauflandu, pobierane automatycznie w poniedziałki i czwartki rano.
 - **Ulubione i „Zróbmy to”** dla każdego domownika.
 - **Zamrażarka:** ile porcji zostało i co zjeść najpierw.

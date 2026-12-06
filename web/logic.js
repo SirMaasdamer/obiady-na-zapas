@@ -106,7 +106,7 @@ export function pickPlan(ps, trip, chosenKey) {
 
 /* ---------- zadania domowe ---------- */
 // powtarzanie: d:N – co N dni od wykonania, w:1,4 – w wybrane dni tygodnia (1 = pon), m:D – co miesiąc D. dnia
-const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const isoDow = iso => ((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7) + 1;
 export function nextDue(repeat, done = today()) {
   const m = /^(d|w|m):(.+)$/.exec(repeat || ''); if (!m) return null;
@@ -154,4 +154,53 @@ export function parseNote(text) {
     s = s.replace(/^(?:[-*•◦▪]|\d{1,2}[.)])\s+/, '').replace(/[<>{}]/g, ' ').replace(/\s+/g, ' ').trim();
     return { title: s.slice(0, 200), done };
   }).filter(x => x.title.length >= 1);
+}
+
+/* ---------- tablica domu: liczniki (odczyty zapisane w treści karteczki, linia „RRRR-MM-DD wartość”) ---------- */
+export function parseReadings(body) {
+  const out = [];
+  for (const line of String(body || '').split('\n')) {
+    const m = line.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(-?\d+(?:[.,]\d+)?)$/);
+    if (m) out.push({ d: m[1], v: +m[2].replace(',', '.') });
+  }
+  return out.sort((a, b) => a.d.localeCompare(b.d));
+}
+export function addReading(body, d, v) {
+  const rs = parseReadings(body).filter(r => r.d !== d); rs.push({ d, v });
+  rs.sort((a, b) => a.d.localeCompare(b.d));
+  let lines = rs.map(r => `${r.d} ${r.v}`);
+  while (lines.join('\n').length > 3900) lines = lines.slice(1); // najstarsze odczyty wypadają
+  return lines.join('\n');
+}
+// zużycie od poprzedniego odczytu i średnio na dzień (z ostatnich dwóch odczytów)
+export function meterStats(rs) {
+  if (!rs.length) return null;
+  const last = rs[rs.length - 1], prev = rs[rs.length - 2];
+  if (!prev) return { last, prev: null, diff: null, perDay: null };
+  const days = Math.max(1, Math.round((Date.parse(last.d) - Date.parse(prev.d)) / 864e5)), diff = Math.round((last.v - prev.v) * 1000) / 1000;
+  return { last, prev, diff, days, perDay: diff / days };
+}
+/* ---------- plan obiadów ---------- */
+export function weekDays(start, n = 7) { return Array.from({ length: n }, (_, i) => addDays(start, i)); }
+export function dayLabel(iso, t0 = today()) {
+  if (iso === t0) return 'Dziś';
+  if (iso === addDays(t0, 1)) return 'Jutro';
+  const d = new Date(iso + 'T12:00:00Z');
+  return d.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^./, c => c.toUpperCase());
+}
+// puste dni tygodnia dostają najstarsze pudełka z zamrażarki (każde pudełko najwyżej tyle razy, ile ma obiadów)
+export function fillFromFreezer(days, meals, freezer, perMeal = 2) {
+  const busy = new Set(meals.map(m => m.day)), used = {};
+  for (const m of meals) if (m.freezer_id && !m.done) used[m.freezer_id] = (used[m.freezer_id] || 0) + (m.servings || perMeal);
+  const boxes = [...freezer].sort((a, b) => String(a.frozen_on || '').localeCompare(String(b.frozen_on || '')));
+  const out = [];
+  for (const day of days) {
+    if (busy.has(day)) continue;
+    const f = boxes.find(b => (b.portions || 0) - (used[b.id] || 0) >= Math.min(perMeal, b.portions || 0) && (b.portions || 0) - (used[b.id] || 0) > 0);
+    if (!f) break;
+    const n = Math.min(perMeal, (f.portions || 0) - (used[f.id] || 0));
+    used[f.id] = (used[f.id] || 0) + n;
+    out.push({ day, freezer_id: f.id, title: f.name, servings: n });
+  }
+  return out;
 }

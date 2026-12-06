@@ -439,6 +439,43 @@ input,select,textarea,.input{font-size:16px!important}
 .score{display:flex;gap:8px;flex-wrap:wrap}
 .score span{background:var(--soft);color:var(--soft-ink);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
 textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
+/* plan obiadów */
+#pllist,#stlist,#blist{display:flex;flex-direction:column;gap:12px}
+.pweek{justify-content:space-between;align-items:center}
+.pweek b{font-size:14px;color:var(--muted);font-weight:700}
+.pday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.pday.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pday.past{opacity:.6}
+.pday h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meal{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.pday h3 + .meal,.dcard .meal:first-child{border-top:0}
+.meal .nm{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit}
+.meal .nm b{display:block;font-size:15px}
+.meal .nm small{display:block;color:var(--muted);font-size:12.5px}
+.meal.done .nm b{text-decoration:line-through;color:var(--muted)}
+.pick{display:flex;flex-direction:column;gap:0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.pick button{border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;padding:10px 12px;font:inherit;min-height:48px}
+.pick button:first-child{border-top:0}
+.pick small{display:block;color:var(--muted);font-size:12.5px}
+/* zapasy */
+.stk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.grp-h + .stk{border-top:0}
+.stk b{font-weight:600;font-size:15px}
+.stk small{display:block;color:var(--muted);font-size:12.5px}
+.stk small .deal{color:var(--promo);font-weight:700}
+.stk .btn.low{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);border-color:var(--warn)}
+/* tablica domu */
+.note{border-radius:var(--r);padding:14px 16px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--nc,var(--accent))}
+.note h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.note .body{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45}
+.note .mread{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.note .mread .big{font-size:26px;font-weight:800;font-family:var(--f-mono)}
+.note .hist{font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+.note form{display:flex;gap:8px}
+[data-c="yellow"]{--nc:#E0A800}[data-c="green"]{--nc:#1F9D57}[data-c="pink"]{--nc:#E0457B}[data-c="violet"]{--nc:#6D3FE0}[data-c="blue"]{--nc:#2F5BEA}
+.swatches{display:flex;gap:8px}
+.swatches button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;background:var(--nc)}
+.swatches button[aria-pressed="true"]{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -495,7 +532,7 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   </section>
 
   <section class="view" id="v-przepisy" hidden>
-    <div class="vh"><div class="chips seg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy" aria-pressed="true">Przepisy</button><button class="chip" data-act="go" data-k="zamrazarka" aria-pressed="false">Zamrażarka</button></div><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
+    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
       <button class="btn sm" data-act="ask">+ Brakuje przepisu?</button>
       <input class="input" id="q" type="search" placeholder="Szukaj: kurczak, mielone, curry…" autocomplete="off"></div>
     <div class="chips" id="rcats"></div>
@@ -512,9 +549,31 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   </section>
 
   <section class="view" id="v-zamrazarka" hidden>
-    <div class="vh"><div class="chips seg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy" aria-pressed="false">Przepisy</button><button class="chip" data-act="go" data-k="zamrazarka" aria-pressed="true">Zamrażarka</button></div><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
+    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
     <form class="row" id="f-freeze" style="flex-wrap:nowrap"><input class="input" id="fz-name" placeholder="Pudełko spoza przepisów" autocomplete="off" maxlength="200"><input class="input" id="fz-n" type="number" min="1" max="200" value="2" style="width:72px;flex:none" aria-label="Porcje"><button class="btn pri" type="submit">Dodaj</button></form>
     <div id="flist"></div>
+  </section>
+
+  <section class="view" id="v-plan" hidden>
+    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Plan obiadów</h1><div class="sub" id="plsub">Co jemy w najbliższych dniach</div></div>
+      <div class="row"><button class="btn sm" data-act="plan-fill">Uzupełnij z zamrażarki</button><button class="btn sm" data-act="plan-shop">Brakujące → lista</button></div></div>
+    <div class="row pweek"><button class="btn sm ghost" data-act="plan-week" data-k="-1" aria-label="Poprzedni tydzień">‹</button><b id="plweek"></b><button class="btn sm ghost" data-act="plan-week" data-k="1" aria-label="Następny tydzień">›</button></div>
+    <div id="pllist"></div>
+  </section>
+
+  <section class="view" id="v-zapasy" hidden>
+    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
+    <div class="vh"><div><h1>Zapasy domowe</h1><div class="sub" id="stsub">Rzeczy, które zawsze mają być w domu</div></div></div>
+    <form class="row" id="f-stock" style="flex-wrap:nowrap"><input class="input" id="stock-q" placeholder="Dodaj: papier toaletowy, kawa…" autocomplete="off" maxlength="120"><button class="btn pri" type="submit">Dodaj</button></form>
+    <div class="sugg" id="stsugg"></div>
+    <div id="stlist"></div>
+  </section>
+
+  <section class="view" id="v-tablica" hidden>
+    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
+    <div class="vh"><div><h1>Tablica domu</h1><div class="sub">Wi‑Fi, telefony, kody i liczniki w jednym miejscu</div></div>
+      <button class="btn pri sm" data-act="note-new">+ Karteczka</button></div>
+    <div id="blist"></div>
   </section>
 
   <section class="view" id="v-ceny" hidden>

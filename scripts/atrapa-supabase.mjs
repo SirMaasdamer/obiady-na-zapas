@@ -41,7 +41,7 @@ const promoP = prices.find(x => x.store === 'b' && products.find(p => p.id === x
 Object.assign(promoP, { promo: +(promoP.regular * 0.6).toFixed(2), promo_from: day(-1), promo_to: day(3), promo_note: 'z kartą', regular_src: 'gazetka' });
 export const M = {
   houses: new Map(), // klucz → { id, name }
-  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [] },
+  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [], hh_stock: [], hh_meals: [], hh_board: [] },
   hhv: new Map(),
   members: new Map(), // klucz telefonu → { id, hh, name, device, created_at, last_seen }
   invites: new Map(), // kod → { hh, exp }
@@ -53,11 +53,14 @@ export const M = {
   },
   log: [], down: false,
 };
-const PK = { hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
+const PK = { hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
 const DEF = {
   hh_task_lists: () => ({ created_at: iso() }),
   hh_tasks: () => ({ created_at: iso(), updated_at: iso() }),
   hh_task_log: () => ({ created_at: iso() }),
+  hh_stock: () => ({ low: false, position: 0, created_at: iso(), updated_at: iso() }),
+  hh_meals: () => ({ done: false, created_at: iso() }),
+  hh_board: () => ({ kind: 'note', body: '', pinned: false, position: 0, created_at: iso(), updated_at: iso() }),
   hh_aliases: () => ({ created_at: iso(), updated_at: iso(), category: null }),
   list_items: () => ({ done: false, manual: false, pantry: false, qty: null, name: null, created_at: iso() }),
   freezer: () => ({ frozen_on: day(), created_at: iso() }),

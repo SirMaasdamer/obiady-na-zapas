@@ -184,6 +184,59 @@ try {
   await A.page.locator('.task', { hasText: 'Czynsz' }).locator('[data-act="task-tick"]').click();
   ok(await until(() => czynsz().due > due0 && rowsOf('hh_task_log', keyA).length === 1), 'A: odhaczony czynsz przesunięty na następny miesiąc, wpis w historii');
 
+  /* 11c. Zapasy domowe: „kończy się” → lista zakupów, kupione → wraca na stan */
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="go"][data-k="zapasy"]');
+  await A.page.click('[data-act="stock-starter"]');
+  ok(await until(() => rowsOf('hh_stock', keyA).length >= 15), `A: podstawowe zapasy dodane (${rowsOf('hh_stock', keyA).length})`);
+  const kawa = () => rowsOf('hh_stock', keyA).find(x => x.name.startsWith('Kawa'));
+  ok(!!kawa()?.product_id, 'A: kawa powiązana z produktem z bazy');
+  const listN = rowsOf('list_items', keyA).length;
+  await A.page.locator('.stk', { hasText: kawa().name }).locator('[data-act="stock-low"]').click();
+  ok(await until(() => kawa().low === true && rowsOf('list_items', keyA).length === listN + 1), 'A: kończy się → na liście zakupów');
+  await A.page.click('button.tab[data-tab="dzis"]');
+  ok(await until(async () => (await A.page.locator('#dlist').textContent()).includes('Kończy się w domu')), 'A: karta „Kończy się w domu” na ekranie Dziś');
+  await A.page.click('button.tab[data-tab="lista"]');
+  await A.page.locator(`[data-act="tick"][data-pid="${kawa().product_id}"]`).first().click();
+  ok(await until(() => kawa().low === false), 'A: kupiona kawa wraca na stan w zapasach');
+
+  /* 11d. Plan obiadów: przepis na dziś, składniki na listę, zjedzone */
+  await A.page.click('button.tab[data-tab="kuchnia"]');
+  await A.page.click('.view:not([hidden]) .kseg [data-k="plan"]');
+  await A.page.locator('.pday.today [data-act="meal-add"]').click();
+  await A.page.click('[data-act="meal-tab"][data-k="r"]');
+  await A.page.fill('#ml-q', 'gulasz');
+  await sleep(300);
+  await A.page.locator('#ml-res [data-act="meal-pick"]').first().click();
+  ok(await until(() => rowsOf('hh_meals', keyA).length === 1 && rowsOf('hh_meals', keyA)[0].recipe_id), 'A: przepis zaplanowany na dziś');
+  const meal = rowsOf('hh_meals', keyA)[0];
+  await A.page.click('[data-act="plan-shop"]');
+  ok(await until(() => rowsOf('list_items', keyA).some(i => i.batch === 'plan-' + meal.id)), 'A: składniki z planu na liście');
+  const n1 = rowsOf('list_items', keyA).length;
+  await A.page.click('[data-act="plan-shop"]');
+  await sleep(500);
+  ok(rowsOf('list_items', keyA).length === n1, 'A: ponowne „Brakujące → lista” nie dubluje składników');
+  await A.page.locator('.pday.today [data-act="meal-done"]').click();
+  ok(await until(() => rowsOf('hh_meals', keyA)[0].done === true), 'A: obiad oznaczony jako zjedzony');
+
+  /* 11e. Tablica domu: licznik z odczytem i przypięta karteczka */
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="go"][data-k="tablica"]');
+  await A.page.click('[data-act="note-tpl"][data-k="3"]');
+  ok(await until(() => rowsOf('hh_board', keyA).some(n => n.kind === 'meter')), 'A: licznik prądu dodany');
+  await A.page.fill('form[data-form="reading"] input', '12345,6');
+  await A.page.click('form[data-form="reading"] button');
+  ok(await until(() => /\d{4}-\d{2}-\d{2} 12345\.6/.test(rowsOf('hh_board', keyA).find(n => n.kind === 'meter').body)), 'A: odczyt licznika zapisany');
+  await A.page.click('[data-act="note-tpl"][data-k="0"]');
+  ok(await until(() => rowsOf('hh_board', keyA).length === 2), 'A: karteczka Wi‑Fi dodana');
+  await A.page.locator('.note', { hasText: 'Wi‑Fi' }).locator('[data-act="note-edit"]').click();
+  await A.page.fill('#nt-body', 'Sieć: Dom\nHasło: test-123');
+  await A.page.check('#nt-pin');
+  await A.page.click('#f-note button[type="submit"]');
+  ok(await until(() => rowsOf('hh_board', keyA).find(n => n.title === 'Wi‑Fi')?.pinned === true), 'A: karteczka przypięta');
+  await A.page.click('button.tab[data-tab="dzis"]');
+  ok(await until(async () => (await A.page.locator('#dlist').textContent()).includes('test-123')), 'A: przypięta karteczka na ekranie Dziś');
+
   /* 12. Paragony: PDF z tekstem, PDF z obrazkiem (OCR) – biblioteki z vendor/ pod CSP */
   const gen = await browser.newPage();
   const receiptHtml = `<pre style="font:30px/1.5 'DejaVu Sans Mono',monospace;padding:30px;margin:0;color:#000;background:#fff">BIEDRONKA

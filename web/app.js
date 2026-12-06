@@ -18,16 +18,16 @@ const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
 const visible = r => !S.hh[r.id]?.removed; // wszystkie przepisy z bazy, poza usuniętymi przez dom
 const activeRecipes = () => Object.values(S.recipes).filter(visible);
 const ui = {
-  tab: 'dzis', tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
+  tab: 'dzis', planWeek: 0, tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
   portions: lsGet('portions', 8), trip: lsGet('trip', 8), plan: null, sheet: null,
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -139,6 +139,9 @@ const TABLES = {
   hh_members: q => q.select('id,name,device,created_at,last_seen').order('created_at'),
   hh_aliases: q => q.select('raw,name,category,updated_at').order('raw'),
   hh_task_lists: q => q.select('*').order('position'),
+  hh_stock: q => q.select('*').order('created_at').order('id'),
+  hh_meals: q => q.select('*').gte('day', L.addDays(L.today(), -35)).order('day').order('id'),
+  hh_board: q => q.select('*').order('position').order('id'),
   hh_tasks: q => q.select('*').order('created_at').limit(3000),
   hh_task_log: q => q.select('*').order('created_at', { ascending: false }).limit(500),
 };
@@ -375,16 +378,18 @@ const IC = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 };
 const icon = k => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
 function weekDeals(n) { // największe obniżki: najpierw produkty z listy zakupów, potem reszta
-  const onList = new Set(S.list_items.filter(i => !i.done && i.product_id).map(i => i.product_id)), out = [];
+  const onList = new Set(S.list_items.filter(i => !i.done && i.product_id).map(i => i.product_id)), inStock = new Set(stock().map(s => s.product_id).filter(Boolean)), out = [];
   for (const p of Object.values(S.products)) { if (p.pantry) continue;
     for (const s of SK) { const pr = L.priceOf(p.id, s); if (!pr?.promo || !pr.regular || pr.regular <= pr.p) continue;
-      const off = 1 - pr.p / pr.regular; if (off >= 0.15) out.push({ p, s, pr, off, list: onList.has(p.id) }); } }
+      const off = 1 - pr.p / pr.regular; if (off >= 0.15 || (inStock.has(p.id) && off >= 0.05)) out.push({ p, s, pr, off, list: onList.has(p.id), stock: inStock.has(p.id) }); } }
   const seen = new Set();
-  return out.sort((a, b) => (b.list - a.list) || (b.off - a.off)).filter(x => !seen.has(x.p.id) && seen.add(x.p.id)).slice(0, n);
+  return out.sort((a, b) => (b.list - a.list) || (b.stock - a.stock) || (b.off - a.off)).filter(x => !seen.has(x.p.id) && seen.add(x.p.id)).slice(0, n);
 }
 function renderToday() {
   const h = new Date().getHours(), hello = h < 5 ? 'Dobranoc' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Cześć' : 'Dobry wieczór';
@@ -396,6 +401,14 @@ function renderToday() {
   const openN = (S.hh_tasks || []).filter(taskOpen).length;
   if (dueNow.length || openN) out += `<div class="dcard"><h3>Twoje zadania na dziś <button class="btn sm" data-act="go" data-k="zadania">Wszystkie</button></h3>${dueNow.length ? `<div class="grp" style="box-shadow:none;margin:0 -16px">${dueNow.slice(0, 6).map(taskRow).join('')}</div>${dueNow.length > 6 ? `<div class="sub">i ${dueNow.length - 6} więcej</div>` : ''}` : '<div class="sub">Na dziś nic. Odpocznij.</div>'}</div>`;
   else out += `<div class="dcard"><h3>Obowiązki domowe <button class="btn sm" data-act="go" data-k="zadania">Zacznij</button></h3><div class="sub">Podziel obowiązki między domowników: sprzątanie, rachunki, rośliny. Gotowe listy dodasz jednym stuknięciem.</div></div>`;
+  // obiad na dziś: z planu albo podpowiedź z zamrażarki
+  const todayMeals = meals().filter(m => m.day === t0);
+  if (todayMeals.length) out += `<div class="dcard"><h3>Dziś na obiad <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div>${todayMeals.map(mealRow).join('')}</div></div>`;
+  else if (S.freezer.length) { const f = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''))[0];
+    out += `<div class="dcard"><h3>Co dziś na obiad? <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div class="row-i"><span>${esc(f.name)}<small>najstarsze w zamrażarce · ${f.portions} porcji</small></span><button class="btn sm pri" data-act="meal-quick" data-id="${esc(f.id)}">Dziś to</button></div></div>`; }
+  // zapasy, które się kończą
+  const low = stock().filter(s => s.low);
+  if (low.length) out += `<div class="dcard"><h3>Kończy się w domu <button class="btn sm" data-act="go" data-k="zapasy">Zapasy</button></h3><div class="sub">${low.slice(0, 8).map(s => esc(s.name)).join(', ')}${low.length > 8 ? ` i ${low.length - 8} więcej` : ''}${low.every(onListOpen) ? ' · wszystko na liście zakupów' : ''}</div></div>`;
   // zakupy
   const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
   let shop = '';
@@ -412,12 +425,16 @@ function renderToday() {
   }
   // promocje
   const deals = weekDeals(4);
-  if (deals.length) out += `<div class="dcard"><h3>Promocje tygodnia <button class="btn sm" data-act="go" data-k="ceny">Wszystkie</button></h3>${deals.map(x => `<div class="row-i"><span>${esc(x.p.name)}<small><span class="store ${x.s}">${SN[x.s]}</span>${x.pr.until ? ' · do ' + dPL(x.pr.until) : ''}${x.list ? ' · masz na liście' : ''}</small></span><b>−${Math.round(x.off * 100)}% <span class="sub">${zl(x.pr.p)}</span></b></div>`).join('')}</div>`;
+  if (deals.length) out += `<div class="dcard"><h3>Promocje tygodnia <button class="btn sm" data-act="go" data-k="ceny">Wszystkie</button></h3>${deals.map(x => `<div class="row-i"><span>${esc(x.p.name)}<small><span class="store ${x.s}">${SN[x.s]}</span>${x.pr.until ? ' · do ' + dPL(x.pr.until) : ''}${x.list ? ' · masz na liście' : x.stock ? ' · z Waszych zapasów' : ''}</small></span><b>−${Math.round(x.off * 100)}% <span class="sub">${zl(x.pr.p)}</span></b></div>`).join('')}</div>`;
+  // karteczki przypięte do ekranu Dziś
+  out += board().filter(n => n.pinned).map(noteCard).join('');
   $('#dlist').innerHTML = out;
 }
 /* ---------- Więcej ---------- */
 function renderMore() {
   const items = [
+    ['zapasy', 'box', 'Zapasy domowe', (() => { const n = stock().length, l = stock().filter(s => s.low).length; return n ? `${n} ${n === 1 ? 'rzecz' : 'rzeczy'}${l ? ' · ' + l + ' kończy się' : ''}` : 'Co zawsze ma być w domu'; })()],
+    ['tablica', 'pin', 'Tablica domu', board().length ? `${board().length} ${board().length === 1 ? 'karteczka' : board().length < 5 ? 'karteczki' : 'karteczek'}` : 'Wi‑Fi, telefony, liczniki'],
     ['wydatki', 'receipt', 'Wydatki i paragony', 'Skanowanie paragonów, wydatki w miesiącu'],
     ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek Biedronki, Lidla i Kauflandu'],
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
@@ -663,7 +680,7 @@ function renderList() {
 function tickGroup(pid) {
   const items = S.list_items.filter(x => x.product_id === pid && !x.manual); if (!items.length) return;
   const done = !items.every(d => d.done);
-  write({ t: 'list_items', kind: 'update', values: { done }, match: { id: items.map(i => i.id) } });
+  write([{ t: 'list_items', kind: 'update', values: { done }, match: { id: items.map(i => i.id) } }, ...(done ? restockOps(items) : [])]);
 }
 
 /* ---------- FREEZER ---------- */
@@ -685,6 +702,199 @@ function fzChange(id, d) {
   const f = S.freezer.find(x => x.id === id); if (!f) return; const n = Math.min(200, (f.portions || 0) + d);
   if (n <= 0) write({ t: 'freezer', kind: 'delete', match: { id } }, 'Pudełko zjedzone. Usunięto z zamrażarki.');
   else write({ t: 'freezer', kind: 'update', values: { portions: n }, match: { id } });
+}
+
+/* ---------- PLAN OBIADÓW ---------- */
+const meals = () => S.hh_meals || [];
+const planStart = () => L.addDays(today(), (ui.planWeek || 0) * 7);
+function mealSub(m) {
+  if (m.freezer_id) { const f = S.freezer.find(x => x.id === m.freezer_id); return `z zamrażarki${m.servings ? ' · ' + m.servings + ' porc.' : ''}${!f && !m.done ? ' · pudełka już nie ma' : ''}`; }
+  if (m.recipe_id) { const onList = S.list_items.some(i => i.batch === 'plan-' + m.id); return `przepis${m.servings ? ' · ' + m.servings + ' porcji' : ''}${onList ? ' · składniki na liście' : ''}`; }
+  return 'wpisane ręcznie';
+}
+function mealRow(m) {
+  return `<div class="meal ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="meal-done" data-id="${esc(m.id)}" aria-label="${m.done ? 'Przywróć' : 'Zjedzone'}">${m.done ? CHECK : ''}</button><button class="nm" data-act="meal-open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${mealSub(m)}</small></button><button class="btn sm ghost" data-act="meal-del" data-id="${esc(m.id)}" aria-label="Usuń z planu: ${esc(m.title)}">✕</button></div>`;
+}
+function renderPlan() {
+  const days = L.weekDays(planStart(), 7), t0 = today(), ms = meals();
+  $('#plweek').textContent = ui.planWeek ? `${dPL(days[0])} – ${dPL(days[6])}` : 'Najbliższe 7 dni';
+  const toShop = ms.filter(m => days.includes(m.day) && m.recipe_id && !m.done && m.day >= t0 && !S.list_items.some(i => i.batch === 'plan-' + m.id)).length;
+  const planned = ms.filter(m => days.includes(m.day)).length;
+  $('#plsub').textContent = planned ? `${planned} ${planned === 1 ? 'danie' : planned < 5 ? 'dania' : 'dań'} w planie${toShop ? ` · ${toShop} bez zakupów` : ''}` : 'Zaplanuj obiady z zamrażarki albo z przepisów';
+  $('#pllist').innerHTML = days.map(d => {
+    const dm = ms.filter(m => m.day === d).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    return `<div class="pday ${d === t0 ? 'today' : ''} ${d < t0 ? 'past' : ''}"><h3>${esc(L.dayLabel(d, t0))}<button class="btn sm" data-act="meal-add" data-k="${d}">+ Dodaj</button></h3>${dm.map(mealRow).join('') || '<div class="sub">Nic nie zaplanowano</div>'}</div>`;
+  }).join('');
+}
+function mealResults() {
+  const q = fold(ui.sheet?.q || ''), liked = new Set(S.reactions.filter(r => r.liked || r.wanted).map(r => r.recipe_id));
+  const rs = Object.values(S.recipes).filter(r => visible(r) && (!q || fold(r.name).includes(q)))
+    .sort((a, b) => liked.has(b.id) - liked.has(a.id) || a.name.localeCompare(b.name, 'pl')).slice(0, 25);
+  return rs.map(r => `<button type="button" data-act="meal-pick" data-k="r" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${liked.has(r.id) ? 'ulubione · ' : ''}${r.minutes ? r.minutes + ' min' : ''}</small></button>`).join('') || '<div class="sub" style="padding:12px">Brak przepisu o tej nazwie. Wpisz danie ręcznie.</div>';
+}
+function mealSheet() {
+  const st = ui.sheet, tab = st.tab ||= S.freezer.length ? 'fz' : 'r';
+  const fs = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''));
+  const tabs = [['fz', 'Z zamrażarki'], ['r', 'Z przepisów'], ['t', 'Wpisz']].map(([k, n]) => `<button type="button" class="chip" data-act="meal-tab" data-k="${k}" aria-pressed="${tab === k}">${n}</button>`).join('');
+  let body = '';
+  if (tab === 'fz') body = fs.length ? `<div class="pick">${fs.map(f => `<button type="button" data-act="meal-pick" data-k="fz" data-id="${esc(f.id)}"><b>${esc(f.name)}</b><small>${f.portions} porcji · zamrożone ${dPL(f.frozen_on)}</small></button>`).join('')}</div>` : '<div class="sub">Zamrażarka jest pusta.</div>';
+  else if (tab === 'r') body = `<div class="row" style="flex-wrap:nowrap"><input class="input" id="ml-q" type="search" placeholder="Szukaj przepisu" value="${esc(st.q || '')}" autocomplete="off"><input class="input" id="ml-n" type="number" min="1" max="40" value="${esc(st.n || ui.portions)}" style="width:76px;flex:none" aria-label="Porcje"></div><div class="pick" id="ml-res">${mealResults()}</div>`;
+  else body = `<form id="f-meal" class="row" style="flex-wrap:nowrap"><input class="input" id="ml-t" placeholder="np. pizza u mamy, zupa pomidorowa" maxlength="200" autocomplete="off"><button class="btn pri" type="submit">Dodaj</button></form>`;
+  return `<div class="sheet-head"><div><h2>Obiad: ${esc(L.dayLabel(st.day).toLowerCase())}</h2><div class="sub" style="margin-top:4px">${dPL(st.day)}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="chips">${tabs}</div>${body}`;
+}
+function mealAdd(day, src, id) {
+  const base = { id: newId(), day, done: false, created_by: ui.member || null };
+  if (src === 'fz') { const f = S.freezer.find(x => x.id === id); if (!f) return; write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, freezer_id: f.id, recipe_id: null, title: cleanT(f.name, 200), servings: Math.min(2, f.portions || 2) }] }, `Zaplanowano: ${f.name}`); }
+  else if (src === 'r') { const r = S.recipes[id]; if (!r) return; const n = Math.min(40, Math.max(1, Math.round(+$('#ml-n')?.value) || ui.portions)); write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, recipe_id: r.id, freezer_id: null, title: cleanT(r.name, 200), servings: n }] }, `Zaplanowano: ${r.name}`); }
+  else { const tt = cleanT(id, 200); if (!tt) return; write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, recipe_id: null, freezer_id: null, title: tt, servings: null }] }, `Zaplanowano: ${tt}`); }
+  closeSheet();
+}
+function mealDone(id) {
+  const m = meals().find(x => x.id === id); if (!m) return;
+  if (m.done) { write({ t: 'hh_meals', kind: 'update', match: { id }, values: { done: false } }); return; }
+  const ops = [{ t: 'hh_meals', kind: 'update', match: { id }, values: { done: true } }], f = m.freezer_id && S.freezer.find(x => x.id === m.freezer_id);
+  let msg = 'Smacznego!';
+  if (f) { const left = (f.portions || 0) - (m.servings || 2);
+    ops.push(left > 0 ? { t: 'freezer', kind: 'update', match: { id: f.id }, values: { portions: left } } : { t: 'freezer', kind: 'delete', match: { id: f.id } });
+    msg = left > 0 ? `Smacznego! W pudełku zostało ${left} porcji.` : 'Smacznego! Pudełko zjedzone.'; }
+  write(ops, msg);
+}
+function planFill() {
+  const t0 = today(), days = L.weekDays(planStart(), 7).filter(d => d >= t0);
+  const add = L.fillFromFreezer(days, meals().filter(m => !m.done), S.freezer, 2);
+  if (!add.length) { toast(S.freezer.length ? 'Wszystkie dni mają już obiad' : 'Zamrażarka jest pusta'); return; }
+  write({ t: 'hh_meals', kind: 'insert', rows: add.map(x => ({ id: newId(), day: x.day, freezer_id: x.freezer_id, recipe_id: null, title: cleanT(x.title, 200), servings: x.servings, done: false, created_by: ui.member || null })) }, `Zaplanowano ${add.length} ${add.length === 1 ? 'obiad' : add.length < 5 ? 'obiady' : 'obiadów'} z zamrażarki`);
+}
+function planShop() {
+  const t0 = today(), days = L.weekDays(planStart(), 7), rows = [];
+  const todo = meals().filter(m => days.includes(m.day) && m.recipe_id && !m.done && m.day >= t0 && !S.list_items.some(i => i.batch === 'plan-' + m.id));
+  for (const m of todo) {
+    const r = S.recipes[m.recipe_id]; if (!r) continue; const n = m.servings || ui.portions, k = n / (r.base || 2);
+    for (const i of r.ingredients || []) { const p = S.products[i.pid]; if (p) rows.push({ id: newId(), product_id: i.pid, qty: L.needOf(i, k, p) ?? 0, pantry: !!p.pantry, recipe_id: r.id, recipe_name: r.name, servings: n, batch: 'plan-' + m.id, member: ui.member || null }); }
+  }
+  if (!rows.length) { toast(todo.length ? 'Brak składników do dodania' : 'Składniki z planu są już na liście'); return; }
+  write({ t: 'list_items', kind: 'insert', rows }, `Dodano składniki ${todo.length} ${todo.length === 1 ? 'dania' : 'dań'} do listy`);
+}
+
+/* ---------- ZAPASY DOMOWE ---------- */
+const STARTER = ['Papier toaletowy', 'Ręczniki papierowe', 'Płyn do naczyń', 'Tabletki do zmywarki', 'Proszek do prania', 'Mydło w płynie', 'Pasta do zębów', 'Worki na śmieci', 'Kawa', 'Herbata', 'Cukier', 'Sól', 'Olej', 'Mąka', 'Ryż', 'Makaron', 'Mleko', 'Jajka', 'Masło'];
+const stock = () => S.hh_stock || [];
+function productByName(n) {
+  const q = fold(n), ps = Object.values(S.products); if (!q) return null;
+  return ps.find(p => fold(p.name) === q) || ps.filter(p => fold(p.name).startsWith(q + ' ')).sort((a, b) => a.name.length - b.name.length)[0] || null;
+}
+function productHits(q, n = 6) {
+  q = fold(q); if (q.length < 2) return [];
+  return Object.values(S.products).filter(p => fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q)))
+    .map(p => ({ p, s: fold(p.name).startsWith(q) ? 0 : 1 })).sort((a, b) => a.s - b.s || a.p.name.localeCompare(b.p.name, 'pl')).slice(0, n).map(x => x.p);
+}
+const onListOpen = s => S.list_items.some(i => !i.done && (s.product_id ? i.product_id === s.product_id : fold(i.name) === fold(s.name)));
+function stockDeal(s) {
+  if (!s.product_id) return null; let best = null;
+  for (const k of SK) { const pr = L.priceOf(s.product_id, k); if (pr?.promo && pr.regular > pr.p && (!best || pr.p < best.pr.p)) best = { s: k, pr }; }
+  return best;
+}
+function stockRow(s) {
+  const d = stockDeal(s), bits = [];
+  if (s.low) bits.push(onListOpen(s) ? 'na liście zakupów' : 'kończy się');
+  if (d) bits.push(`<span class="deal">promocja ${SN[d.s]} ${zl(d.pr.p)}${d.pr.until ? ' do ' + dPL(d.pr.until) : ''}</span>`);
+  return `<div class="stk"><span><b>${esc(s.name)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${s.low ? `<button class="btn sm low" data-act="stock-ok" data-id="${esc(s.id)}">Już jest</button>` : `<button class="btn sm" data-act="stock-low" data-id="${esc(s.id)}">Kończy się</button>`}<button class="btn sm ghost" data-act="stock-del" data-id="${esc(s.id)}" aria-label="Usuń z zapasów: ${esc(s.name)}">✕</button></span></div>`;
+}
+function renderStock() {
+  const all = [...stock()].sort((a, b) => a.name.localeCompare(b.name, 'pl')), low = all.filter(s => s.low);
+  $('#stsub').textContent = all.length ? `${all.length} ${all.length === 1 ? 'rzecz' : 'rzeczy'}${low.length ? ' · ' + low.length + ' kończy się' : ''}` : 'Rzeczy, które zawsze mają być w domu';
+  if (!all.length) { $('#stlist').innerHTML = `<div class="empty"><h3>Co zawsze ma być w domu?</h3><div>Dodaj rzeczy, których nie może zabraknąć. Gdy coś się kończy, stuknij „Kończy się”: trafi na listę zakupów, a po zakupie samo wróci na stan. Podpowiem też, kiedy jest na nie promocja.</div><button class="btn pri" data-act="stock-starter" style="margin-top:12px">Dodaj podstawowe (${STARTER.length})</button></div>`; return; }
+  const groups = {};
+  for (const s of all) { const c = s.cat || catOfItem(s.name, s.product_id ? S.products[s.product_id] : null); (groups[LIST_CATS.includes(c) ? c : 'Inne'] ??= []).push(s); }
+  let h = low.length ? `<div class="grp"><div class="grp-h"><h3>Kończy się</h3><span class="cnt">${low.length}</span></div>${low.map(stockRow).join('')}</div>` : '';
+  for (const c of LIST_CATS) if (groups[c]) h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="cnt">${groups[c].length}</span></div>${groups[c].map(stockRow).join('')}</div>`;
+  $('#stlist').innerHTML = h;
+}
+function renderStockSugg() {
+  const box = $('#stsugg'); if (!box) return;
+  box.innerHTML = productHits($('#stock-q')?.value || '').map(p => `<button type="button" class="sg" data-act="stock-pick" data-pid="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>${p.loose ? 'na wagę' : fmtPack(p)}</small></span></button>`).join('');
+}
+function stockRows(names) {
+  const have = stock(), out = [], now = new Date().toISOString();
+  for (const x of names) {
+    const p = x.pid ? S.products[x.pid] : productByName(x.name), nm = cleanT(p?.name || x.name, 120);
+    if (!nm || [...have, ...out].some(s => (p && s.product_id === p.id) || fold(s.name) === fold(nm))) continue;
+    out.push({ id: newId(), product_id: p?.id || null, name: nm, cat: null, low: false, position: 0, updated_by: ui.member || null, updated_at: now });
+  }
+  return out;
+}
+function stockAdd(name, pid) {
+  const rows = stockRows([{ name, pid }]);
+  if (!rows.length) { toast('To już jest w zapasach'); return; }
+  write({ t: 'hh_stock', kind: 'insert', rows }, `Dodano do zapasów: ${rows[0].name}`);
+}
+function stockLow(id, low) {
+  const s = stock().find(x => x.id === id); if (!s) return;
+  const ops = [{ t: 'hh_stock', kind: 'update', match: { id }, values: { low, updated_by: ui.member || null, updated_at: new Date().toISOString() } }];
+  if (low && !onListOpen(s)) { const p = s.product_id && S.products[s.product_id];
+    ops.push({ t: 'list_items', kind: 'insert', rows: [p ? { id: newId(), product_id: p.id, qty: p.pack || 1, pantry: false, name: p.name.slice(0, 200), member: ui.member || null } : { id: newId(), manual: true, name: s.name.slice(0, 200), member: ui.member || null }] }); }
+  write(ops, low ? `${s.name}: dopisano do listy zakupów` : `${s.name}: jest w domu`);
+}
+// kupione rzeczy z listy wracają na stan w zapasach
+function restockOps(items) {
+  const hit = stock().filter(s => s.low && items.some(i => (s.product_id && i.product_id === s.product_id) || (i.name && fold(i.name) === fold(s.name))));
+  return hit.length ? [{ t: 'hh_stock', kind: 'update', match: { id: hit.map(s => s.id) }, values: { low: false, updated_by: ui.member || null, updated_at: new Date().toISOString() } }] : [];
+}
+
+/* ---------- TABLICA DOMU ---------- */
+const NOTE_COLORS = ['yellow', 'blue', 'green', 'pink', 'violet'];
+const BOARD_TPL = [['note', 'Wi‑Fi', 'Sieć: \nHasło: ', 'blue'], ['note', 'Ważne telefony', 'Administracja: \nHydraulik: \nPrzychodnia: \nWeterynarz: ', 'pink'], ['note', 'Śmieci', 'Bio: \nPapier: \nPlastik: \nSzkło: \nZmieszane: ', 'green'],
+  ['meter', 'Licznik prądu', 'kWh', 'yellow'], ['meter', 'Licznik wody', 'm³', 'blue'], ['meter', 'Licznik gazu', 'm³', 'violet']];
+const board = () => S.hh_board || [];
+function noteCard(n) {
+  const c = NOTE_COLORS.includes(n.color) ? n.color : n.kind === 'meter' ? 'blue' : 'yellow', edit = `<button class="btn sm ghost" data-act="note-edit" data-id="${esc(n.id)}">Edytuj</button>`;
+  if (n.kind === 'meter') {
+    const rs = L.parseReadings(n.body), st = L.meterStats(rs), u = esc(n.unit || '');
+    return `<div class="note" data-c="${c}"><h3>${esc(n.title)}${edit}</h3>
+    ${st ? `<div class="mread"><span class="big">${num(st.last.v, 3)}</span><span class="sub">${u} · ${dPL(st.last.d)}</span>${st.diff != null ? `<span class="sub">+${num(st.diff, 2)} ${u} w ${st.days} ${st.days === 1 ? 'dzień' : 'dni'} · ${num(st.perDay, 2)} ${u}/dzień</span>` : ''}</div>` : '<div class="sub">Brak odczytów. Wpisz pierwszy stan licznika.</div>'}
+    ${rs.length > 1 ? `<div class="hist">${rs.slice(-6, -1).reverse().map(r => `${dPL(r.d)}.${r.d.slice(2, 4)}: ${num(r.v, 3)}`).join(' · ')}</div>` : ''}
+    <form data-form="reading" data-id="${esc(n.id)}"><input class="input" name="v" inputmode="decimal" placeholder="Nowy odczyt" aria-label="Nowy odczyt: ${esc(n.title)}" autocomplete="off"><button class="btn pri" type="submit">Zapisz</button></form></div>`;
+  }
+  return `<div class="note" data-c="${c}"><h3>${esc(n.title)}<span class="row" style="gap:6px;flex-wrap:nowrap">${n.body ? `<button class="btn sm ghost" data-act="note-copy" data-id="${esc(n.id)}">Kopiuj</button>` : ''}${edit}</span></h3>${n.body ? `<div class="body">${esc(n.body)}</div>` : ''}</div>`;
+}
+function renderBoard() {
+  const ns = [...board()].sort((a, b) => b.pinned - a.pinned || a.position - b.position || String(a.created_at).localeCompare(String(b.created_at)));
+  const have = new Set(ns.map(n => n.title)), tpl = BOARD_TPL.map((x, i) => [x, i]).filter(([x]) => !have.has(x[1]));
+  $('#blist').innerHTML = (ns.length ? ns.map(noteCard).join('') : `<div class="empty"><h3>Wspólna tablica</h3><div>Hasło do Wi‑Fi, telefony do fachowców, dni wywozu śmieci i stany liczników: wszystko, czego szukacie w notatkach i SMS‑ach. Widzą to wszyscy domownicy.</div></div>`)
+    + (tpl.length ? `<div class="sec"><h4>Szybko dodaj</h4><div class="chips">${tpl.map(([x, i]) => `<button class="chip" data-act="note-tpl" data-k="${i}">+ ${esc(x[1])}</button>`).join('')}</div></div>` : '');
+}
+function noteSheet() {
+  const st = ui.sheet, n = st.id ? board().find(x => x.id === st.id) : null;
+  const f = st.f ??= n ? { kind: n.kind, title: n.title, body: n.body, unit: n.unit || '', color: n.color || 'yellow', pinned: !!n.pinned } : { kind: 'note', title: '', body: '', unit: '', color: 'yellow', pinned: false };
+  return `<div class="sheet-head"><div><h2>${n ? (f.kind === 'meter' ? 'Licznik' : 'Karteczka') : 'Nowa karteczka'}</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-note" class="sec" style="gap:12px" novalidate>
+    ${n ? '' : `<div class="chips"><button type="button" class="chip" data-act="note-kind" data-k="note" aria-pressed="${f.kind === 'note'}">Karteczka</button><button type="button" class="chip" data-act="note-kind" data-k="meter" aria-pressed="${f.kind === 'meter'}">Licznik</button></div>`}
+    <div class="field"><label for="nt-title">Tytuł</label><input class="input" id="nt-title" maxlength="80" value="${esc(f.title)}" placeholder="${f.kind === 'meter' ? 'np. Licznik prądu' : 'np. Wi‑Fi'}" required></div>
+    ${f.kind === 'meter' ? `<div class="field"><label for="nt-unit">Jednostka</label><input class="input" id="nt-unit" maxlength="10" value="${esc(f.unit)}" placeholder="kWh, m³"></div>
+      ${n ? `<div class="field"><label for="nt-body">Odczyty (data i stan, jeden w linii)</label><textarea class="input" id="nt-body" maxlength="4000">${esc(f.body)}</textarea></div>` : ''}`
+    : `<div class="field"><label for="nt-body">Treść</label><textarea class="input" id="nt-body" maxlength="4000">${esc(f.body)}</textarea></div>`}
+    <div class="field"><label>Kolor</label><div class="swatches">${NOTE_COLORS.map(c => `<button type="button" data-c="${c}" data-act="note-color" data-k="${c}" aria-pressed="${f.color === c}" aria-label="${c}"></button>`).join('')}</div></div>
+    <label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="nt-pin" ${f.pinned ? 'checked' : ''} style="width:22px;height:22px"> Pokaż na ekranie Dziś</label>
+    <div class="row"><button class="btn pri" type="submit">${n ? 'Zapisz' : 'Dodaj'}</button>${n ? (st.confirmDel ? `<button type="button" class="btn danger" data-act="note-del" data-id="${esc(n.id)}">Tak, usuń</button>` : `<button type="button" class="btn ghost danger" data-act="note-ask-del">Usuń</button>`) : ''}</div>
+  </form>`;
+}
+function readNoteForm() {
+  const f = ui.sheet.f; f.title = $('#nt-title')?.value ?? f.title; f.body = $('#nt-body')?.value ?? f.body; f.unit = $('#nt-unit')?.value ?? f.unit; f.pinned = !!$('#nt-pin')?.checked;
+}
+function saveNote() {
+  readNoteForm(); const st = ui.sheet, f = st.f, title = cleanT(f.title, 80);
+  if (!title) { toast('Wpisz tytuł'); return; }
+  const v = { title, body: String(f.body || '').replace(/\r/g, '').slice(0, 4000), unit: f.kind === 'meter' ? cleanT(f.unit, 10) || null : null, color: f.color, pinned: f.pinned, updated_by: ui.member || null, updated_at: new Date().toISOString() };
+  if (st.id) write({ t: 'hh_board', kind: 'update', match: { id: st.id }, values: v }, 'Zapisano');
+  else write({ t: 'hh_board', kind: 'insert', rows: [{ id: newId(), kind: f.kind, ...v, position: board().length }] }, `Dodano: ${title}`);
+  closeSheet();
+}
+function saveReading(form) {
+  const n = board().find(x => x.id === form.dataset.id), v = parseFloat(String(form.elements.v.value).replace(/\s/g, '').replace(',', '.'));
+  if (!n) return; if (!isFinite(v) || v < 0) { toast('Wpisz stan licznika (liczbę)'); return; }
+  const last = L.parseReadings(n.body).at(-1);
+  write({ t: 'hh_board', kind: 'update', match: { id: n.id }, values: { body: L.addReading(n.body, today(), v), updated_by: ui.member || null, updated_at: new Date().toISOString() } }, last && v < last.v ? 'Zapisano, ale stan jest mniejszy niż poprzednio. Sprawdź odczyt.' : 'Zapisano odczyt');
 }
 
 /* ---------- PRICES ---------- */
@@ -916,7 +1126,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -951,15 +1161,16 @@ function lookSheet() {
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
 }
 function closeSheet() { ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
-const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'zamrazarka', 'wiecej', 'wydatki', 'ceny'];
+const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'plan', 'zamrazarka', 'wiecej', 'wydatki', 'ceny', 'zapasy', 'tablica'];
 // widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
-const TAB_OF = { dzis: 'dzis', lista: 'lista', zadania: 'zadania', przepisy: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej' };
+const TAB_OF = { dzis: 'dzis', lista: 'lista', zadania: 'zadania', przepisy: 'kuchnia', plan: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej', zapasy: 'wiecej', tablica: 'wiecej' };
 function setTab(t) {
   if (t === 'kuchnia') t = lsGet('kuchnia', 'przepisy'); // zakładka Kuchnia otwiera ostatnio używany widok
   if (!TABS.includes(t)) t = 'dzis';
   if (TAB_OF[t] === 'kuchnia') lsSet('kuchnia', t);
   const changed = ui.tab !== t;
   ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[t] ? 'page' : 'false'));
+  document.querySelectorAll('.kseg [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t));
   TABS.forEach(v => $('#v-' + v).hidden = v !== t); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); window.scrollTo(0, 0);
   if (changed && db) renderAll();
 }
@@ -991,6 +1202,9 @@ function renderAll() { costCache = new Map();
   else if (ui.tab === 'przepisy') { renderCats(); renderRecipes(); }
   else if (ui.tab === 'lista') renderList();
   else if (ui.tab === 'zamrazarka') renderFreezer();
+  else if (ui.tab === 'plan') renderPlan();
+  else if (ui.tab === 'zapasy') renderStock();
+  else if (ui.tab === 'tablica') renderBoard();
   else if (ui.tab === 'wydatki') renderSpend();
   else if (ui.tab === 'ceny') renderPrices();
   if (ui.sheet?.type === 'recipe') drawRecipeDyn();
@@ -1003,6 +1217,29 @@ document.addEventListener('click', async e => {
   switch (a) {
     case 'open': ui.sheet = { type: 'recipe', id: d.id }; drawSheet(); break;
     case 'close': closeSheet(); break;
+    case 'meal-add': ui.sheet = { type: 'meal', day: d.k }; drawSheet(); break;
+    case 'meal-tab': ui.sheet.n = $('#ml-n')?.value || ui.sheet.n; ui.sheet.tab = d.k; drawSheet(); break;
+    case 'meal-pick': mealAdd(ui.sheet.day, d.k, d.id); break;
+    case 'meal-quick': { const f = S.freezer.find(x => x.id === d.id); if (f) write({ t: 'hh_meals', kind: 'insert', rows: [{ id: newId(), day: today(), freezer_id: f.id, recipe_id: null, title: cleanT(f.name, 200), servings: Math.min(2, f.portions || 2), done: false, created_by: ui.member || null }] }, `Dziś: ${f.name}. Wyjmij do rozmrożenia.`); break; }
+    case 'meal-done': mealDone(d.id); break;
+    case 'meal-del': write({ t: 'hh_meals', kind: 'delete', match: { id: d.id } }, 'Usunięto z planu'); break;
+    case 'meal-open': { const m = meals().find(x => x.id === d.id); if (m?.recipe_id && S.recipes[m.recipe_id]) { if (m.servings) ui.portions = m.servings; ui.sheet = { type: 'recipe', id: m.recipe_id }; drawSheet(); } else if (m?.freezer_id) setTab('zamrazarka'); break; }
+    case 'plan-week': ui.planWeek = Math.max(-4, Math.min(8, (ui.planWeek || 0) + +d.k)); renderPlan(); break;
+    case 'plan-fill': planFill(); break;
+    case 'plan-shop': planShop(); break;
+    case 'stock-low': stockLow(d.id, true); break;
+    case 'stock-ok': stockLow(d.id, false); break;
+    case 'stock-del': { const s = stock().find(x => x.id === d.id); write({ t: 'hh_stock', kind: 'delete', match: { id: d.id } }, `Usunięto z zapasów${s ? ': ' + s.name : ''}`); break; }
+    case 'stock-pick': stockAdd('', d.pid); $('#stock-q').value = ''; renderStockSugg(); break;
+    case 'stock-starter': { const rows = stockRows(STARTER.map(name => ({ name }))); if (rows.length) write({ t: 'hh_stock', kind: 'insert', rows }, `Dodano ${rows.length} rzeczy do zapasów`); break; }
+    case 'note-new': ui.sheet = { type: 'note' }; drawSheet(); break;
+    case 'note-edit': ui.sheet = { type: 'note', id: d.id }; drawSheet(); break;
+    case 'note-kind': readNoteForm(); ui.sheet.f.kind = d.k; if (d.k === 'meter' && ui.sheet.f.color === 'yellow') ui.sheet.f.color = 'blue'; drawSheet(); break;
+    case 'note-color': readNoteForm(); ui.sheet.f.color = d.k; drawSheet(); break;
+    case 'note-ask-del': readNoteForm(); ui.sheet.confirmDel = true; drawSheet(); break;
+    case 'note-del': write({ t: 'hh_board', kind: 'delete', match: { id: d.id } }, 'Usunięto karteczkę'); closeSheet(); break;
+    case 'note-copy': { const n = board().find(x => x.id === d.id); if (n) navigator.clipboard?.writeText(n.body).then(() => toast('Skopiowano'), () => toast('Nie udało się skopiować')); break; }
+    case 'note-tpl': { const [kind, title, x, color] = BOARD_TPL[+d.k] || []; if (!kind) break; write({ t: 'hh_board', kind: 'insert', rows: [{ id: newId(), kind, title, body: kind === 'meter' ? '' : x, unit: kind === 'meter' ? x : null, color, pinned: false, position: board().length, updated_by: ui.member || null, updated_at: new Date().toISOString() }] }, `Dodano: ${title}`); break; }
     case 'cat': ui.cat = d.k; lsSet('cat', d.k); renderCats(); renderRecipes(); break;
     case 'filter': ui.filter = d.k; renderCats(); renderRecipes(); break;
     case 'deal': { const n = S.products[d.pid]?.name || ''; ui.q = n.toLowerCase(); $('#q').value = n; ui.filter = 'all'; renderCats(); renderRecipes(); window.scrollTo(0, 0); break; }
@@ -1040,7 +1277,7 @@ document.addEventListener('click', async e => {
     case 'plan': ui.plan = d.k; renderList(); break;
     case 'trip': ui.trip = ui.trip >= 20 ? 0 : ui.trip + 4; lsSet('trip', ui.trip); ui.plan = null; renderList(); break;
     case 'tick': tickGroup(d.pid); break;
-    case 'tick-m': { const m = S.list_items.find(x => x.id === d.id); if (m) write({ t: 'list_items', kind: 'update', values: { done: !m.done }, match: { id: d.id } }); break; }
+    case 'tick-m': { const m = S.list_items.find(x => x.id === d.id); if (m) write([{ t: 'list_items', kind: 'update', values: { done: !m.done }, match: { id: d.id } }, ...(!m.done ? restockOps([m]) : [])]); break; }
     case 'mem-ask': ui.sheet.confirmRm = d.id; drawSheet(); break;
     case 'mem-cancel': ui.sheet.confirmRm = null; drawSheet(); break;
     case 'mem-rm': busy(t, () => removeMember(d.id)); break;
@@ -1091,6 +1328,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) 
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const id = e.target.id;
+  if (e.target.dataset.form === 'reading') { saveReading(e.target); return; }
+  if (id === 'f-stock') { const v = $('#stock-q').value.trim(); if (v) { stockAdd(v); $('#stock-q').value = ''; renderStockSugg(); } return; }
+  if (id === 'f-meal') { mealAdd(ui.sheet.day, 't', $('#ml-t').value); return; }
+  if (id === 'f-note') { saveNote(); return; }
   if (id === 'f-price') savePrice();
   else if (id === 'f-taskedit') saveTask();
   else if (id === 'f-paste') savePaste();
@@ -1114,11 +1355,13 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
 // stuknięcie w podpowiedź albo „Dodaj” na liście zakupów nie chowa klawiatury: przycisk nie przejmuje fokusu
-document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #f-manual button')) e.preventDefault(); });
-document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #f-manual button')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderRecipes, 220); }
   else if (e.target.id === 'manual') renderSugg();
+  else if (e.target.id === 'stock-q') renderStockSugg();
+  else if (e.target.id === 'ml-q') { ui.sheet.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { const r = $('#ml-res'); if (r) r.innerHTML = mealResults(); }, 150); }
   else if (e.target.id === 'pq') { ui.pq = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderPrices, 220); }
   else if (e.target.id === 'rd-n') { const n = parseInt(e.target.value); if (n > 0 && n <= 40) { ui.portions = n; lsSet('portions', n); document.querySelectorAll('[data-act="pset"]').forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === n)); drawRecipeDyn(); } }
 });
@@ -1212,7 +1455,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
