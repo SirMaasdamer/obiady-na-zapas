@@ -363,6 +363,62 @@ function addRecipeToList() {
 
 /* ---------- LIST ---------- */
 // liczba rzeczy do kupienia na zakładce „Lista” (widoczna z każdego widoku)
+/* ---------- Dziś: najważniejsze sprawy domu na jednym ekranie ---------- */
+const IC = {
+  cart: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/>',
+  snow: '<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+};
+const icon = k => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
+function weekDeals(n) { // największe obniżki: najpierw produkty z listy zakupów, potem reszta
+  const onList = new Set(S.list_items.filter(i => !i.done && i.product_id).map(i => i.product_id)), out = [];
+  for (const p of Object.values(S.products)) { if (p.pantry) continue;
+    for (const s of SK) { const pr = L.priceOf(p.id, s); if (!pr?.promo || !pr.regular || pr.regular <= pr.p) continue;
+      const off = 1 - pr.p / pr.regular; if (off >= 0.15) out.push({ p, s, pr, off, list: onList.has(p.id) }); } }
+  const seen = new Set();
+  return out.sort((a, b) => (b.list - a.list) || (b.off - a.off)).filter(x => !seen.has(x.p.id) && seen.add(x.p.id)).slice(0, n);
+}
+function renderToday() {
+  const h = new Date().getHours(), hello = h < 5 ? 'Dobranoc' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Cześć' : 'Dobry wieczór';
+  $('#d-hello').textContent = ui.member ? `${hello}, ${ui.member}` : hello;
+  $('#d-date').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) + (house?.name ? ' · ' + house.name : '');
+  let out = readyHtml();
+  // zakupy
+  const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
+  let shop = '';
+  if (left) { const { chosen } = L.pickPlan(L.plans(rows), ui.trip, ui.plan);
+    shop = `<div class="row-i"><span>${left} ${left === 1 ? 'rzecz' : left < 5 ? 'rzeczy' : 'rzeczy'} do kupienia</span><b>${chosen.total ? zl(chosen.total) : ''}</b></div><div class="sub">${chosen.st.map(s => SN[s]).join(' + ')}${chosen.missing ? ` · ${chosen.missing} bez ceny` : ''}</div>`; }
+  else shop = '<div class="sub">Lista jest pusta. Dopisz coś, a policzę, gdzie wyjdzie najtaniej.</div>';
+  out += `<div class="dcard"><h3>Zakupy <button class="btn sm" data-act="go" data-k="lista">Otwórz</button></h3>${shop}</div>`;
+  // zamrażarka
+  const fs = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''));
+  if (fs.length) {
+    const lim = f => (S.recipes[f.recipe_id]?.freeze_months || 3) * 30, soon = fs.filter(f => daysSince(f.frozen_on) > lim(f) - 14);
+    const totalP = fs.reduce((t, f) => t + (f.portions || 0), 0);
+    out += `<div class="dcard"><h3>Zamrażarka <button class="btn sm" data-act="go" data-k="zamrazarka">Otwórz</button></h3><div class="sub">${num(totalP / 2, 0)} obiadów dla 2 osób w ${fs.length} pudełkach</div>${(soon.length ? soon : fs.slice(0, 2)).slice(0, 3).map(f => `<div class="row-i"><span>${esc(f.name)}<small>${soon.includes(f) ? 'zjedz wkrótce' : 'najstarsze'} · ${f.portions} porcji</small></span></div>`).join('')}</div>`;
+  }
+  // promocje
+  const deals = weekDeals(4);
+  if (deals.length) out += `<div class="dcard"><h3>Promocje tygodnia <button class="btn sm" data-act="go" data-k="ceny">Wszystkie</button></h3>${deals.map(x => `<div class="row-i"><span>${esc(x.p.name)}<small><span class="store ${x.s}">${SN[x.s]}</span>${x.pr.until ? ' · do ' + dPL(x.pr.until) : ''}${x.list ? ' · masz na liście' : ''}</small></span><b>−${Math.round(x.off * 100)}% <span class="sub">${zl(x.pr.p)}</span></b></div>`).join('')}</div>`;
+  $('#dlist').innerHTML = out;
+}
+/* ---------- Więcej ---------- */
+function renderMore() {
+  const items = [
+    ['wydatki', 'receipt', 'Wydatki i paragony', 'Skanowanie paragonów, wydatki w miesiącu'],
+    ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek Biedronki, Lidla i Kauflandu'],
+    ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
+    ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
+    ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
+    ['@share-app', 'share', 'Poleć aplikację', 'Wyślij link znajomym'],
+  ];
+  $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
+}
 function renderBadge() {
   const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
   const b = $('#lbadge'); b.hidden = !left; b.textContent = left;
@@ -724,10 +780,15 @@ function lookSheet() {
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
 }
 function closeSheet() { ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
-const TABS = ['przepisy', 'lista', 'zamrazarka', 'wydatki', 'ceny'];
+const TABS = ['dzis', 'lista', 'przepisy', 'zamrazarka', 'wiecej', 'wydatki', 'ceny'];
+// widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
+const TAB_OF = { dzis: 'dzis', lista: 'lista', przepisy: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej' };
 function setTab(t) {
+  if (t === 'kuchnia') t = lsGet('kuchnia', 'przepisy'); // zakładka Kuchnia otwiera ostatnio używany widok
+  if (!TABS.includes(t)) t = 'dzis';
+  if (TAB_OF[t] === 'kuchnia') lsSet('kuchnia', t);
   const changed = ui.tab !== t;
-  ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
+  ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[t] ? 'page' : 'false'));
   TABS.forEach(v => $('#v-' + v).hidden = v !== t); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); window.scrollTo(0, 0);
   if (changed && db) renderAll();
 }
@@ -753,7 +814,9 @@ function renderSugg() {
 function addOwn(pid) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: p.pack || 1, pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}`); }
 function renderAll() { costCache = new Map();
   renderBadge();
-  if (ui.tab === 'przepisy') { renderCats(); renderRecipes(); }
+  if (ui.tab === 'dzis') renderToday();
+  else if (ui.tab === 'wiecej') renderMore();
+  else if (ui.tab === 'przepisy') { renderCats(); renderRecipes(); }
   else if (ui.tab === 'lista') renderList();
   else if (ui.tab === 'zamrazarka') renderFreezer();
   else if (ui.tab === 'wydatki') renderSpend();
@@ -775,6 +838,7 @@ document.addEventListener('click', async e => {
     case 'req-del': await write({ t: 'recipe_requests', kind: 'delete', match: { id: d.id } }, 'Usunięto prośbę'); drawSheet(); break;
     case 'req-show': { const r = (S.recipe_requests || []).find(x => x.id === d.id); lsSet('seenReq', [...lsGet('seenReq', []), d.id].slice(-50)); ui.sheet = { type: 'ask' }; drawSheet(); renderRecipes(); break; }
     case 'look': ui.sheet = { type: 'look' }; drawSheet(); break;
+    case 'go': closeSheet(); setTab(d.k); break;
     case 'set-theme': lsSet('theme', d.k); window.THEME?.apply(); drawSheet(); break;
     case 'set-accent': lsSet('accent', d.k); window.THEME?.apply(); drawSheet(); break;
     case 'only-freezer': ui.onlyFreezer = !ui.onlyFreezer; lsSet('onlyFreezer', ui.onlyFreezer); renderCats(); renderRecipes(); break;
@@ -817,8 +881,8 @@ document.addEventListener('click', async e => {
     case 'ri-add': readForm(); ui.sheet.draft.items.push({ name: '', qty: 1, weighed: false, unit_price: null, total: 0, discount: 0, category: 'Inne' }); drawSheet(); break;
     case 'save-receipt': saveReceipt(); break;
     case 'whoami': ui.sheet = { type: 'who' }; drawSheet(); refreshMembers(); break;
-    case 'invite': busy(t, async () => { const u = await inviteUrl(); if (u) await shareLink(u, `Dołącz do domu „${house.name}” w Obiadach na Zapas`); }); break;
-    case 'share-app': shareLink(appUrl(), 'Obiady na Zapas: przepisy do mrożenia, wspólna lista zakupów i ceny z gazetek'); break;
+    case 'invite': busy(t, async () => { const u = await inviteUrl(); if (u) await shareLink(u, `Dołącz do domu „${house.name}” w aplikacji Domownik`); }); break;
+    case 'share-app': shareLink(appUrl(), 'Domownik: wspólna lista zakupów z cenami z gazetek'); break;
     case 'ask-leave': ui.sheet.confirmLeave = true; drawSheet(); break;
     case 'ask-leave-lost': ui.sheet = { type: 'who', confirmLeave: true }; drawSheet(); break;
     case 'cancel-leave': ui.sheet.confirmLeave = false; drawSheet(); break;
@@ -868,7 +932,7 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'pq') { ui.pq = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderPrices, 220); }
   else if (e.target.id === 'rd-n') { const n = parseInt(e.target.value); if (n > 0 && n <= 40) { ui.portions = n; lsSet('portions', n); document.querySelectorAll('[data-act="pset"]').forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === n)); drawRecipeDyn(); } }
 });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h)) setTab(h); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) || h === 'kuchnia') setTab(h); });
 
 /* ---------- dom: zakładanie, zaproszenia, start ---------- */
 const keyFrom = v => (String(v || '').match(/[0-9a-f]{64}/) || [null])[0];
@@ -892,7 +956,7 @@ async function tagOf(key) { // skrót klucza: nazwa kanału domu i znacznik kopi
 }
 let pendingInvite = null, toastLater = '';
 async function shareLink(url, text) {
-  try { if (navigator.share) { await navigator.share({ title: 'Obiady na Zapas', text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title: 'Domownik', text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast('Skopiowano link'); } catch { toast('Nie udało się skopiować. Link: ' + url); }
 }
 async function houseFor(key) { // co kryje się pod kodem z linku: zaproszenie, dawny klucz domu albo klucz tego telefonu
@@ -961,10 +1025,10 @@ async function rotateKey() {
 const EXPORT_ORDER = { hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
-    const out = { aplikacja: 'Obiady na Zapas', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
+    const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
     for (const t of HH_TABLES) out.tabele[t] = await fetchAll(t, q => EXPORT_ORDER[t].reduce((x, c) => x.order(c), q.select(t === 'hh_members' ? 'id,name,device,created_at,last_seen' : '*')), true);
     const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `obiady-na-zapas-${today()}.json` });
+    const a = Object.assign(document.createElement('a'), { href: url, download: `domownik-${today()}.json` });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
     toast('Pobrano dane domu');
   } catch (e) { console.error(e); toast(navigator.onLine ? 'Nie udało się pobrać danych.' : 'Do pobrania danych potrzebny jest internet.'); }
@@ -1058,7 +1122,7 @@ async function start() {
   const ib = $('#install'); ib.hidden = isStandalone() || lsGet('noinstall', false) || !(isIOS || isAndroid); if (!ib.hidden) ib.innerHTML = installHtml(false);
   // klucz domu w adresie (bez zaproszenia po „#”): ikona dodana do ekranu początkowego otworzy ten dom.
   // Do serwera strony klucz nie trafia: service worker pobiera stronę bez parametrów.
-  const h = location.hash.slice(1), tab = TABS.includes(h) ? h : 'przepisy';
+  const h = location.hash.slice(1), tab = TABS.includes(h) || h === 'kuchnia' ? h : 'dzis';
   history.replaceState(null, '', `?dom=${house.key}#${tab}`);
   setTab(tab);
   // najpierw dane z telefonu (kopia + zapisy czekające na wysłanie), potem tylko zmiany z serwera

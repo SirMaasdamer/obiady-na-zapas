@@ -7,14 +7,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self'; connect-src 'self' https://jnomchdxgmoegbpfjtii.supabase.co wss://jnomchdxgmoegbpfjtii.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Obiady na Zapas</title>
-<meta name="description" content="Gotowanie na zapas: przepisy, wspólna lista zakupów, ceny z gazetek i zamrażarka.">
+<title>Domownik</title>
+<meta name="description" content="Dom w jednym miejscu: wspólna lista zakupów z cenami z gazetek, obowiązki domowe, przepisy, zamrażarka i wydatki.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Obiady">
+<meta name="apple-mobile-web-app-title" content="Domownik">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1E1B4B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14122E" media="(prefers-color-scheme: dark)">
@@ -74,7 +74,7 @@ main{padding-block:16px calc(110px + env(safe-area-inset-bottom,0px))}
 .sub{color:var(--muted);font-size:13px}
 
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding-left:4px;padding-right:4px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));padding-left:4px;padding-right:4px}
 .tab{background:none;border:0;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;min-width:0;font-weight:600;color:var(--muted);position:relative}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-current="page"]{color:var(--accent)}
@@ -401,15 +401,35 @@ input,select,textarea,.input{font-size:16px!important}
 .mem .face{width:34px;height:34px;font-size:14px;margin:0;border:0}
 .mem .nm small{display:block;color:var(--muted);font-size:12px}
 .ri .raw{grid-column:1/-1;order:1;font-size:11.5px;color:var(--muted);margin-top:-2px}
+/* Domownik: przełącznik Kuchni, powrót, ekran Dziś i Więcej */
+.vh .seg{flex-basis:100%;margin:0 0 4px;flex-wrap:nowrap}
+.vh .seg .chip{background:var(--hero-2);border-color:var(--hero-2);color:#fff}
+.vh .seg .chip[aria-pressed="true"]{background:#fff;color:var(--hero);border-color:#fff}
+.brand{display:flex;align-items:center;gap:8px}
+.brand .logo{width:28px;height:28px;flex:none}
+.back{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:6px 0;min-height:44px}
+.dcard{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.dcard h3{margin:0;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dcard h3 .btn{font-size:13px}
+.dcard .row-i{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}
+.dcard .row-i:first-of-type{border-top:0}
+.dcard .row-i small{display:block;color:var(--muted);font-size:12px}
+.dcard .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.mitem{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:var(--r);padding:14px 16px;text-align:left;min-height:64px;color:var(--ink)}
+.mitem .ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.mitem .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mitem b{display:block;font-size:15.5px}
+.mitem small{display:block;color:var(--muted);font-size:12.5px}
+#dlist,#mlist{display:flex;flex-direction:column;gap:12px}
 </style>
 </head>
 <body>
 
 <div id="welcome" class="login wrap" hidden>
   <div class="card">
-    <span class="tape">Gotuj raz · jedz cały tydzień</span>
-    <h1>Obiady na <span style="background:var(--vbtn);color:#fff;padding:0 8px;border-radius:8px">Zapas</span></h1>
-    <div class="sub">Przepisy do mrożenia z przelicznikiem porcji, wspólna lista zakupów z wyborem najtańszego sklepu i ceny z ofert Biedronki, Lidla i Kauflandu.</div>
+    <span class="tape">Zakupy · obowiązki · kuchnia</span>
+    <h1><span style="background:var(--vbtn);color:#fff;padding:0 8px;border-radius:8px">Dom</span>ownik</h1>
+    <div class="sub">Jedno miejsce do ogarniania domu: wspólna lista zakupów z najtańszym sklepem i promocjami z gazetek Biedronki, Lidla i Kauflandu, obowiązki domowe, przepisy, zamrażarka i wydatki z paragonów.</div>
     <div id="w-install" class="banner" hidden></div>
     <div id="w-switch" class="sec" hidden></div>
     <div id="w-known" class="sec" hidden></div>
@@ -417,7 +437,7 @@ input,select,textarea,.input{font-size:16px!important}
     <div class="chips" id="w-modes"><button type="button" class="chip" data-act="w-mode" data-k="create" aria-pressed="true">Nowy dom</button><button type="button" class="chip" data-act="w-mode" data-k="join" aria-pressed="false">Mam zaproszenie</button></div>
     <form id="f-create" class="sec">
       <div class="field"><label for="w-house">Nazwa domu (opcjonalnie)</label><input class="input" id="w-house" placeholder="np. Dom Kowalskich" maxlength="60"></div>
-      <div class="sub">Dom to Wasza wspólna lista zakupów, zamrażarka i ulubione. Domowników zaprosisz linkiem.</div>
+      <div class="sub">Dom to Wasza wspólna lista zakupów, obowiązki, zamrażarka i ulubione. Domowników zaprosisz linkiem.</div>
       <button class="btn pri" type="submit" id="c-btn">Załóż dom</button>
     </form>
     <form id="f-join" class="sec" hidden>
@@ -430,15 +450,25 @@ input,select,textarea,.input{font-size:16px!important}
 </div>
 
 <div id="app" hidden>
-<header class="top"><div class="wrap"><div class="brand">Obiady na <span>Zapas</span></div><div class="topr"><button class="iconbtn" data-act="look" aria-label="Wygląd i kolory"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="who" id="who" data-act="whoami"></button></div></div></header>
+<header class="top"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#6D3FE0"/><path d="M100 40 L160 92 V158 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V92 Z" fill="#fff"/><path d="M28 98 L100 36 L172 98" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 120 l18 18 l36 -38" fill="none" stroke="#2F5BEA" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>Domownik</div><div class="topr"><button class="iconbtn" data-act="look" aria-label="Wygląd i kolory"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="who" id="who" data-act="whoami"></button></div></div></header>
 
 <main><div class="wrap">
   <div id="install" class="banner" hidden></div>
   <div id="offline" class="banner" hidden>Brak połączenia. Pokazuję ostatnio wczytane dane.</div>
   <div id="lost" class="warnbox" hidden></div>
 
-  <section class="view" id="v-przepisy">
-    <div class="vh"><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
+  <section class="view" id="v-dzis">
+    <div class="vh"><div><h1 id="d-hello">Dziś</h1><div class="sub" id="d-date"></div></div></div>
+    <div id="dlist"></div>
+  </section>
+
+  <section class="view" id="v-wiecej" hidden>
+    <div class="vh"><div><h1>Więcej</h1><div class="sub" id="m-sub">Dom, wydatki, ceny i ustawienia</div></div></div>
+    <div id="mlist"></div>
+  </section>
+
+  <section class="view" id="v-przepisy" hidden>
+    <div class="vh"><div class="chips seg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy" aria-pressed="true">Przepisy</button><button class="chip" data-act="go" data-k="zamrazarka" aria-pressed="false">Zamrażarka</button></div><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
       <button class="btn sm" data-act="ask">+ Brakuje przepisu?</button>
       <input class="input" id="q" type="search" placeholder="Szukaj: kurczak, mielone, curry…" autocomplete="off"></div>
     <div class="chips" id="rcats"></div>
@@ -455,12 +485,13 @@ input,select,textarea,.input{font-size:16px!important}
   </section>
 
   <section class="view" id="v-zamrazarka" hidden>
-    <div class="vh"><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
+    <div class="vh"><div class="chips seg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy" aria-pressed="false">Przepisy</button><button class="chip" data-act="go" data-k="zamrazarka" aria-pressed="true">Zamrażarka</button></div><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
     <form class="row" id="f-freeze" style="flex-wrap:nowrap"><input class="input" id="fz-name" placeholder="Pudełko spoza przepisów" autocomplete="off" maxlength="200"><input class="input" id="fz-n" type="number" min="1" max="200" value="2" style="width:72px;flex:none" aria-label="Porcje"><button class="btn pri" type="submit">Dodaj</button></form>
     <div id="flist"></div>
   </section>
 
   <section class="view" id="v-ceny" hidden>
+    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
     <div class="vh"><div><h1>Ceny</h1><div class="sub">Promocje pobierane automatycznie z gazetek</div></div></div>
     <div id="pstores"></div>
     <div class="chips"><button class="chip" data-act="pmode" data-k="offers" id="pm-offers">Promocje z gazetek</button><button class="chip" data-act="pmode" data-k="table" id="pm-table">Ceny produktów</button></div>
@@ -468,6 +499,7 @@ input,select,textarea,.input{font-size:16px!important}
     <div id="plist"></div>
   </section>
   <section class="view" id="v-wydatki" hidden>
+    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
     <div class="vh"><div><h1>Wydatki</h1><div class="sub" id="wsub">Z paragonów Waszego domu</div></div>
       <label class="btn pri sm" for="rfile">+ Paragon</label><div class="wchart" id="wchart"></div></div>
     <input type="file" id="rfile" accept="image/*,application/pdf" multiple hidden>
@@ -476,11 +508,10 @@ input,select,textarea,.input{font-size:16px!important}
 </div></main>
 
 <nav class="tabs" aria-label="Sekcje"><div class="wrap">
-  <button class="tab" data-tab="przepisy"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Przepisy</button>
-  <button class="tab" data-tab="lista"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Lista<span class="badge" id="lbadge" hidden></span></button>
-  <button class="tab" data-tab="zamrazarka"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>Zamrażarka</button>
-  <button class="tab" data-tab="wydatki"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Wydatki</button>
-  <button class="tab" data-tab="ceny"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Ceny</button>
+  <button class="tab" data-tab="dzis"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Dziś</button>
+  <button class="tab" data-tab="lista"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Zakupy<span class="badge" id="lbadge" hidden></span></button>
+  <button class="tab" data-tab="kuchnia"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Kuchnia</button>
+  <button class="tab" data-tab="wiecej"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Więcej</button>
 </div></nav>
 </div>
 

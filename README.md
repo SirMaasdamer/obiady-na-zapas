@@ -1,6 +1,6 @@
-# Obiady na Zapas
+# Domownik
 
-Aplikacja na telefon dla domów, które gotują obiady na kilka dni i mrożą porcje.
+Aplikacja na telefon do ogarniania domu: wspólna lista zakupów z cenami z gazetek, obowiązki domowe, przepisy z zamrażarką i wydatki z paragonów. (Wcześniej: „Obiady na Zapas”; repozytorium i adres aplikacji zostały bez zmian.)
 
 - **Przepisy w kategoriach** z przelicznikiem porcji. Nowe dania dobierasz z banku przepisów albo zamawiasz u Claude.
 - **Wspólna lista zakupów** dla domowników, z wyborem najtańszego sklepu.

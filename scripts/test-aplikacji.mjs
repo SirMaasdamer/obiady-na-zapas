@@ -38,6 +38,8 @@ try {
   const keyA = await until(() => new URL(A.page.url()).searchParams.get('dom'));
   ok(/^[0-9a-f]{64}$/.test(keyA || ''), 'A: klucz domu w adresie (?dom=)');
   ok(M.members.has(keyA) && !M.houses.has(keyA), 'A: telefon ma własny klucz domownika (nie wspólny klucz domu)');
+  ok(await A.page.locator('#v-dzis').isVisible() && (await A.page.locator('#d-hello').textContent()).includes('Ania'), 'A: start na ekranie Dziś');
+  await A.page.click('button.tab[data-tab="kuchnia"]');
   ok(await until(() => A.page.locator('.card[data-act="open"]').count().then(n => n >= 24)), 'A: przepisy wczytane z bazy (pierwsza partia)');
   await A.page.evaluate(() => document.getElementById('rmore')?.scrollIntoView());
   ok(await until(() => A.page.locator('.card[data-act="open"]').count().then(n => n > 24)), 'A: kolejne przepisy dochodzą przy przewijaniu');
@@ -126,7 +128,7 @@ try {
   ok(new URL(A.page.url()).searchParams.get('dom') === keyA && !(await A.page.locator('#toast').isVisible()), 'A: dawny klucz w adresie ikony – bez komunikatu, własny dom');
 
   /* 8. Prośby o przepisy: statusy i limit z bazy */
-  await A.page.click('button.tab[data-tab="przepisy"]');
+  await A.page.click('button.tab[data-tab="kuchnia"]');
   await A.page.click('#v-przepisy [data-act="ask"]');
   for (const q of ['burrito', 'tikka masala', 'leczo', 'bigos']) {
     await A.page.fill('#ask-q', q); await A.page.click('#f-ask button[type="submit"]');
@@ -188,7 +190,8 @@ SUMA PLN                    19,74</pre>`;
   const imgPdf = await gen.pdf({ width: '800px', height: '900px' });
   await gen.close();
   await A.page.click('[data-act="close"]');
-  await A.page.click('button.tab[data-tab="wydatki"]');
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="go"][data-k="wydatki"]');
   await A.page.setInputFiles('#rfile', { name: 'paragon.pdf', mimeType: 'application/pdf', buffer: textPdf });
   ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible(), 20000), 'A: PDF z tekstem odczytany (pdf.js z vendor/)');
   const items1 = await A.page.locator('#sheet-in .ri').count();
@@ -206,7 +209,8 @@ SUMA PLN                    19,74</pre>`;
   await A.page.click('[data-act="close"]');
 
   /* 13. Ceny: pochodzenie ceny regularnej, ostrzeżenie o przebiegu, HTML z nazwy oferty nie jest wykonywany */
-  await A.page.click('button.tab[data-tab="ceny"]');
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('#mlist [data-act="go"][data-k="ceny"]');
   ok((await A.page.locator('#pstores').textContent()).includes('mniej ofert niż zwykle'), 'A: ostrzeżenie o słabym przebiegu scrapera');
   ok(await A.page.locator('#plist b').count() === 0 && (await A.page.locator('#plist').textContent()).includes('<b>testowa</b>'), 'A: HTML z nazwy oferty pokazany jako tekst');
   await A.page.click('#pm-table');
@@ -222,7 +226,7 @@ SUMA PLN                    19,74</pre>`;
     localStorage.setItem('onz_cache_recipes', JSON.stringify([{ id: 'stary-przepis', name: 'Przepis z pamięci', category: 'zupy', ingredients: [], steps: [] }]));
   }, { k: old.key });
   M.down = true;
-  await U.page.goto(APP);
+  await U.page.goto(APP + '#przepisy');
   await U.page.locator('#app').waitFor();
   ok(await until(() => U.page.locator('.card[data-act="open"]').count().then(n => n === 1)), 'U: bez sieci dane ze starej pamięci (localStorage) widoczne');
   M.down = false;

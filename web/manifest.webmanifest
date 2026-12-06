@@ -1,7 +1,7 @@
 {
-  "name": "Obiady na Zapas",
-  "short_name": "Obiady",
-  "description": "Gotowanie na zapas: przepisy, wspólna lista zakupów, ceny z gazetek i zamrażarka.",
+  "name": "Domownik",
+  "short_name": "Domownik",
+  "description": "Dom w jednym miejscu: wspólna lista zakupów z cenami z gazetek, obowiązki domowe, przepisy, zamrażarka i wydatki.",
   "lang": "pl",
   "scope": "./",
   "display": "standalone",
