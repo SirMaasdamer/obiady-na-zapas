@@ -205,6 +205,17 @@ try {
   await A.page.locator('.task', { hasText: 'Czynsz' }).locator('[data-act="task-tick"]').click();
   ok(await until(() => czynsz().due > due0 && rowsOf('hh_task_log', keyA).length === 1), 'A: odhaczony czynsz przesunięty na następny miesiąc, wpis w historii');
 
+  /* 11b2. Listy zadań: kafelek listy → widok listy → „‹ Wszystkie listy” i ponowne stuknięcie zakładki wracają do kafelków */
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  await A.page.click('button.tab[data-tab="zadania"]');
+  await A.page.locator('.tlcard', { hasText: 'Rachunki' }).click();
+  ok(await until(async () => (await A.page.locator('.tl-head h2').textContent().catch(() => '')) === 'Rachunki' && !(await A.page.locator('.tlcard').count())), 'A: lista „Rachunki” otwarta z kafelka');
+  await A.page.click('.tl-head .back');
+  ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: „‹ Wszystkie listy” wraca do kafelków list');
+  await A.page.locator('.tlcard', { hasText: 'Rachunki' }).click();
+  await A.page.click('button.tab[data-tab="zadania"]');
+  ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
+
   /* 11c. Zapasy domowe: „kończy się” → lista zakupów, kupione → wraca na stan */
   await A.page.click('button.tab[data-tab="wiecej"]');
   await A.page.click('[data-act="go"][data-k="zapasy"]');

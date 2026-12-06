@@ -466,9 +466,11 @@ const TEMPLATES = [
 const memberName = id => (S.hh_members || []).find(m => m.id === id)?.name || null;
 const myTask = t => !t.assignee || t.assignee === house?.member_id;
 const taskOpen = t => !t.done_at || t.repeat; // powtarzalne nigdy nie są „zrobione na zawsze”
+const nOpen = (n, one, few, many) => `${n} ${n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many}`;
+const realList = () => ui.tlist && ui.tlist !== '__none' ? ui.tlist : ''; // „Bez listy” to filtr, nie lista
 function tasksFor(filter, listId) {
   const t0 = today();
-  return (S.hh_tasks || []).filter(t => (!listId || t.list_id === listId) && (
+  return (S.hh_tasks || []).filter(t => (!listId || (listId === '__none' ? !t.list_id : t.list_id === listId)) && (
     filter === 'done' ? !!t.done_at && !t.repeat :
     !taskOpen(t) ? false :
     filter === 'moje' ? t.assignee === house?.member_id || !t.assignee :
@@ -488,13 +490,21 @@ function taskRow(t) {
 }
 function renderTasks() {
   const lists = [...(S.hh_task_lists || [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pl'));
-  if (ui.tlist && !lists.some(l => l.id === ui.tlist)) ui.tlist = null;
+  if (ui.tlist && ui.tlist !== '__none' && !lists.some(l => l.id === ui.tlist)) ui.tlist = null;
   const all = (S.hh_tasks || []).filter(taskOpen), t0 = today();
   const late = all.filter(t => t.due && t.due < t0).length, mine = all.filter(t => t.assignee === house?.member_id && t.due && t.due <= t0).length;
   $('#tsub').textContent = all.length ? `${all.length} otwartych${late ? ` · ${late} zaległych` : ''}${mine ? ` · ${mine} Twoich na dziś` : ''}` : 'Obowiązki domowe całego domu';
   const F = [['moje', 'Moje i wspólne'], ['wszystkie', 'Wszystkie'], ['zalegle', 'Zaległe'], ['done', 'Zrobione']];
   $('#tfilters').innerHTML = F.map(([k, n]) => `<button class="chip" data-act="tfilter" data-k="${k}" aria-pressed="${ui.tfilter === k}">${n}</button>`).join('');
-  $('#tlists').innerHTML = lists.length ? `<button class="chip soft" data-act="tlist" data-k="" aria-pressed="${!ui.tlist}">Wszystkie listy</button>` + lists.map(l => `<button class="chip soft" data-act="tlist" data-k="${esc(l.id)}" aria-pressed="${ui.tlist === l.id}">${esc(l.name)}</button>`).join('') + `<button class="chip soft" data-act="tlist-new">Listy…</button>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
+  // listy: bez wybranej – kafelki list (menu); w liście – wyraźny powrót do wszystkich list
+  const cur = ui.tlist === '__none' ? { id: '__none', name: 'Bez listy' } : lists.find(l => l.id === ui.tlist);
+  if (cur) {
+    const open = all.filter(t => cur.id === '__none' ? !t.list_id : t.list_id === cur.id), lateN = open.filter(t => t.due && t.due < t0).length;
+    $('#tlists').innerHTML = `<div class="tl-head"><button class="back" data-act="tlist" data-k="">‹ Wszystkie listy</button><h2>${esc(cur.name)}</h2><small>${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}</small></div>`;
+  } else {
+    const card = (k, name, xs) => { const lateN = xs.filter(t => t.due && t.due < t0).length; return `<button class="tlcard" data-act="tlist" data-k="${esc(k)}"><b>${esc(name)}</b><small>${nOpen(xs.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · <span class="late">${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}</span>` : ''}</small></button>`; };
+    $('#tlists').innerHTML = lists.length ? `<div class="tlcards">${lists.map(l => card(l.id, l.name, all.filter(t => t.list_id === l.id))).join('')}${all.some(t => !t.list_id) ? card('__none', 'Bez listy', all.filter(t => !t.list_id)) : ''}<button class="tlcard add" data-act="tlist-new"><b>+ Lista</b><small>nowa albo gotowa</small></button></div>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
+  }
   const box = $('#tlist');
   if (!(S.hh_tasks || []).length) {
     box.innerHTML = `<div class="empty"><h3>Zacznij od gotowej listy</h3><div>Wybierz listę z typowymi obowiązkami (terminy i powtarzanie da się potem zmienić) albo wklej notatkę z obowiązkami, np. z Notatek na iPhonie.</div><div class="tpl">${TEMPLATES.map((tp, i) => `<button class="btn" data-act="tpl" data-i="${i}">${esc(tp.name)} <span class="sub">· ${tp.tasks.length} zadań</span></button>`).join('')}<button class="btn pri" data-act="task-paste">Wklej notatkę</button></div></div>`;
@@ -542,7 +552,7 @@ function tickTask(id) {
 }
 function taskSheet() {
   const st = ui.sheet, t = st.id ? (S.hh_tasks || []).find(x => x.id === st.id) : null;
-  const f = st.f ??= t ? { title: t.title, notes: t.notes || '', list_id: t.list_id || '', assignee: t.assignee || '', due: t.due || '', repeat: t.repeat || '', rotate: !!t.rotate } : { title: st.q || '', notes: '', list_id: ui.tlist || '', assignee: '', due: today(), repeat: '', rotate: false };
+  const f = st.f ??= t ? { title: t.title, notes: t.notes || '', list_id: t.list_id || '', assignee: t.assignee || '', due: t.due || '', repeat: t.repeat || '', rotate: !!t.rotate } : { title: st.q || '', notes: '', list_id: realList(), assignee: '', due: today(), repeat: '', rotate: false };
   const lists = S.hh_task_lists || [], ms = S.hh_members || [];
   const kind = /^w:/.test(f.repeat) ? 'w' : /^m:/.test(f.repeat) ? 'm' : /^d:(\d+)$/.test(f.repeat) ? ({ 1: 'd1', 14: 'd14' }[f.repeat.slice(2)] || 'dn') : '';
   const wdays = /^w:/.test(f.repeat) ? f.repeat.slice(2).split(',').map(Number) : [];
@@ -596,7 +606,7 @@ function pasteSheet() {
   return `<div class="sheet-head"><div><h2>Wklej notatkę</h2><div class="sub" style="margin-top:4px">Skopiuj notatkę z obowiązkami (np. z Notatek na iPhonie) i wklej tutaj. Każda linia stanie się zadaniem, a odhaczone pozycje trafią do zrobionych.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   <form id="f-paste" class="sec" style="gap:12px">
     <textarea class="input" id="pa-text" placeholder="Odkurzanie&#10;Wynieść śmieci&#10;Zapłacić za prąd">${esc(st.text || '')}</textarea>
-    <div class="field"><label for="pa-list">Do listy</label><select class="input" id="pa-list"><option value="__new">Nowa lista z pierwszej linii</option><option value="" ${ui.tlist ? '' : 'selected'}>Bez listy</option>${lists.map(l => `<option value="${esc(l.id)}" ${ui.tlist === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="pa-list">Do listy</label><select class="input" id="pa-list"><option value="__new">Nowa lista z pierwszej linii</option><option value="" ${realList() ? '' : 'selected'}>Bez listy</option>${lists.map(l => `<option value="${esc(l.id)}" ${ui.tlist === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
     <div class="sub" id="pa-count">${items.length ? `${items.length} pozycji` : 'Wklej tekst powyżej'}</div>
     <button class="btn pri" type="submit">Utwórz zadania</button>
   </form>`;
@@ -1064,6 +1074,7 @@ async function fbAnswer(id, status, reply) {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-06T18:50', ic: 'tasks', t: 'Listy zadań jak w Notatkach', x: 'Zadania otwierają się kafelkami list. W liście wracasz przyciskiem „‹ Wszystkie listy” albo ponownym stuknięciem zakładki Zadania.', go: 'zadania' },
   { d: '2026-12-06T18:05', ic: 'spark', t: 'Ostatnie zmiany', x: 'Nowości z ostatniego tygodnia znajdziesz w Więcej → Ostatnie zmiany. Po każdej aktualizacji pokażę, co się zmieniło.', go: '@news' },
   { d: '2026-12-06T17:30', ic: 'chat', t: 'Zgłoś uwagę lub błąd', x: 'Coś nie działa albo masz pomysł? Napisz w Więcej. Odpowiedź zobaczysz przy swoim zgłoszeniu.', go: '@feedback' },
   { d: '2026-12-06T14:10', ic: 'home', t: 'Nowa ikona aplikacji', x: 'Domownik ma nową ikonę. Na iPhonie podmienisz ją w Więcej → Ikona na ekranie, bez utraty domu.', go: '@reicon' },
@@ -1369,6 +1380,7 @@ function setTab(t) {
   if (t === 'kuchnia') t = lsGet('kuchnia', 'przepisy'); // zakładka Kuchnia otwiera ostatnio używany widok
   if (!TABS.includes(t)) t = 'dzis';
   if (TAB_OF[t] === 'kuchnia') lsSet('kuchnia', t);
+  if (t === 'zadania' && ui.tab === 'zadania' && ui.tlist) { ui.tlist = null; renderTasks(); scrollTo(0, 0); return; } // ponowne stuknięcie zakładki = powrót do list
   const changed = ui.tab !== t;
   ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[t] ? 'page' : 'false'));
   document.querySelectorAll('.kseg [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t));
@@ -1557,7 +1569,7 @@ document.addEventListener('submit', async e => {
   else if (id === 'f-tlist') { const name = cleanT($('#tl-name').value, 60); if (!name) return; const tid = newId();
     write({ t: 'hh_task_lists', kind: 'insert', rows: [{ id: tid, name, icon: null, position: (S.hh_task_lists || []).length }] }, `Dodano listę „${name}”`); ui.tlist = tid; closeSheet(); }
   else if (id === 'f-task') { const title = cleanT($('#task-q').value, 200); if (!title) return; $('#task-q').value = ''; $('#task-q').focus();
-    write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), list_id: ui.tlist || null, title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: null, done_by: null, position: 0, created_by: ui.member || null, updated_at: new Date().toISOString() }] }, 'Dodano zadanie'); }
+    write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), list_id: realList() || null, title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: null, done_by: null, position: 0, created_by: ui.member || null, updated_at: new Date().toISOString() }] }, 'Dodano zadanie'); }
   else if (id === 'f-who') {
     const n = $('#w-name').value.trim().slice(0, 40), hn = $('#w-house').value.trim().slice(0, 60);
     if (n) { const changed = n !== ui.member; ui.member = n; lsSet('member', n); $('#who').textContent = n; if (changed) heartbeat(true); }
