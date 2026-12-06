@@ -286,6 +286,33 @@ try {
   ok(await until(async () => (await I.page.locator('#d-hello').textContent()).includes('Ania')), 'I: imię domownika zachowane');
   await I.ctx.close();
 
+  /* 11h. Zgłoszenia: A wysyła pomysł z diagnostyką, potem jako autor aplikacji odpowiada i widzi odpowiedź u siebie */
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="feedback"]');
+  await A.page.click('[data-act="fb-kind"][data-k="pomysl"]');
+  await A.page.fill('#fb-body', 'Przydałby się <b>tryb</b> ciemny w kalendarzu');
+  await A.page.click('#f-fb button[type="submit"]');
+  ok(await until(() => M.rows.feedback.length === 1 && M.rows.feedback[0].kind === 'pomysl' && M.rows.feedback[0].diag?.wersja), 'A: zgłoszenie wysłane z informacjami technicznymi');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  ok(!(await A.page.locator('[data-act="fbadmin"]').count()), 'A: bez roli autora nie widzi panelu zgłoszeń');
+  M.admins.add([...M.members.values()].find(m => m.name === 'Ania').id);
+  await A.page.reload(); await A.page.locator('#app').waitFor();
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  ok(await until(() => A.page.locator('[data-act="fbadmin"]').isVisible()), 'A (autor): panel „Zgłoszenia użytkowników”');
+  await A.page.click('[data-act="fbadmin"]');
+  ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('<b>tryb</b>')), 'A: treść zgłoszenia widoczna jako tekst (bez HTML)');
+  await A.page.click('[data-act="fb-st"][data-k="przyjete"]');
+  await A.page.fill('form[data-form="fbans"] textarea', 'Dzięki, dodam!');
+  await A.page.click('form[data-form="fbans"] button[type="submit"]');
+  ok(await until(() => M.rows.feedback[0].status === 'przyjete' && M.rows.feedback[0].reply === 'Dzięki, dodam!'), 'A: status i odpowiedź zapisane');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  await A.page.reload(); await A.page.locator('#app').waitFor();
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  ok(await until(async () => (await A.page.locator('#mlist').textContent()).includes('Nowa odpowiedź')), 'A: informacja o odpowiedzi w Więcej');
+  await A.page.click('[data-act="feedback"]');
+  ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('Dzięki, dodam!')), 'A: odpowiedź widoczna przy zgłoszeniu');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+
   /* 12. Paragony: PDF z tekstem, PDF z obrazkiem (OCR) – biblioteki z vendor/ pod CSP */
   const gen = await browser.newPage();
   const receiptHtml = `<pre style="font:30px/1.5 'DejaVu Sans Mono',monospace;padding:30px;margin:0;color:#000;background:#fff">BIEDRONKA

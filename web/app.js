@@ -23,11 +23,11 @@ const ui = {
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -142,6 +142,7 @@ const TABLES = {
   hh_stock: q => q.select('*').order('created_at').order('id'),
   hh_meals: q => q.select('*').gte('day', L.addDays(L.today(), -35)).order('day').order('id'),
   hh_board: q => q.select('*').order('position').order('id'),
+  feedback: q => q.select('id,author,kind,body,status,reply,created_at,updated_at').order('created_at', { ascending: false }).limit(100),
   hh_tasks: q => q.select('*').order('created_at').limit(3000),
   hh_task_log: q => q.select('*').order('created_at', { ascending: false }).limit(500),
 };
@@ -381,6 +382,7 @@ const IC = {
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -446,6 +448,8 @@ function renderMore() {
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
     ['@news', 'home', 'Co nowego', 'Nowości w ostatniej wersji'],
     ['@reicon', 'share', 'Ikona na ekranie', 'Dodaj aplikację od nowa bez utraty domu'],
+    ['@feedback', 'chat', 'Zgłoś uwagę lub błąd', fbUnseen() ? `Nowa odpowiedź na Twoje zgłoszenie` : 'Coś nie działa albo masz pomysł? Napisz'],
+    ...(ui.admin ? [['@fbadmin', 'chat', 'Zgłoszenia użytkowników', 'Tylko dla autora aplikacji']] : []),
     ['@share-app', 'share', 'Poleć aplikację', 'Wyślij link znajomym'],
   ];
   $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
@@ -983,6 +987,76 @@ function reiconSheet() {
   </div>`;
 }
 
+/* ---------- ZGŁOSZENIA UWAG I BŁĘDÓW ---------- */
+const APP_VER = '2026-12-06';
+const FB_KINDS = { blad: 'Błąd', pomysl: 'Pomysł', inne: 'Inne' };
+const FB_STATUS = { nowe: ['Wysłane', 'muted'], przyjete: ['Przyjęte', 'want'], zrobione: ['Zrobione', 'promo'], odrzucone: ['Nie tym razem', 'muted'] };
+const recentErrors = [];
+const noteError = m => { const s = String(m || '').replace(/[0-9a-f]{32,}/gi, '…').slice(0, 200); if (s && !recentErrors.includes(s)) { recentErrors.push(s); if (recentErrors.length > 5) recentErrors.shift(); } };
+window.addEventListener('error', e => noteError(e.message + (e.filename ? ` @${e.filename.split('/').pop()}:${e.lineno}` : '')));
+window.addEventListener('unhandledrejection', e => noteError('promise: ' + (e.reason?.message || e.reason)));
+const feedback = () => [...(S.feedback || [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+const fbUnseen = () => feedback().filter(f => f.reply && String(f.updated_at) > lsGet('fbSeen', '')).length;
+function fbDiag() {
+  return { wersja: APP_VER, urzadzenie: deviceLabel(), ekran: ui.tab, szer: innerWidth, motyw: document.documentElement.dataset.theme || '', online: navigator.onLine, bledy: recentErrors.slice() };
+}
+function fbItem(f, admin) {
+  const [st, cls] = FB_STATUS[f.status] || FB_STATUS.nowe;
+  const when = f.created_at ? new Date(f.created_at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) : 'teraz';
+  return `<div class="fb"><div class="fb-h"><span class="pill ${cls}">${st}</span><small>${FB_KINDS[f.kind] || ''} · ${when}${admin ? ` · ${esc(f.dom || '')}${f.author ? ' · ' + esc(f.author) : ''}` : ''}</small></div>
+    <div class="fb-b">${esc(f.body)}</div>
+    ${admin && f.diag ? `<div class="fb-d">${esc(Object.entries(f.diag).map(([k, v]) => `${k}: ${Array.isArray(v) ? (v.join(' | ') || '–') : v}`).join(' · '))}</div>` : ''}
+    ${admin ? `<form class="fb-a" data-form="fbans" data-id="${esc(f.id)}"><div class="chips">${Object.entries(FB_STATUS).map(([k, [n]]) => `<button type="button" class="chip" data-act="fb-st" data-id="${esc(f.id)}" data-k="${k}" aria-pressed="${f.status === k}">${n}</button>`).join('')}</div><textarea class="input" name="r" maxlength="1000" placeholder="Odpowiedź (zobaczy ją zgłaszający)" style="min-height:70px">${esc(f.reply || '')}</textarea><button class="btn sm pri" type="submit">Zapisz</button></form>`
+      : f.reply ? `<div class="fb-r"><b>Odpowiedź:</b> ${esc(f.reply)}</div>` : ''}</div>`;
+}
+function fbSheet() {
+  const st = ui.sheet, mine = feedback();
+  return `<div class="sheet-head"><div><h2>Zgłoś uwagę lub błąd</h2><div class="sub" style="margin-top:4px">Coś nie działa, czegoś brakuje albo masz pomysł? Każde zgłoszenie czytam.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-fb" class="sec" style="gap:12px" novalidate>
+    <div class="chips">${Object.entries(FB_KINDS).map(([k, n]) => `<button type="button" class="chip" data-act="fb-kind" data-k="${k}" aria-pressed="${st.kind === k}">${n}</button>`).join('')}</div>
+    <textarea class="input" id="fb-body" maxlength="2000" placeholder="${st.kind === 'blad' ? 'Co się stało? Co robiłeś/aś tuż przed? Na którym ekranie?' : st.kind === 'pomysl' ? 'Co by Ci się przydało w Domowniku?' : 'Napisz, o co chodzi'}">${esc(st.body || '')}</textarea>
+    <label class="row" style="gap:10px;align-items:center;font-size:14px;flex-wrap:nowrap"><input type="checkbox" id="fb-diag" ${st.diag !== false ? 'checked' : ''} style="width:22px;height:22px;flex:none"> Dołącz informacje techniczne (wersja, telefon, ostatnie błędy)</label>
+    <button class="btn pri" type="submit">Wyślij</button>
+  </form>
+  ${mine.length ? `<div class="sec"><h4>Twoje zgłoszenia</h4><div class="fbs">${mine.map(f => fbItem(f, false)).join('')}</div></div>` : ''}`;
+}
+function openFb() {
+  const last = feedback().filter(f => f.reply).map(f => String(f.updated_at)).sort().pop();
+  if (last) lsSet('fbSeen', last);
+  ui.sheet = { type: 'fb', kind: 'blad' }; drawSheet(); renderMore();
+}
+function sendFb() {
+  const st = ui.sheet, body = String($('#fb-body').value || '').replace(/\r/g, '').trim().slice(0, 2000);
+  if (body.length < 3) { toast('Napisz kilka słów'); return; }
+  write({ t: 'feedback', kind: 'insert', rows: [{ id: newId(), author: (ui.member || '').replace(/[<>{}]/g, '').slice(0, 40) || null, kind: st.kind, body, diag: $('#fb-diag').checked ? fbDiag() : null }] }, 'Dziękuję! Zgłoszenie wysłane.');
+  ui.sheet = { type: 'fb', kind: st.kind }; drawSheet();
+}
+// panel autora aplikacji: wszystkie zgłoszenia (rola sprawdzana w bazie, is_admin)
+async function checkAdmin() { try { const { data } = await db.rpc('is_admin'); ui.admin = data === true; if (ui.admin) renderMore(); } catch { } }
+async function openFbAdmin() {
+  ui.sheet = { type: 'fbadmin', loading: true }; drawSheet();
+  const { data, error } = await db.rpc('feedback_all');
+  if (ui.sheet?.type !== 'fbadmin') return;
+  ui.sheet = { type: 'fbadmin', list: error ? null : data, filter: ui.sheet.filter || 'nowe' }; drawSheet();
+}
+function fbAdminSheet() {
+  const st = ui.sheet, all = st.list || [], f = st.filter || 'nowe', list = f === 'all' ? all : all.filter(x => x.status === f || st.touched?.has(x.id)); // zmienione zostają na ekranie do zmiany filtra
+  return `<div class="sheet-head"><div><h2>Zgłoszenia użytkowników</h2><div class="sub" style="margin-top:4px">${st.loading ? 'Wczytuję…' : st.list ? `Nowe: ${all.filter(x => x.status === 'nowe').length} · wszystkie: ${all.length}` : 'Nie udało się wczytać'}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="chips">${[['nowe', 'Nowe'], ['przyjete', 'Przyjęte'], ['zrobione', 'Zrobione'], ['all', 'Wszystkie']].map(([k, n]) => `<button class="chip" data-act="fb-filter" data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>
+  <div class="fbs">${list.map(x => fbItem(x, true)).join('') || '<div class="sub">Brak zgłoszeń.</div>'}</div>`;
+}
+async function fbAnswer(id, status, reply) {
+  const x = (ui.sheet?.list || []).find(y => y.id === id); if (!x) return;
+  const { error } = await db.rpc('feedback_answer', { p_id: id, p_status: status ?? x.status, p_reply: reply ?? x.reply ?? '' });
+  if (error) { toast('Nie udało się zapisać'); return; }
+  if (status) x.status = status; if (reply != null) x.reply = reply.trim() || null;
+  (ui.sheet.touched ??= new Set()).add(id);
+  // bez przerysowania arkusza (nie gubi wpisywanej odpowiedzi): tylko status przy tym zgłoszeniu
+  const card = document.querySelector(`#sheet [data-form="fbans"][data-id="${id}"]`)?.closest('.fb');
+  if (card) { card.querySelectorAll('[data-act="fb-st"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === x.status)); const [n, cls] = FB_STATUS[x.status]; const p = card.querySelector('.fb-h .pill'); p.textContent = n; p.className = 'pill ' + cls; }
+  toast('Zapisano'); renderMore();
+}
+
 /* ---------- CO NOWEGO: komunikat po aktualizacji (raz na wersję, tylko dla dotychczasowych użytkowników) ---------- */
 // Nowa wersja z nowościami: zwiększ v i podmień items. Nowi użytkownicy (założenie domu, dołączenie) go nie widzą.
 const NEWS = {
@@ -1235,7 +1309,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1330,6 +1404,11 @@ document.addEventListener('click', async e => {
     case 'close': closeSheet(); break;
     case 'push': openPush(); break;
     case 'news': showNews(); break;
+    case 'feedback': openFb(); break;
+    case 'fb-kind': ui.sheet.body = $('#fb-body')?.value; ui.sheet.diag = $('#fb-diag')?.checked; ui.sheet.kind = d.k; drawSheet(); break;
+    case 'fbadmin': openFbAdmin(); break;
+    case 'fb-filter': ui.sheet.filter = d.k; ui.sheet.touched = null; drawSheet(); break;
+    case 'fb-st': fbAnswer(d.id, d.k, null); break;
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
@@ -1449,6 +1528,8 @@ $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeS
 document.addEventListener('submit', async e => {
   e.preventDefault(); const id = e.target.id;
   if (e.target.dataset.form === 'reading') { saveReading(e.target); return; }
+  if (e.target.dataset.form === 'fbans') { fbAnswer(e.target.dataset.id, null, e.target.elements.r.value); return; }
+  if (id === 'f-fb') { sendFb(); return; }
   if (id === 'f-stock') { const v = $('#stock-q').value.trim(); if (v) { stockAdd(v); $('#stock-q').value = ''; renderStockSugg(); } return; }
   if (id === 'f-meal') { mealAdd(ui.sheet.day, 't', $('#ml-t').value); return; }
   if (id === 'f-note') { saveNote(); return; }
@@ -1578,11 +1659,11 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
-    for (const t of HH_TABLES) out.tabele[t] = await fetchAll(t, q => EXPORT_ORDER[t].reduce((x, c) => x.order(c), q.select(t === 'hh_members' ? 'id,name,device,created_at,last_seen' : '*')), true);
+    for (const t of HH_TABLES) out.tabele[t] = await fetchAll(t, q => EXPORT_ORDER[t].reduce((x, c) => x.order(c), q.select(t === 'hh_members' ? 'id,name,device,created_at,last_seen' : t === 'feedback' ? 'id,author,kind,body,status,reply,created_at,updated_at' : '*')), true);
     const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `domownik-${today()}.json` });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -1674,6 +1755,7 @@ async function removeMember(id) {
 async function start() {
   await becomeMember();
   db = clientFor(house.key); houseTag = await tagOf(house.key); remember(house);
+  ui.admin = false; checkAdmin();
   $('#welcome').hidden = true; $('#app').hidden = false; $('#who').textContent = ui.member || 'Ustawienia';
   const ib = $('#install'); ib.hidden = isStandalone() || lsGet('noinstall', false) || !(isIOS || isAndroid); if (!ib.hidden) ib.innerHTML = installHtml(false);
   // klucz domu w adresie (bez zaproszenia po „#”): ikona dodana do ekranu początkowego otworzy ten dom.

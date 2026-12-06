@@ -41,8 +41,9 @@ const promoP = prices.find(x => x.store === 'b' && products.find(p => p.id === x
 Object.assign(promoP, { promo: +(promoP.regular * 0.6).toFixed(2), promo_from: day(-1), promo_to: day(3), promo_note: 'z kartą', regular_src: 'gazetka' });
 export const M = {
   houses: new Map(), // klucz → { id, name }
-  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [], hh_stock: [], hh_meals: [], hh_board: [], hh_push: [] },
+  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [], hh_stock: [], hh_meals: [], hh_board: [], hh_push: [], feedback: [] },
   hhv: new Map(),
+  admins: new Set(), // id domowników z prawem do zgłoszeń (private.admins)
   members: new Map(), // klucz telefonu → { id, hh, name, device, created_at, last_seen }
   invites: new Map(), // kod → { hh, exp }
   versions: { katalog: 'k1', oferty: 'o1' },
@@ -53,11 +54,12 @@ export const M = {
   },
   log: [], down: false,
 };
-const PK = { hh_push: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
+const PK = { feedback: ['id'], hh_push: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
 const DEF = {
   hh_task_lists: () => ({ created_at: iso() }),
   hh_tasks: () => ({ created_at: iso(), updated_at: iso() }),
   hh_task_log: () => ({ created_at: iso() }),
+  feedback: () => ({ status: 'nowe', reply: null, created_at: iso(), updated_at: iso() }),
   hh_push: () => ({ hour: 8, tasks: true, meals: true, freezer: true, last_sent: null, gone_at: null, created_at: iso() }),
   hh_stock: () => ({ low: false, position: 0, created_at: iso(), updated_at: iso() }),
   hh_meals: () => ({ done: false, created_at: iso() }),
@@ -137,6 +139,13 @@ export async function handle(route) {
       bump(me.hh, 'hh_members'); return route.fulfill({ status: 204, headers: CORS });
     }
     if (fn === 'leave_household') { if (me) { M.members.delete(key); bump(me.hh, 'hh_members'); } return route.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'is_admin') return send(200, !!(me && M.admins.has(me.id)));
+    if (fn === 'feedback_all') { if (!me || !M.admins.has(me.id)) return send(403, { code: '42501', message: 'Brak uprawnień' }); return send(200, M.rows.feedback.map(f => ({ ...f, dom: [...M.houses.values()].find(x => x.id === f.household_id)?.name })).sort((a, b) => b.created_at.localeCompare(a.created_at))); }
+    if (fn === 'feedback_answer') {
+      if (!me || !M.admins.has(me.id)) return send(403, { code: '42501', message: 'Brak uprawnień' });
+      const f = M.rows.feedback.find(x => x.id === body?.p_id); if (f) { f.status = body.p_status; f.reply = String(body.p_reply || '').trim() || null; f.updated_at = iso(); bump(f.household_id, 'feedback'); }
+      return route.fulfill({ status: 204, headers: CORS });
+    }
     if (fn === 'app_state') {
       const tabele = {}; if (hh) for (const [k, v] of M.hhv) { const [id, t] = k.split('|'); if (id === hh.id) tabele[t] = v; }
       return send(200, { dom: hh ? { id: hh.id, name: hh.name } : null, zbiory: M.versions, tabele });

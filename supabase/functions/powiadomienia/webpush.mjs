@@ -56,6 +56,7 @@ export function compose(x) {
   if (t?.n) { const ts = t.titles || []; parts.push(`Zadania: ${ts.join(', ')}${t.n > ts.length ? ` i ${t.n - ts.length} więcej` : ''}`); }
   if (x.meals?.length) parts.push(`Obiad: ${x.meals.join(', ')}`);
   if (x.freezer) parts.push(`Zamrażarka: ${x.freezer} ${x.freezer === 1 ? 'pudełko' : x.freezer < 5 ? 'pudełka' : 'pudełek'} do zjedzenia wkrótce`);
+  if (x.feedback) parts.push(`Nowe zgłoszenia użytkowników: ${x.feedback}`);
   if (!parts.length) return null;
   return { title: 'Domownik · dziś', body: parts.join('\n'), url: './#dzis', tag: 'dzis' };
 }
