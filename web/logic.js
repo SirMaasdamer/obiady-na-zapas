@@ -204,3 +204,12 @@ export function fillFromFreezer(days, meals, freezer, perMeal = 2) {
   }
   return out;
 }
+
+/* ---------- ostatnie zmiany ---------- */
+// wpisy z ostatnich `days` dni (d = „RRRR-MM-DDTGG:MM”), od najnowszych
+export function recentChanges(changes, now, days = 7) {
+  const lim = now - days * 864e5;
+  return changes.filter(c => Date.parse(c.d) >= lim).sort((a, b) => b.d.localeCompare(a.d));
+}
+// do komunikatu: świeże wpisy nowsze niż ostatnio widziany
+export function unseenChanges(changes, seen, now) { return recentChanges(changes, now).filter(c => !seen || c.d > seen); }

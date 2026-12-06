@@ -382,6 +382,7 @@ const IC = {
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
@@ -446,7 +447,7 @@ function renderMore() {
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
     ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
-    ['@news', 'home', 'Co nowego', 'Nowości w ostatniej wersji'],
+    ['@news', 'spark', 'Ostatnie zmiany', (() => { const n = L.recentChanges(CHANGES, newsNow()).length; return n ? `${n} ${n === 1 ? 'nowość' : n < 5 ? 'nowości' : 'nowości'} z ostatniego tygodnia` : 'Nowości z ostatniego tygodnia'; })()],
     ['@reicon', 'share', 'Ikona na ekranie', 'Dodaj aplikację od nowa bez utraty domu'],
     ['@feedback', 'chat', 'Zgłoś uwagę lub błąd', fbUnseen() ? `Nowa odpowiedź na Twoje zgłoszenie` : 'Coś nie działa albo masz pomysł? Napisz'],
     ...(ui.admin ? [['@fbadmin', 'chat', 'Zgłoszenia użytkowników', 'Tylko dla autora aplikacji']] : []),
@@ -1057,28 +1058,45 @@ async function fbAnswer(id, status, reply) {
   toast('Zapisano'); renderMore();
 }
 
-/* ---------- CO NOWEGO: komunikat po aktualizacji (raz na wersję, tylko dla dotychczasowych użytkowników) ---------- */
-// Nowa wersja z nowościami: zwiększ v i podmień items. Nowi użytkownicy (założenie domu, dołączenie) go nie widzą.
-const NEWS = {
-  v: 1,
-  title: 'Witaj w Domowniku',
-  lead: 'Aplikacja urosła z obiadów na zapas do jednego miejsca na sprawy całego domu. Oto co nowego:',
-  items: [
-    ['home', 'Ekran Dziś', 'Zadania, obiad, zakupy, zamrażarka i promocje tygodnia na jednym ekranie.', 'dzis'],
-    ['tasks', 'Obowiązki domowe', 'Zadania z podziałem między domowników, powtarzaniem i trybem „na zmianę”. Notatkę z iPhone’a wkleisz jako gotową listę.', 'zadania'],
-    ['cart', 'Ponad 600 produktów', 'Chemia, higiena, rzeczy dla dziecka i zwierząt, dom. Promocje z gazetek także dla nich.', 'lista'],
-    ['box', 'Zapasy domowe', '„Kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.', 'zapasy'],
-    ['cal', 'Plan obiadów', 'Tydzień z zamrażarki i przepisów, brakujące składniki jednym stuknięciem na liście.', 'plan'],
-    ['pin', 'Tablica domu', 'Wi‑Fi, telefony, wywóz śmieci i liczniki z zużyciem na dzień.', 'tablica'],
-    ['bell', 'Powiadomienia', 'Rano: Twoje zadania na dziś i obiad z planu. Włączasz na swoim telefonie.', '@push'],
-  ],
-};
+/* ---------- OSTATNIE ZMIANY: komunikat po aktualizacji i lista z ostatniego tygodnia ---------- */
+// Każda zmiana widoczna dla użytkowników (nie poprawki techniczne) dostaje tu wpis z datą i godziną publikacji.
+// Komunikat pokazuje wpisy nowsze niż ostatnio widziane; lista (Więcej → Ostatnie zmiany) tylko z ostatnich 7 dni.
+// Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
+// Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
+const CHANGES = [
+  { d: '2026-12-06T18:05', ic: 'spark', t: 'Ostatnie zmiany', x: 'Nowości z ostatniego tygodnia znajdziesz w Więcej → Ostatnie zmiany. Po każdej aktualizacji pokażę, co się zmieniło.', go: '@news' },
+  { d: '2026-12-06T17:30', ic: 'chat', t: 'Zgłoś uwagę lub błąd', x: 'Coś nie działa albo masz pomysł? Napisz w Więcej. Odpowiedź zobaczysz przy swoim zgłoszeniu.', go: '@feedback' },
+  { d: '2026-12-06T14:10', ic: 'home', t: 'Nowa ikona aplikacji', x: 'Domownik ma nową ikonę. Na iPhonie podmienisz ją w Więcej → Ikona na ekranie, bez utraty domu.', go: '@reicon' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'home', t: 'Ekran Dziś', x: 'Zadania, obiad, zakupy, zamrażarka i promocje tygodnia na jednym ekranie.', go: 'dzis' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'tasks', t: 'Obowiązki domowe', x: 'Zadania z podziałem między domowników, powtarzaniem i trybem „na zmianę”. Notatkę z iPhone’a wkleisz jako gotową listę.', go: 'zadania' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'cart', t: 'Ponad 600 produktów', x: 'Chemia, higiena, rzeczy dla dziecka i zwierząt, dom. Promocje z gazetek także dla nich.', go: 'lista' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'box', t: 'Zapasy domowe', x: '„Kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.', go: 'zapasy' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'cal', t: 'Plan obiadów', x: 'Tydzień z zamrażarki i przepisów, brakujące składniki jednym stuknięciem na liście.', go: 'plan' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'pin', t: 'Tablica domu', x: 'Wi‑Fi, telefony, wywóz śmieci i liczniki z zużyciem na dzień.', go: 'tablica' },
+  { d: '2026-12-06T11:30', hello: true, ic: 'bell', t: 'Powiadomienia', x: 'Rano: Twoje zadania na dziś i obiad z planu. Włączasz na swoim telefonie.', go: '@push' },
+];
+const latestChange = () => CHANGES.map(c => c.d).sort().pop() || '';
+const newsNow = () => window.__newsNow || Date.now(); // testy mogą ustawić „teraz”
+// ostatnio widziany wpis; dawny zapis liczbowy (komunikat w wersji 1) = widziane wpisy z 6 grudnia do 12:00
+function newsSeen() { const v = lsGet('newsSeen', ''); return typeof v === 'number' ? (v >= 1 ? '2026-12-06T12:00' : '') : String(v || ''); }
+function changeRow(c) { const k = c.go || ''; return `<button class="mitem" ${k[0] === '@' ? `data-act="news-act" data-k="${k.slice(1)}"` : `data-act="news-go" data-k="${k}"`}>${icon(c.ic)}<span><b>${esc(c.t)}</b><small>${esc(c.x)}</small></span></button>`; }
 function newsSheet() {
-  return `<div class="sheet-head"><div><span class="pill want">Nowa wersja</span><h2 style="margin-top:8px">${esc(NEWS.title)}</h2><div class="sub" style="margin-top:4px">${esc(NEWS.lead)}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
-  <div class="news">${NEWS.items.map(([ic, t, d, k]) => `<button class="mitem" ${k[0] === '@' ? `data-act="news-act" data-k="${k.slice(1)}"` : `data-act="news-go" data-k="${k}"`}>${icon(ic)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>
-  <button class="btn pri" data-act="close" style="width:100%">Zaczynamy</button>`;
+  const st = ui.sheet, now = newsNow();
+  if (st.all) { // Więcej → Ostatnie zmiany: wpisy z 7 dni, dniami
+    const list = L.recentChanges(CHANGES, now), days = [...new Set(list.map(c => c.d.slice(0, 10)))];
+    return `<div class="sheet-head"><div><h2>Ostatnie zmiany</h2><div class="sub" style="margin-top:4px">Nowości z ostatniego tygodnia</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+    ${days.map(d => `<div class="sec"><h4>${esc(L.dayLabel(d, today()))}</h4><div class="news">${list.filter(c => c.d.startsWith(d)).map(changeRow).join('')}</div></div>`).join('') || '<div class="sub">W ostatnim tygodniu nic się nie zmieniło.</div>'}`;
+  }
+  const list = st.list || [], hello = list.some(c => c.hello);
+  return `<div class="sheet-head"><div><span class="pill want">Nowa wersja</span><h2 style="margin-top:8px">${hello ? 'Witaj w Domowniku' : 'Co nowego'}</h2><div class="sub" style="margin-top:4px">${hello ? 'Aplikacja urosła z obiadów na zapas do jednego miejsca na sprawy całego domu. Oto co nowego:' : 'Od Twojej ostatniej wizyty:'}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="news">${list.map(changeRow).join('')}</div>
+  <button class="btn pri" data-act="close" style="width:100%">${hello ? 'Zaczynamy' : 'Super'}</button>`;
 }
-function showNews() { lsSet('newsSeen', NEWS.v); ui.sheet = { type: 'news' }; drawSheet(); }
+function showNews(all) {
+  const list = L.unseenChanges(CHANGES, newsSeen(), newsNow());
+  lsSet('newsSeen', latestChange());
+  ui.sheet = all ? { type: 'news', all: true } : { type: 'news', list }; drawSheet(); renderMore();
+}
 
 /* ---------- PRICES ---------- */
 function renderStores() {
@@ -1403,7 +1421,7 @@ document.addEventListener('click', async e => {
     case 'open': ui.sheet = { type: 'recipe', id: d.id }; drawSheet(); break;
     case 'close': closeSheet(); break;
     case 'push': openPush(); break;
-    case 'news': showNews(); break;
+    case 'news': showNews(true); break;
     case 'feedback': openFb(); break;
     case 'fb-kind': ui.sheet.body = $('#fb-body')?.value; ui.sheet.diag = $('#fb-diag')?.checked; ui.sheet.kind = d.k; drawSheet(); break;
     case 'fbadmin': openFbAdmin(); break;
@@ -1412,7 +1430,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1628,7 +1646,7 @@ async function enter(h, member) {
     try { h = await joinWith(h.key, ui.member); } catch (e) { return welcomeError(navigator.onLine ? (e?.message?.includes('nieaktualny') ? 'Ten link zaproszenia jest nieaktualny. Poproś domownika o nowy.' : errorText(e)) : 'Brak internetu.'); }
     lsSet('seen_' + h.member_id, Date.now());
   }
-  remember(h); house = h; lsSet('house', h); lsSet('newsSeen', NEWS.v); // nowy użytkownik: bez komunikatu o zmianach
+  remember(h); house = h; lsSet('house', h); lsSet('newsSeen', latestChange()); // nowy użytkownik: bez komunikatu o zmianach
   start();
 }
 // Zmiana domu na tym telefonie: poprzedni zostaje na liście znanych domów; pełne przeładowanie = czysty stan.
@@ -1771,7 +1789,7 @@ async function start() {
   renderAll(); netBanner();
   await chanTag(); subscribe(); sync(); heartbeat();
   if (lsGet('rotated', false)) { lsDel('rotated'); ui.sheet = { type: 'who', rotated: true }; drawSheet(); }
-  else if (lsGet('newsSeen', 0) < NEWS.v && !ui.sheet) showNews();
+  else if (!ui.sheet && L.unseenChanges(CHANGES, newsSeen(), newsNow()).length) showNews();
   if (toastLater) toast(toastLater);
 }
 /* iOS (aplikacja z ekranu głównego): po pierwszym otwarciu klawiatury WebKit potrafi na stałe „zmniejszyć” ekran –

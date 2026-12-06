@@ -17,6 +17,7 @@ async function phone(name) {
   const ctx = await browser.newContext({ viewport: { width: 400, height: 860 }, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', acceptDownloads: true });
   await ctx.route(SUPA + '/**', handle);
   await routeRealtime(ctx);
+  await ctx.addInitScript(() => { window.__newsNow = Date.parse('2026-12-06T18:00'); }); // „Ostatnie zmiany” niezależne od dzisiejszej daty
   await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error('CSP-NARUSZENIE ' + e.violatedDirective + ' ' + e.blockedURI)));
   const page = await ctx.newPage();
   page.on('console', m => { const t = m.text(); if (m.type() === 'error' || t.includes('CSP')) problems.push(`[${name}] ${m.type()}: ${t}`); });
@@ -49,6 +50,15 @@ try {
   await A.page.click('.view:not([hidden]) .kseg [data-k="przepisy"]');
   await A.page.reload(); await A.page.locator('#app').waitFor(); await sleep(800);
   ok(await A.page.locator('#sheet').isHidden(), 'A: komunikat pokazany tylko raz');
+  // użytkownik, który widział start Domownika: komunikat tylko z późniejszymi zmianami
+  await A.page.evaluate(() => localStorage.setItem('onz_newsSeen', JSON.stringify('2026-12-06T12:00')));
+  await A.page.reload(); await A.page.locator('#app').waitFor();
+  ok(await until(async () => { const t = await A.page.locator('#sheet-in').textContent().catch(() => ''); return t.includes('Co nowego') && t.includes('Zgłoś uwagę') && !t.includes('Plan obiadów'); }), 'A: „Co nowego” tylko ze zmianami od ostatniej wizyty');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="news"]');
+  ok(await until(async () => { const t = await A.page.locator('#sheet-in').textContent(); return t.includes('Ostatnie zmiany') && t.includes('Plan obiadów') && t.includes('Zgłoś uwagę'); }), 'A: Więcej → Ostatnie zmiany z całego tygodnia');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   await A.page.click('button.tab[data-tab="dzis"]');
   await A.page.click('button.tab[data-tab="kuchnia"]');
   ok(await until(() => A.page.locator('.card[data-act="open"]').count().then(n => n >= 24)), 'A: przepisy wczytane z bazy (pierwsza partia)');

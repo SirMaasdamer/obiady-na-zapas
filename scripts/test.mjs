@@ -173,5 +173,15 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(W.compose({ tasks: { n: 0 }, meals: null, freezer: 0 }), null, 'push: nic do zrobienia → bez powiadomienia');
 }
 
+// ---------- ostatnie zmiany: tydzień i niewidziane ----------
+{
+  const ch = [{ d: '2026-12-06T11:30', t: 'a' }, { d: '2026-12-06T17:30', t: 'b' }, { d: '2026-11-20T10:00', t: 'stare' }];
+  const now = Date.parse('2026-12-07T09:00');
+  eq(L.recentChanges(ch, now).map(c => c.t).join(), 'b,a', 'zmiany: tylko z ostatnich 7 dni, od najnowszych');
+  eq(L.recentChanges(ch, Date.parse('2026-12-14T12:00')).length, 0, 'zmiany: po tygodniu lista pusta');
+  eq(L.unseenChanges(ch, '2026-12-06T12:00', now).map(c => c.t).join(), 'b', 'zmiany: komunikat tylko z niewidzianymi');
+  eq(L.unseenChanges(ch, '', now).length, 2, 'zmiany: pierwszy raz wszystkie świeże');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 
