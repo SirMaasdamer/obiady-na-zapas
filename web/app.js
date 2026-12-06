@@ -1050,7 +1050,7 @@ async function fbAnswer(id, status, reply) {
   const { error } = await db.rpc('feedback_answer', { p_id: id, p_status: status ?? x.status, p_reply: reply ?? x.reply ?? '' });
   if (error) { toast('Nie udało się zapisać'); return; }
   if (status) x.status = status; if (reply != null) x.reply = reply.trim() || null;
-  (ui.sheet.touched ??= new Set()).add(id);
+  if (ui.sheet?.type === 'fbadmin') (ui.sheet.touched ??= new Set()).add(id);
   // bez przerysowania arkusza (nie gubi wpisywanej odpowiedzi): tylko status przy tym zgłoszeniu
   const card = document.querySelector(`#sheet [data-form="fbans"][data-id="${id}"]`)?.closest('.fb');
   if (card) { card.querySelectorAll('[data-act="fb-st"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === x.status)); const [n, cls] = FB_STATUS[x.status]; const p = card.querySelector('.fb-h .pill'); p.textContent = n; p.className = 'pill ' + cls; }
