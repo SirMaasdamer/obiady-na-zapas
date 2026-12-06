@@ -879,7 +879,7 @@ function noteSheet() {
     ${f.kind === 'meter' ? `<div class="field"><label for="nt-unit">Jednostka</label><input class="input" id="nt-unit" maxlength="10" value="${esc(f.unit)}" placeholder="kWh, m³"></div>
       ${n ? `<div class="field"><label for="nt-body">Odczyty (data i stan, jeden w linii)</label><textarea class="input" id="nt-body" maxlength="4000">${esc(f.body)}</textarea></div>` : ''}`
     : `<div class="field"><label for="nt-body">Treść</label><textarea class="input" id="nt-body" maxlength="4000">${esc(f.body)}</textarea></div>`}
-    <div class="field"><label>Kolor</label><div class="swatches">${NOTE_COLORS.map(c => `<button type="button" data-c="${c}" data-act="note-color" data-k="${c}" aria-pressed="${f.color === c}" aria-label="${c}"></button>`).join('')}</div></div>
+    <div class="field"><label>Kolor</label><div class="ncolors">${NOTE_COLORS.map(c => `<button type="button" data-c="${c}" data-act="note-color" data-k="${c}" aria-pressed="${f.color === c}" aria-label="${({ yellow: "żółty", blue: "niebieski", green: "zielony", pink: "różowy", violet: "fioletowy" })[c]}"></button>`).join('')}</div></div>
     <label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="nt-pin" ${f.pinned ? 'checked' : ''} style="width:22px;height:22px"> Pokaż na ekranie Dziś</label>
     <div class="row"><button class="btn pri" type="submit">${n ? 'Zapisz' : 'Dodaj'}</button>${n ? (st.confirmDel ? `<button type="button" class="btn danger" data-act="note-del" data-id="${esc(n.id)}">Tak, usuń</button>` : `<button type="button" class="btn ghost danger" data-act="note-ask-del">Usuń</button>`) : ''}</div>
   </form>`;
