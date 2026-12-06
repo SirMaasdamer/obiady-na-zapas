@@ -379,6 +379,8 @@ const IC = {
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -442,6 +444,7 @@ function renderMore() {
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
     ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
+    ['@news', 'home', 'Co nowego', 'Nowości w ostatniej wersji'],
     ['@share-app', 'share', 'Poleć aplikację', 'Wyślij link znajomym'],
   ];
   $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
@@ -961,6 +964,29 @@ async function pushTest() {
   } catch { toast('Brak połączenia'); }
 }
 
+/* ---------- CO NOWEGO: komunikat po aktualizacji (raz na wersję, tylko dla dotychczasowych użytkowników) ---------- */
+// Nowa wersja z nowościami: zwiększ v i podmień items. Nowi użytkownicy (założenie domu, dołączenie) go nie widzą.
+const NEWS = {
+  v: 1,
+  title: 'Witaj w Domowniku',
+  lead: 'Aplikacja urosła z obiadów na zapas do jednego miejsca na sprawy całego domu. Oto co nowego:',
+  items: [
+    ['home', 'Ekran Dziś', 'Zadania, obiad, zakupy, zamrażarka i promocje tygodnia na jednym ekranie.', 'dzis'],
+    ['tasks', 'Obowiązki domowe', 'Zadania z podziałem między domowników, powtarzaniem i trybem „na zmianę”. Notatkę z iPhone’a wkleisz jako gotową listę.', 'zadania'],
+    ['cart', 'Ponad 600 produktów', 'Chemia, higiena, rzeczy dla dziecka i zwierząt, dom. Promocje z gazetek także dla nich.', 'lista'],
+    ['box', 'Zapasy domowe', '„Kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.', 'zapasy'],
+    ['cal', 'Plan obiadów', 'Tydzień z zamrażarki i przepisów, brakujące składniki jednym stuknięciem na liście.', 'plan'],
+    ['pin', 'Tablica domu', 'Wi‑Fi, telefony, wywóz śmieci i liczniki z zużyciem na dzień.', 'tablica'],
+    ['bell', 'Powiadomienia', 'Rano: Twoje zadania na dziś i obiad z planu. Włączasz na swoim telefonie.', '@push'],
+  ],
+};
+function newsSheet() {
+  return `<div class="sheet-head"><div><span class="pill want">Nowa wersja</span><h2 style="margin-top:8px">${esc(NEWS.title)}</h2><div class="sub" style="margin-top:4px">${esc(NEWS.lead)}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="news">${NEWS.items.map(([ic, t, d, k]) => `<button class="mitem" ${k[0] === '@' ? `data-act="news-act" data-k="${k.slice(1)}"` : `data-act="news-go" data-k="${k}"`}>${icon(ic)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>
+  <button class="btn pri" data-act="close" style="width:100%">Zaczynamy</button>`;
+}
+function showNews() { lsSet('newsSeen', NEWS.v); ui.sheet = { type: 'news' }; drawSheet(); }
+
 /* ---------- PRICES ---------- */
 function renderStores() {
   const runs = S.scrape_runs || [];
@@ -1190,7 +1216,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1282,6 +1308,9 @@ document.addEventListener('click', async e => {
     case 'open': ui.sheet = { type: 'recipe', id: d.id }; drawSheet(); break;
     case 'close': closeSheet(); break;
     case 'push': openPush(); break;
+    case 'news': showNews(); break;
+    case 'news-go': closeSheet(); setTab(d.k); break;
+    case 'news-act': if (d.k === 'push') openPush(); break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1495,7 +1524,7 @@ async function enter(h, member) {
     try { h = await joinWith(h.key, ui.member); } catch (e) { return welcomeError(navigator.onLine ? (e?.message?.includes('nieaktualny') ? 'Ten link zaproszenia jest nieaktualny. Poproś domownika o nowy.' : errorText(e)) : 'Brak internetu.'); }
     lsSet('seen_' + h.member_id, Date.now());
   }
-  remember(h); house = h; lsSet('house', h);
+  remember(h); house = h; lsSet('house', h); lsSet('newsSeen', NEWS.v); // nowy użytkownik: bez komunikatu o zmianach
   start();
 }
 // Zmiana domu na tym telefonie: poprzedni zostaje na liście znanych domów; pełne przeładowanie = czysty stan.
@@ -1637,6 +1666,7 @@ async function start() {
   renderAll(); netBanner();
   await chanTag(); subscribe(); sync(); heartbeat();
   if (lsGet('rotated', false)) { lsDel('rotated'); ui.sheet = { type: 'who', rotated: true }; drawSheet(); }
+  else if (lsGet('newsSeen', 0) < NEWS.v && !ui.sheet) showNews();
   if (toastLater) toast(toastLater);
 }
 /* iOS (aplikacja z ekranu głównego): po pierwszym otwarciu klawiatury WebKit potrafi na stałe „zmniejszyć” ekran –

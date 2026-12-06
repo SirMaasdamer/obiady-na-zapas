@@ -39,6 +39,17 @@ try {
   ok(/^[0-9a-f]{64}$/.test(keyA || ''), 'A: klucz domu w adresie (?dom=)');
   ok(M.members.has(keyA) && !M.houses.has(keyA), 'A: telefon ma własny klucz domownika (nie wspólny klucz domu)');
   ok(await A.page.locator('#v-dzis').isVisible() && (await A.page.locator('#d-hello').textContent()).includes('Ania'), 'A: start na ekranie Dziś');
+  ok(await A.page.locator('#sheet').isHidden(), 'A: nowy użytkownik nie widzi komunikatu o zmianach');
+  // dotychczasowy użytkownik po aktualizacji: komunikat raz, z przejściem do nowości
+  await A.page.evaluate(() => localStorage.setItem('onz_newsSeen', '0'));
+  await A.page.reload(); await A.page.locator('#app').waitFor();
+  ok(await until(async () => (await A.page.locator('#sheet-in').textContent().catch(() => '')).includes('Witaj w Domowniku')), 'A: komunikat „Co nowego” po aktualizacji');
+  await A.page.click('[data-act="news-go"][data-k="plan"]');
+  ok(await until(() => A.page.locator('#v-plan').isVisible()), 'A: z komunikatu do planu obiadów');
+  await A.page.click('.view:not([hidden]) .kseg [data-k="przepisy"]');
+  await A.page.reload(); await A.page.locator('#app').waitFor(); await sleep(800);
+  ok(await A.page.locator('#sheet').isHidden(), 'A: komunikat pokazany tylko raz');
+  await A.page.click('button.tab[data-tab="dzis"]');
   await A.page.click('button.tab[data-tab="kuchnia"]');
   ok(await until(() => A.page.locator('.card[data-act="open"]').count().then(n => n >= 24)), 'A: przepisy wczytane z bazy (pierwsza partia)');
   await A.page.evaluate(() => document.getElementById('rmore')?.scrollIntoView());
@@ -320,6 +331,8 @@ SUMA PLN                    19,74</pre>`;
   await U.page.evaluate(() => window.dispatchEvent(new Event('online')));
   ok(await until(() => U.page.locator('.card[data-act="open"]').count().then(n => n >= 24)), 'U: po połączeniu katalog z bazy');
   ok(await U.page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('onz_cache_')).length) === 0, 'U: stara pamięć w localStorage usunięta');
+  ok(await until(async () => (await U.page.locator('#sheet-in').textContent().catch(() => '')).includes('Witaj w Domowniku')), 'U: dotychczasowy użytkownik widzi „Co nowego”');
+  await U.page.click('#sheet [data-act="close"] >> nth=0');
   await U.page.click('.card[data-act="open"] [data-act="like"]');
   ok(await until(() => rowsOf('reactions', old.key).length === 1 && rowsOf('reactions', old.key)[0].member.length <= 40), 'U: zbyt długie imię skrócone do limitu bazy');
   const V = await phone('V');
