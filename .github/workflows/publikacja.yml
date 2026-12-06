@@ -30,7 +30,14 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web
+      # GitHub Pages bywa chwilowo niedostępne („Deployment failed, try again later”): druga próba po minucie
       - id: pages
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 60
+      - id: pages2
+        if: steps.pages.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Adres aplikacji
-        run: echo "### Aplikacja ${{ steps.pages.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "### Aplikacja ${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
