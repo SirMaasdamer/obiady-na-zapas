@@ -974,8 +974,8 @@ function reiconSheet() {
   <div class="sec" style="gap:12px">
     <ol class="isteps">
       <li><button class="btn pri sm" data-act="copy-mylink">Kopiuj link do mojego domu</button></li>
-      <li>Otwórz <b>${ios ? 'Safari' : 'Chrome'}</b>, wklej link w pasku adresu i otwórz go. Zobaczysz swój dom.</li>
-      <li>${ios ? 'Stuknij <b>Udostępnij</b> (kwadrat ze strzałką) → <b>Do ekranu początkowego</b> → <b>Dodaj</b>.' : 'Stuknij <b>⋮</b> → <b>Dodaj do ekranu głównego</b>.'}</li>
+      <li>Otwórz <b>${ios ? 'Safari albo Chrome' : 'Chrome'}</b>, wklej link w pasku adresu i otwórz go. Zobaczysz swój dom.</li>
+      <li>${ios ? 'Stuknij <b>Udostępnij</b> (kwadrat ze strzałką; w Chrome jest w pasku adresu) → <b>Do ekranu początkowego</b> → <b>Dodaj</b>.' : 'Stuknij <b>⋮</b> → <b>Dodaj do ekranu głównego</b>.'}</li>
       <li>Otwórz nową ikonę. Starą usuń: przytrzymaj ją → <b>${ios ? 'Usuń zakładkę' : 'Usuń'}</b>.</li>
     </ol>
     <div class="box sub">Lista, zadania i cała reszta są na serwerze, więc nic nie zginie. Jeśli masz włączone powiadomienia, włącz je ponownie w nowej ikonie.</div>
