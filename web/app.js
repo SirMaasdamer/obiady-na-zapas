@@ -11,7 +11,7 @@ export const CATEGORIES = [
   ['zupy', 'Zupy'], ['wege', 'Bez mięsa'], ['makaron', 'Sosy do makaronu'],
 ];
 const CATN = Object.fromEntries(CATEGORIES);
-const PCATS = ['mięso', 'nabiał', 'warzywa', 'puszki i sosy', 'suche', 'spiżarnia'];
+const PCATS = ['warzywa', 'owoce', 'pieczywo', 'mięso', 'wędliny', 'ryby', 'nabiał', 'mrożonki', 'suche', 'puszki i sosy', 'przyprawy', 'spiżarnia', 'słodycze', 'napoje', 'alkohol', 'chemia', 'higiena', 'dziecko', 'zwierzęta', 'dom'];
 
 const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
 // przepis widoczny w tym domu: według wyboru domu, a bez wyboru według ustawienia domyślnego
@@ -595,7 +595,7 @@ function renderBadge() {
   const b = $('#lbadge'); b.hidden = !left; b.textContent = left;
 }
 /* lista wg kategorii (kolejność jak w sklepie): pozycje z ceną pokazują sklep z wybranego planu, dopisane ręcznie – kategorię z paragonów albo z nazwy */
-const LIST_CATS = ['Warzywa i owoce', 'Pieczywo', 'Mięso i ryby', 'Nabiał', 'Spiżarnia', 'Napoje', 'Słodycze i przekąski', 'Alkohol', 'Chemia i higiena', 'Inne'];
+const LIST_CATS = ['Warzywa i owoce', 'Pieczywo', 'Mięso i ryby', 'Nabiał', 'Mrożonki', 'Spiżarnia', 'Napoje', 'Słodycze i przekąski', 'Alkohol', 'Chemia i higiena', 'Dziecko i zwierzęta', 'Dom', 'Inne'];
 const catOfItem = (name, p) => p ? RC.categoryOf(name, p) : (receiptDict().get(fold(name))?.category || RC.categoryOf(name));
 function listByCategory(rows, manual, chosen) {
   const groups = {};
@@ -753,7 +753,7 @@ const shiftMonth = (m, d) => { const [y, mo] = m.split('-').map(Number); const t
 const monthName = m => { const [y, mo] = m.split('-').map(Number); return `${MONTHS[mo - 1]} ${y}`; };
 const STORE_OPTS = Object.entries(RC.STORE_NAMES);
 const paragonow = n => `${n} ${n === 1 ? 'paragon' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'paragony' : 'paragonów'}`;
-const CAT_NAMES = ['Mięso i ryby', 'Nabiał', 'Warzywa i owoce', 'Pieczywo', 'Spiżarnia', 'Napoje', 'Słodycze i przekąski', 'Alkohol', 'Chemia i higiena', 'Inne'];
+const CAT_NAMES = ['Mięso i ryby', 'Nabiał', 'Warzywa i owoce', 'Pieczywo', 'Mrożonki', 'Spiżarnia', 'Napoje', 'Słodycze i przekąski', 'Alkohol', 'Chemia i higiena', 'Dziecko i zwierzęta', 'Dom', 'Inne'];
 const bars = (rows, max) => `<div class="bars">${rows.map(([n, v, cls]) => `<div class="bar"><span class="${cls || ''}">${esc(n)}</span><b>${zs(v)} zł</b><span class="t"><i style="width:${Math.max(2, Math.round(v / max * 100))}%"></i></span></div>`).join('')}</div>`;
 
 function renderSpend() {

@@ -1,0 +1,7639 @@
+{
+ "opis": "Zakupy domowe – rozszerzona baza produktów (Domownik): ceny regularne to szacunki, poprawiają je promocje i paragony",
+ "products": [
+  {
+   "id": "mleko_bez_laktozy",
+   "name": "Mleko bez laktozy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "mleko bez laktozy",
+    "mleko laktozy"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "mleko_owsiane",
+   "name": "Napój owsiany 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "napoj owsiany",
+    "mleko owsiane",
+    "napoj roslinny owsiany"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "mleko_sojowe",
+   "name": "Napój sojowy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "napoj sojowy",
+    "mleko sojowe"
+   ],
+   "regular": {
+    "b": 6.49,
+    "l": 6.29,
+    "k": 6.69
+   }
+  },
+  {
+   "id": "mleko_migdalowe",
+   "name": "Napój migdałowy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "napoj migdalowy",
+    "mleko migdalowe"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "mleko_swieze",
+   "name": "Mleko świeże 2% 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "mleko swieze",
+    "mleko 2%",
+    "mleko pasteryzowane"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "mleko_zageszczone",
+   "name": "Mleko zagęszczone 500 g",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "mleko zageszczone",
+    "mleko skondensowane"
+   ],
+   "regular": {
+    "b": 7.49,
+    "l": 7.19,
+    "k": 7.79
+   }
+  },
+  {
+   "id": "smietanka_kawy",
+   "name": "Śmietanka do kawy 10%",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "smietanka do kawy",
+    "smietanka 10%",
+    "smietanka 12%"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "smietana_kremowa36",
+   "name": "Śmietanka kremówka 36%",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "smietanka 36%",
+    "kremowka",
+    "smietanka kremowka"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "jogurt_owocowy",
+   "name": "Jogurt owocowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "jogurt owocowy",
+    "jogurt truskawkowy",
+    "jogurt brzoskwiniowy"
+   ],
+   "regular": {
+    "b": 1.99,
+    "l": 1.99,
+    "k": 2.09
+   }
+  },
+  {
+   "id": "jogurt_pitny",
+   "name": "Jogurt pitny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "jogurt pitny"
+   ],
+   "regular": {
+    "b": 2.79,
+    "l": 2.69,
+    "k": 2.89
+   }
+  },
+  {
+   "id": "skyr",
+   "name": "Skyr naturalny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "skyr"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "serek_homogenizowany",
+   "name": "Serek homogenizowany",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "serek homogenizowany",
+    "danio",
+    "serek waniliowy"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "deser_mleczny",
+   "name": "Deser mleczny / budyń",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "deser mleczny",
+    "budyn mleczny",
+    "monte"
+   ],
+   "regular": {
+    "b": 2.29,
+    "l": 2.19,
+    "k": 2.39
+   }
+  },
+  {
+   "id": "twarozek_kanapkowy",
+   "name": "Twarożek śmietankowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "twarozek",
+    "serek twarogowy"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "ser_gouda_kawalek",
+   "name": "Ser gouda (kawałek)",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser gouda",
+    "gouda"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "ser_edamski",
+   "name": "Ser edamski",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser edamski",
+    "edamski"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "ser_salami",
+   "name": "Ser salami w plastrach",
+   "unit": "kg",
+   "pack": 0.15,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser salami"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "ser_plesniowy",
+   "name": "Ser pleśniowy (camembert/brie)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "camembert",
+    "brie",
+    "ser plesniowy",
+    "lazur"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "ser_halloumi",
+   "name": "Ser halloumi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "halloumi",
+    "ser do grillowania"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "parmezan",
+   "name": "Parmezan",
+   "unit": "kg",
+   "pack": 0.1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "parmezan",
+    "parmigiano"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "ser_topiony",
+   "name": "Ser topiony",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser topiony",
+    "serek topiony"
+   ],
+   "regular": {
+    "b": 3.29,
+    "l": 3.19,
+    "k": 3.39
+   }
+  },
+  {
+   "id": "ser_wedzony",
+   "name": "Ser wędzony / oscypek",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "oscypek",
+    "ser wedzony",
+    "golka"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "mozzarella_mini",
+   "name": "Mozzarella mini kulki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "mozzarella mini",
+    "mozzarella kulki"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "maslo_klarowane",
+   "name": "Masło klarowane",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "maslo klarowane",
+    "ghee"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "margaryna",
+   "name": "Margaryna / masło roślinne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "margaryna",
+    "maslo roslinne",
+    "kasia",
+    "delma",
+    "rama"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "jaja_10",
+   "name": "Jaja z wolnego wybiegu 10 szt.",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "jaja z wolnego wybiegu",
+    "jaja ekologiczne"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "jaja_przepiorcze",
+   "name": "Jaja przepiórcze",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "jaja przepiorcze"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "chleb_razowy",
+   "name": "Chleb razowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "chleb razowy",
+    "chleb pelnoziarnisty"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "chleb_zytni",
+   "name": "Chleb żytni",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "chleb zytni"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "chleb_bezglutenowy",
+   "name": "Chleb bezglutenowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "chleb bezglutenowy"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "bagietka",
+   "name": "Bagietka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "bagietka"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "bulki_grahamki",
+   "name": "Grahamki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "grahamka",
+    "bulka grahamka"
+   ],
+   "regular": {
+    "b": 0.79,
+    "l": 0.79,
+    "k": 0.89
+   }
+  },
+  {
+   "id": "rogal",
+   "name": "Rogal maślany",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "rogal",
+    "rogalik",
+    "croissant"
+   ],
+   "regular": {
+    "b": 1.29,
+    "l": 1.29,
+    "k": 1.39
+   }
+  },
+  {
+   "id": "bulki_hamburger",
+   "name": "Bułki do hamburgerów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "bulki do hamburgerow",
+    "bulki burger"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "bulki_hotdog",
+   "name": "Bułki do hot dogów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "bulki do hot dogow",
+    "bulki hot dog"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "pieczywo_chrupkie",
+   "name": "Pieczywo chrupkie",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "pieczywo chrupkie",
+    "wasa",
+    "sonko"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "wafle_ryzowe",
+   "name": "Wafle ryżowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "wafle ryzowe"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "drozdzowka",
+   "name": "Drożdżówka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "drozdzowka"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "paczki",
+   "name": "Pączki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "paczek",
+    "paczki"
+   ],
+   "regular": {
+    "b": 1.99,
+    "l": 1.99,
+    "k": 2.09
+   }
+  },
+  {
+   "id": "chalka",
+   "name": "Chałka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "chalka"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "tortilla_pelnoziarnista",
+   "name": "Tortille pełnoziarniste",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "tortilla pelnoziarnista",
+    "wrapy"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "pita",
+   "name": "Chlebki pita",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "pieczywo",
+   "kw": [
+    "pita",
+    "chlebki pita"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "szynka_konserwowa",
+   "name": "Szynka konserwowa",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "szynka konserwowa"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "szynka_parmenska",
+   "name": "Szynka dojrzewająca",
+   "unit": "kg",
+   "pack": 0.08,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "szynka dojrzewajaca",
+    "szynka parmenska",
+    "prosciutto",
+    "serrano"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "poledwica_sopocka",
+   "name": "Polędwica sopocka",
+   "unit": "kg",
+   "pack": 0.15,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "poledwica sopocka",
+    "poledwica"
+   ],
+   "regular": {
+    "b": 7.49,
+    "l": 7.19,
+    "k": 7.79
+   }
+  },
+  {
+   "id": "salami",
+   "name": "Salami",
+   "unit": "kg",
+   "pack": 0.1,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "salami",
+    "pepperoni"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kabanosy",
+   "name": "Kabanosy",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "kabanosy",
+    "kabanos"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "pasztet",
+   "name": "Pasztet",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "pasztet"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "pasztet_drobiowy",
+   "name": "Pasztet drobiowy w puszce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "pasztet drobiowy",
+    "pasztet podlaski"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "piers_wedzona",
+   "name": "Pierś z kurczaka wędzona plastry",
+   "unit": "kg",
+   "pack": 0.15,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "piers z kurczaka wedzona",
+    "filet z kurczaka wedzony"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "kielbasa_krakowska",
+   "name": "Kiełbasa krakowska",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "kielbasa krakowska",
+    "krakowska"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "kielbasa_slaska",
+   "name": "Kiełbasa śląska",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "kielbasa slaska",
+    "slaska"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "kielbasa_grill",
+   "name": "Kiełbaski z grilla",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "kielbaski z grilla",
+    "kielbasa na grill"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "mortadela",
+   "name": "Mortadela",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "mortadela"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "boczek_wedzony_plastry",
+   "name": "Boczek wędzony w plastrach",
+   "unit": "kg",
+   "pack": 0.15,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "boczek wedzony plastry",
+    "bekon"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "szynka_z_indyka",
+   "name": "Szynka z indyka",
+   "unit": "kg",
+   "pack": 0.15,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "szynka z indyka"
+   ],
+   "regular": {
+    "b": 6.49,
+    "l": 6.29,
+    "k": 6.69
+   }
+  },
+  {
+   "id": "kaszanka",
+   "name": "Kaszanka",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "kaszanka"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "salceson",
+   "name": "Salceson",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "wędliny",
+   "kw": [
+    "salceson"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "kurczak_caly",
+   "name": "Kurczak cały",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "kurczak caly",
+    "tuszka z kurczaka"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "skrzydelka",
+   "name": "Skrzydełka z kurczaka",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "skrzydelka z kurczaka",
+    "skrzydla kurczaka"
+   ],
+   "regular": {
+    "b": 13.99,
+    "l": 13.49,
+    "k": 14.49
+   }
+  },
+  {
+   "id": "cwiartka",
+   "name": "Ćwiartka z kurczaka",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "cwiartka z kurczaka",
+    "cwiartka"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "indyk_udziec",
+   "name": "Udziec z indyka",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "udziec z indyka",
+    "udo z indyka"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "indyk_skrzydlo",
+   "name": "Skrzydło z indyka",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "skrzydlo z indyka"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "kaczka",
+   "name": "Kaczka / udka z kaczki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "kaczka",
+    "udka z kaczki",
+    "piers z kaczki"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "golonka",
+   "name": "Golonka wieprzowa",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "golonka"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "schab_z_koscia",
+   "name": "Schab z kością",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "schab z koscia"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "kotlety_schabowe",
+   "name": "Kotlety schabowe",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "kotlety schabowe",
+    "schab plastry"
+   ],
+   "regular": {
+    "b": 23.99,
+    "l": 23.09,
+    "k": 24.79
+   }
+  },
+  {
+   "id": "wolowina_rostbef",
+   "name": "Rostbef / antrykot",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "rostbef",
+    "antrykot",
+    "stek wolowy"
+   ],
+   "regular": {
+    "b": 79.99,
+    "l": 76.79,
+    "k": 82.39
+   }
+  },
+  {
+   "id": "wolowina_poledwica",
+   "name": "Polędwica wołowa",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "poledwica wolowa"
+   ],
+   "regular": {
+    "b": 139.99,
+    "l": 134.39,
+    "k": 144.19
+   }
+  },
+  {
+   "id": "wolowina_rosolowa",
+   "name": "Wołowina rosołowa",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "wolowina rosolowa",
+    "szponder",
+    "mostek wolowy"
+   ],
+   "regular": {
+    "b": 34.99,
+    "l": 33.59,
+    "k": 36.09
+   }
+  },
+  {
+   "id": "cielecina",
+   "name": "Cielęcina",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "cielecina"
+   ],
+   "regular": {
+    "b": 59.99,
+    "l": 57.59,
+    "k": 61.79
+   }
+  },
+  {
+   "id": "jagniecina",
+   "name": "Jagnięcina",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "jagniecina"
+   ],
+   "regular": {
+    "b": 69.99,
+    "l": 67.19,
+    "k": 72.09
+   }
+  },
+  {
+   "id": "krolik",
+   "name": "Królik",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "krolik"
+   ],
+   "regular": {
+    "b": 39.99,
+    "l": 38.39,
+    "k": 41.19
+   }
+  },
+  {
+   "id": "burgery",
+   "name": "Burgery wołowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mięso",
+   "kw": [
+    "burgery wolowe",
+    "burger wolowy"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "dorsz",
+   "name": "Filet z dorsza",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "filet z dorsza",
+    "dorsz"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "mintaj",
+   "name": "Filet z mintaja",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "filet z mintaja",
+    "mintaj"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "morszczuk",
+   "name": "Filet z morszczuka",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "morszczuk"
+   ],
+   "regular": {
+    "b": 13.99,
+    "l": 13.49,
+    "k": 14.49
+   }
+  },
+  {
+   "id": "pstrag",
+   "name": "Pstrąg",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "ryby",
+   "kw": [
+    "pstrag"
+   ],
+   "regular": {
+    "b": 34.99,
+    "l": 33.59,
+    "k": 36.09
+   }
+  },
+  {
+   "id": "karp",
+   "name": "Karp",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "ryby",
+   "kw": [
+    "karp"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "sledz_filety",
+   "name": "Filety śledziowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "sledz",
+    "filety sledziowe",
+    "sledzie"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "sledz_w_oleju",
+   "name": "Śledzie w oleju",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "sledzie w oleju",
+    "sledz w oleju",
+    "matjasy"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "makrela_wedzona",
+   "name": "Makrela wędzona",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "ryby",
+   "kw": [
+    "makrela wedzona",
+    "makrela"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "losos_wedzony",
+   "name": "Łosoś wędzony",
+   "unit": "kg",
+   "pack": 0.1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "losos wedzony"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "krewetki",
+   "name": "Krewetki",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "krewetki"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "paluszki_rybne",
+   "name": "Paluszki rybne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "paluszki rybne"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "tunczyk_steki",
+   "name": "Tuńczyk w kawałkach w sosie własnym",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "tunczyk w sosie wlasnym",
+    "tunczyk kawalki"
+   ],
+   "regular": {
+    "b": 6.49,
+    "l": 6.29,
+    "k": 6.69
+   }
+  },
+  {
+   "id": "szproty",
+   "name": "Szproty w oleju",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "szproty"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "sardynki",
+   "name": "Sardynki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "sardynki"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "paprykarz",
+   "name": "Paprykarz",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "paprykarz"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "ogorek_gruntowy",
+   "name": "Ogórki gruntowe",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "ogorki gruntowe"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "pomidory_malinowe",
+   "name": "Pomidory malinowe",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "pomidory malinowe"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "papryka_zolta",
+   "name": "Papryka żółta",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "papryka zolta"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "rzodkiewka",
+   "name": "Rzodkiewka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "rzodkiewka"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "szczypiorek",
+   "name": "Szczypiorek",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "szczypiorek"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "koperek_peczek",
+   "name": "Koperek pęczek",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "koperek peczek",
+    "koperek swiezy"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "rukola",
+   "name": "Rukola",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "rukola"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "roszponka",
+   "name": "Roszponka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "roszponka"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "mix_salat",
+   "name": "Mix sałat",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "mix salat",
+    "mieszanka salat"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "salata_lodowa",
+   "name": "Sałata lodowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "salata lodowa"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "kapusta_pekinska",
+   "name": "Kapusta pekińska",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "kapusta pekinska"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "kapusta_czerwona",
+   "name": "Kapusta czerwona",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "kapusta czerwona"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "kapusta_wloska",
+   "name": "Kapusta włoska",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "kapusta wloska"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "fasolka_szparagowa",
+   "name": "Fasolka szparagowa",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "fasolka szparagowa"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "szparagi",
+   "name": "Szparagi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "szparagi"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "baklazan",
+   "name": "Bakłażan",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "baklazan"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "awokado",
+   "name": "Awokado",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "awokado"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "kukurydza_kolby",
+   "name": "Kukurydza w kolbach",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "kukurydza kolby",
+    "kolby kukurydzy"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "cebula_czerwona",
+   "name": "Cebula czerwona",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "cebula czerwona"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "dymka",
+   "name": "Cebula dymka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "dymka",
+    "cebula dymka"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "imbir_swiezy",
+   "name": "Imbir świeży",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "imbir swiezy",
+    "korzen imbiru"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "chrzan_korzen",
+   "name": "Chrzan (korzeń)",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "chrzan korzen"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "jarmuz",
+   "name": "Jarmuż",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "jarmuz"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kielki",
+   "name": "Kiełki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "kielki"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "pieczarki_krojone",
+   "name": "Pieczarki krojone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "pieczarki krojone"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "boczniaki",
+   "name": "Boczniaki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "boczniaki"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "ziemniaki_mlode",
+   "name": "Ziemniaki młode",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "ziemniaki mlode"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "ziemniaki_salatkowe",
+   "name": "Ziemniaki sałatkowe",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "ziemniaki salatkowe"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "marchew_mini",
+   "name": "Marchewki mini",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "marchewki mini",
+    "marchewka mini"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "wloszczyzna",
+   "name": "Włoszczyzna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "wloszczyzna"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "ogorki_malosolne",
+   "name": "Ogórki małosolne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "ogorki malosolne"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "grzyby_mrozone",
+   "name": "Grzyby leśne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "grzyby lesne",
+    "kurki",
+    "podgrzybki"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "oliwki",
+   "name": "Oliwki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "oliwki"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kapary",
+   "name": "Kapary",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "kapary"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "jablka_kg",
+   "name": "Jabłka deserowe",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "jablka deserowe",
+    "jablka ligol",
+    "jablka gala"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "kiwi",
+   "name": "Kiwi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "kiwi"
+   ],
+   "regular": {
+    "b": 0.99,
+    "l": 0.99,
+    "k": 1.09
+   }
+  },
+  {
+   "id": "ananas_swiezy",
+   "name": "Ananas",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "ananas"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "mango",
+   "name": "Mango",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "mango"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "granat",
+   "name": "Granat",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "granat"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "grejpfrut",
+   "name": "Grejpfrut",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "grejpfrut"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "truskawki",
+   "name": "Truskawki",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "truskawki"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "borowki",
+   "name": "Borówki amerykańskie",
+   "unit": "kg",
+   "pack": 0.125,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "borowki",
+    "borowka amerykanska"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "maliny",
+   "name": "Maliny",
+   "unit": "kg",
+   "pack": 0.125,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "maliny"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "sliwki",
+   "name": "Śliwki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "sliwki"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "brzoskwinie",
+   "name": "Brzoskwinie / nektarynki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "brzoskwinie",
+    "nektarynki"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "arbuz",
+   "name": "Arbuz",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "arbuz"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "melon",
+   "name": "Melon",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "melon"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "cytryny_siatka",
+   "name": "Cytryny (siatka)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "cytryny siatka",
+    "cytryny"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "klementynki",
+   "name": "Klementynki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "klementynki"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "daktyle",
+   "name": "Daktyle suszone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "daktyle"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "rodzynki",
+   "name": "Rodzynki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "rodzynki"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "morele_suszone",
+   "name": "Morele suszone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "morele suszone"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "zurawina_suszona",
+   "name": "Żurawina suszona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "zurawina suszona"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "mus_owocowy",
+   "name": "Mus owocowy w tubce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "mus owocowy",
+    "tubka owocowa",
+    "kubus"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "mrozone_warzywa",
+   "name": "Mieszanka warzywna mrożona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "mieszanka warzywna",
+    "warzywa na patelnie",
+    "mrozone warzywa"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "mrozone_brokul",
+   "name": "Brokuły mrożone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "brokuly mrozone"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "mrozony_szpinak",
+   "name": "Szpinak mrożony",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "szpinak mrozony",
+    "szpinak rozdrobniony"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "mrozona_fasolka",
+   "name": "Fasolka szparagowa mrożona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "fasolka mrozona"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "mrozone_owoce",
+   "name": "Owoce mrożone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "owoce mrozone",
+    "truskawki mrozone",
+    "mix owocow lesnych"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "frytki",
+   "name": "Frytki mrożone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "frytki"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "pierogi",
+   "name": "Pierogi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "pierogi",
+    "pierogi ruskie",
+    "pierogi z miesem"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "kopytka",
+   "name": "Kopytka / kluski",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "kopytka",
+    "kluski slaskie",
+    "gnocchi"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "pizza_mrozona",
+   "name": "Pizza mrożona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "pizza mrozona",
+    "pizza"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "lody",
+   "name": "Lody",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "lody"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "nuggetsy",
+   "name": "Nuggetsy z kurczaka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "nuggetsy"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "krokiety",
+   "name": "Krokiety / naleśniki mrożone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "krokiety",
+    "nalesniki"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "lod_kostki",
+   "name": "Lód w kostkach",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "mrożonki",
+   "kw": [
+    "lod w kostkach"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "makaron_spaghetti",
+   "name": "Makaron spaghetti",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron spaghetti",
+    "spaghetti"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "makaron_penne",
+   "name": "Makaron penne",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron penne",
+    "penne"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "makaron_swiderki",
+   "name": "Makaron świderki",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron swiderki",
+    "fusilli"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "makaron_jajeczny",
+   "name": "Makaron jajeczny / nitki",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron jajeczny",
+    "nitki",
+    "makaron rosolowy"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "makaron_pelnoziarnisty",
+   "name": "Makaron pełnoziarnisty",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron pelnoziarnisty"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "makaron_tagliatelle",
+   "name": "Makaron tagliatelle",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "tagliatelle",
+    "wstazki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "makaron_ryzowy",
+   "name": "Makaron ryżowy",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron ryzowy"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "ryz_basmati",
+   "name": "Ryż basmati",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "ryz basmati"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "ryz_jasminowy",
+   "name": "Ryż jaśminowy",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "ryz jasminowy"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "ryz_brazowy",
+   "name": "Ryż brązowy",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "ryz brazowy",
+    "ryz pelnoziarnisty"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "ryz_woreczki",
+   "name": "Ryż w woreczkach",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "ryz w woreczkach",
+    "ryz 4x100"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "kasza_kuskus",
+   "name": "Kuskus",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "kuskus"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kasza_bulgur",
+   "name": "Bulgur",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "bulgur"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kasza_jaglana",
+   "name": "Kasza jaglana",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "kasza jaglana"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "komosa",
+   "name": "Komosa ryżowa",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "komosa ryzowa",
+    "quinoa"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "maka_tortowa",
+   "name": "Mąka tortowa",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maka tortowa"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "maka_zytnia",
+   "name": "Mąka żytnia",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maka zytnia"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "maka_ziemniaczana",
+   "name": "Mąka ziemniaczana",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maka ziemniaczana",
+    "skrobia ziemniaczana"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "cukier_puder",
+   "name": "Cukier puder",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "cukier puder"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "cukier_wanilinowy",
+   "name": "Cukier wanilinowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "cukier wanilinowy",
+    "cukier waniliowy"
+   ],
+   "regular": {
+    "b": 0.79,
+    "l": 0.79,
+    "k": 0.89
+   }
+  },
+  {
+   "id": "proszek_do_pieczenia",
+   "name": "Proszek do pieczenia",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "proszek do pieczenia"
+   ],
+   "regular": {
+    "b": 0.79,
+    "l": 0.79,
+    "k": 0.89
+   }
+  },
+  {
+   "id": "drozdze",
+   "name": "Drożdże",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "drozdze"
+   ],
+   "regular": {
+    "b": 1.29,
+    "l": 1.29,
+    "k": 1.39
+   }
+  },
+  {
+   "id": "budyn",
+   "name": "Budyń w proszku",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "budyn"
+   ],
+   "regular": {
+    "b": 1.79,
+    "l": 1.79,
+    "k": 1.89
+   }
+  },
+  {
+   "id": "galaretka",
+   "name": "Galaretka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "galaretka"
+   ],
+   "regular": {
+    "b": 1.79,
+    "l": 1.79,
+    "k": 1.89
+   }
+  },
+  {
+   "id": "kisiel",
+   "name": "Kisiel",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "kisiel"
+   ],
+   "regular": {
+    "b": 1.79,
+    "l": 1.79,
+    "k": 1.89
+   }
+  },
+  {
+   "id": "musli",
+   "name": "Musli",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "musli"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "granola",
+   "name": "Granola",
+   "unit": "kg",
+   "pack": 0.35,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "granola"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "platki_czekoladowe",
+   "name": "Płatki śniadaniowe czekoladowe",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "platki sniadaniowe",
+    "platki czekoladowe",
+    "cini minis",
+    "nesquik"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "platki_jaglane",
+   "name": "Płatki jaglane / gryczane",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "platki jaglane",
+    "platki gryczane"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "otreby",
+   "name": "Otręby",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "otreby"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "siemie_lniane",
+   "name": "Siemię lniane",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "siemie lniane"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "chia",
+   "name": "Nasiona chia",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "chia",
+    "nasiona chia"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "orzechy_wloskie",
+   "name": "Orzechy włoskie",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "orzechy wloskie"
+   ],
+   "regular": {
+    "b": 10.99,
+    "l": 10.59,
+    "k": 11.39
+   }
+  },
+  {
+   "id": "migdaly",
+   "name": "Migdały",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "migdaly"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "orzechy_nerkowca",
+   "name": "Orzechy nerkowca",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "orzechy nerkowca",
+    "nerkowce"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "orzeszki_ziemne",
+   "name": "Orzeszki ziemne",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "orzeszki ziemne",
+    "orzeszki solone"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "pestki_dyni",
+   "name": "Pestki dyni",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "pestki dyni"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "slonecznik",
+   "name": "Słonecznik łuskany",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "slonecznik luskany",
+    "slonecznik"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "wiorki_kokosowe",
+   "name": "Wiórki kokosowe",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "wiorki kokosowe"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "mak",
+   "name": "Mak",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "mak niebieski",
+    "mak"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "krem_orzechowy",
+   "name": "Krem czekoladowo-orzechowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "krem orzechowy",
+    "nutella",
+    "krem czekoladowy"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "maslo_orzechowe",
+   "name": "Masło orzechowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maslo orzechowe"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "miod_lipowy",
+   "name": "Miód (słoik)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "miod wielokwiatowy",
+    "miod lipowy",
+    "miod gryczany"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "syrop_klonowy",
+   "name": "Syrop klonowy / z agawy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "syrop klonowy",
+    "syrop z agawy"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "platki_kukurydziane_miodowe",
+   "name": "Płatki kukurydziane z miodem",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "platki z miodem",
+    "corn flakes miodowe"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "groszek_konserwowy",
+   "name": "Groszek konserwowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "groszek konserwowy"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "kukurydza_konserwowa",
+   "name": "Kukurydza konserwowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "kukurydza konserwowa"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "fasola_jas",
+   "name": "Fasola Jaś",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "fasola jas",
+    "fasola sucha"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "fasolka_po_bretonsku",
+   "name": "Fasolka po bretońsku (słoik)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "fasolka po bretonsku"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "ogorki_konserwowe",
+   "name": "Ogórki konserwowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "ogorki konserwowe"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "papryka_konserwowa",
+   "name": "Papryka konserwowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "papryka konserwowa"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "buraczki",
+   "name": "Buraczki tarte (słoik)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "buraczki",
+    "buraki tarte"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "koncentrat_barszczu",
+   "name": "Barszcz czerwony koncentrat",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "koncentrat barszczu",
+    "barszcz czerwony"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "zurek",
+   "name": "Żurek w butelce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "zurek"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "sos_pomidorowy",
+   "name": "Sos pomidorowy do makaronu",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos do makaronu",
+    "sos pomidorowy",
+    "sos bolognese"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "sos_pesto",
+   "name": "Pesto (słoik)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "pesto"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "sos_czosnkowy",
+   "name": "Sos czosnkowy / do sałatek",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos czosnkowy",
+    "sos do salatek"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "sos_slodko_kwasny",
+   "name": "Sos słodko-kwaśny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos slodko kwasny"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "sos_teriyaki",
+   "name": "Sos teriyaki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos teriyaki"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "sos_barbecue",
+   "name": "Sos barbecue",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos barbecue",
+    "sos bbq"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "sos_tabasco",
+   "name": "Sos ostry chili",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "sos chili",
+    "tabasco",
+    "sos ostry"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "mleczko_kokosowe_light",
+   "name": "Mleczko kokosowe light",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "mleczko kokosowe light"
+   ],
+   "regular": {
+    "b": 6.49,
+    "l": 6.29,
+    "k": 6.69
+   }
+  },
+  {
+   "id": "zupa_instant",
+   "name": "Zupka chińska / instant",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "zupka chinska",
+    "zupa instant",
+    "vifon"
+   ],
+   "regular": {
+    "b": 1.49,
+    "l": 1.49,
+    "k": 1.59
+   }
+  },
+  {
+   "id": "zupa_w_proszku",
+   "name": "Zupa w proszku",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "zupa w proszku",
+    "zupa knorr",
+    "zupa winiary"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "bulion_plynny",
+   "name": "Bulion w płynie",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "bulion w plynie",
+    "bulion drobiowy"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "dania_gotowe",
+   "name": "Danie gotowe (słoik)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "danie gotowe",
+    "pulpety w sosie",
+    "gulasz w sloiku"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "konserwa_turystyczna",
+   "name": "Konserwa mięsna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "konserwa turystyczna",
+    "mielonka"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "brzoskwinie_puszka",
+   "name": "Brzoskwinie w puszce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "puszki i sosy",
+   "kw": [
+    "brzoskwinie w puszce"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "sol_kg",
+   "name": "Sól kuchenna 1 kg",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "sol kuchenna",
+    "sol warzona",
+    "sol 1 kg"
+   ],
+   "regular": {
+    "b": 1.99,
+    "l": 1.99,
+    "k": 2.09
+   }
+  },
+  {
+   "id": "sol_morska",
+   "name": "Sól morska / himalajska",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "sol morska",
+    "sol himalajska"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "pieprz_mielony",
+   "name": "Pieprz czarny mielony",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "pieprz czarny mielony",
+    "pieprz mielony"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "pieprz_ziarnisty",
+   "name": "Pieprz ziarnisty",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "pieprz ziarnisty"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "przyprawa_ziemniaki",
+   "name": "Przyprawa do ziemniaków",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "przyprawa do ziemniakow"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "przyprawa_wieprzowina",
+   "name": "Przyprawa do mięsa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "przyprawa do miesa",
+    "przyprawa do wieprzowiny",
+    "przyprawa do grilla"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "przyprawa_spaghetti",
+   "name": "Przyprawa do spaghetti / pizzy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "przyprawa do spaghetti",
+    "przyprawa do pizzy"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "vegeta",
+   "name": "Przyprawa warzywna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "vegeta",
+    "przyprawa warzywna",
+    "kucharek"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "maggi",
+   "name": "Przyprawa w płynie",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "maggi",
+    "przyprawa w plynie"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "ocet_jablkowy",
+   "name": "Ocet jabłkowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "ocet jablkowy"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "ocet_balsamiczny",
+   "name": "Ocet balsamiczny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "ocet balsamiczny"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "olej_kokosowy",
+   "name": "Olej kokosowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "olej kokosowy"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "olej_sloneczny",
+   "name": "Olej słonecznikowy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "olej slonecznikowy"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "olej_spray",
+   "name": "Olej w sprayu",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "olej w sprayu"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "kostka_rosolowa_op",
+   "name": "Kostki rosołowe (opakowanie)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "kostki rosolowe",
+    "rosol w kostkach"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "czekolada_gorzka",
+   "name": "Czekolada gorzka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "czekolada gorzka"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "czekolada_mleczna",
+   "name": "Czekolada mleczna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "czekolada mleczna",
+    "milka",
+    "wedel"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "baton",
+   "name": "Baton czekoladowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "baton",
+    "snickers",
+    "mars",
+    "twix",
+    "prince polo"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "wafelek",
+   "name": "Wafelek",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "wafelek",
+    "wafle",
+    "grzeski"
+   ],
+   "regular": {
+    "b": 1.49,
+    "l": 1.49,
+    "k": 1.59
+   }
+  },
+  {
+   "id": "ciastka",
+   "name": "Ciastka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "ciastka",
+    "ciasteczka",
+    "herbatniki"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "pierniki",
+   "name": "Pierniki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "pierniki",
+    "pierniczki"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "cukierki",
+   "name": "Cukierki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "cukierki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "zelki",
+   "name": "Żelki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "zelki",
+    "haribo"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "chipsy",
+   "name": "Chipsy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "chipsy",
+    "lays",
+    "crunchips"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "paluszki",
+   "name": "Paluszki słone",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "paluszki",
+    "paluszki slone"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "krakersy",
+   "name": "Krakersy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "krakersy"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "popcorn",
+   "name": "Popcorn",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "popcorn"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "orzeszki_przekaska",
+   "name": "Orzeszki w panierce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "orzeszki w panierce",
+    "orzeszki chrupkie"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "chrupki",
+   "name": "Chrupki kukurydziane",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "chrupki",
+    "chrupki kukurydziane"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "batony_musli",
+   "name": "Batony musli / proteinowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "baton musli",
+    "baton proteinowy",
+    "baton zbozowy"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "ciasto",
+   "name": "Ciasto / babka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "ciasto",
+    "babka",
+    "sernik",
+    "szarlotka"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "draze",
+   "name": "Draże / M&M's",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "draze",
+    "m&m's"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "praliny",
+   "name": "Praliny / bombonierka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "praliny",
+    "bombonierka",
+    "merci",
+    "raffaello"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "kakao_napoj",
+   "name": "Kakao rozpuszczalne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "słodycze",
+   "kw": [
+    "kakao rozpuszczalne",
+    "nesquik kakao"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "woda_6pak",
+   "name": "Woda mineralna 6 × 1,5 l",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "woda zgrzewka",
+    "woda 6 x 1,5",
+    "woda mineralna 6"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "woda_gazowana",
+   "name": "Woda gazowana 1,5 l",
+   "unit": "l",
+   "pack": 1.5,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "woda gazowana"
+   ],
+   "regular": {
+    "b": 1.49,
+    "l": 1.49,
+    "k": 1.59
+   }
+  },
+  {
+   "id": "cola",
+   "name": "Cola 2 l",
+   "unit": "l",
+   "pack": 2,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "coca cola",
+    "pepsi",
+    "cola"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "napoj_gazowany",
+   "name": "Napój gazowany 2 l",
+   "unit": "l",
+   "pack": 2,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "napoj gazowany",
+    "fanta",
+    "sprite",
+    "oranzada"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "sok_jablkowy",
+   "name": "Sok jabłkowy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "sok jablkowy"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "sok_multiwitamina",
+   "name": "Sok multiwitamina 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "sok multiwitamina",
+    "nektar"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "sok_pomidorowy",
+   "name": "Sok pomidorowy 1 l",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "sok pomidorowy"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "napoj_izotoniczny",
+   "name": "Napój izotoniczny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "napoj izotoniczny",
+    "oshee",
+    "powerade"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "napoj_energetyczny",
+   "name": "Napój energetyczny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "napoj energetyczny",
+    "red bull",
+    "monster",
+    "tiger"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "herbata_mrozona",
+   "name": "Herbata mrożona 1,5 l",
+   "unit": "l",
+   "pack": 1.5,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "herbata mrozona",
+    "ice tea",
+    "lipton"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "syrop",
+   "name": "Syrop owocowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "syrop owocowy",
+    "syrop malinowy",
+    "syrop do wody"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "kawa_ziarnista",
+   "name": "Kawa ziarnista 1 kg",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kawa ziarnista"
+   ],
+   "regular": {
+    "b": 54.99,
+    "l": 52.79,
+    "k": 56.69
+   }
+  },
+  {
+   "id": "kawa_rozpuszczalna",
+   "name": "Kawa rozpuszczalna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kawa rozpuszczalna",
+    "nescafe"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "kapsulki_kawa",
+   "name": "Kapsułki do kawy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kapsulki do kawy",
+    "kapsulki nespresso",
+    "dolce gusto"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "herbata_zielona",
+   "name": "Herbata zielona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "herbata zielona"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "herbata_owocowa",
+   "name": "Herbata owocowa / ziołowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "herbata owocowa",
+    "herbata ziolowa",
+    "mieta"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "kompot",
+   "name": "Kompot / napój owocowy",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kompot",
+    "napoj owocowy"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "piwo",
+   "name": "Piwo (puszka 0,5 l)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "piwo"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "piwo_bezalkoholowe",
+   "name": "Piwo bezalkoholowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "piwo bezalkoholowe",
+    "piwo 0%"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "wino_czerwone_butelka",
+   "name": "Wino czerwone (butelka)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "wino czerwone"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "wino_biale_butelka",
+   "name": "Wino białe (butelka)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "wino biale"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "prosecco",
+   "name": "Wino musujące / prosecco",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "prosecco",
+    "wino musujace"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "wodka",
+   "name": "Wódka 0,5 l",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "alkohol",
+   "kw": [
+    "wodka"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "plyn_podlogi",
+   "name": "Płyn do mycia podłóg",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do podlog",
+    "ajax"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "plyn_uniwersalny",
+   "name": "Płyn uniwersalny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn uniwersalny",
+    "mleczko do czyszczenia",
+    "cif"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "plyn_szyby",
+   "name": "Płyn do szyb",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do szyb",
+    "clin"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "plyn_wc",
+   "name": "Żel do WC",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "zel do wc",
+    "domestos",
+    "plyn do wc"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "kostka_wc",
+   "name": "Kostka do WC",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "kostka do wc",
+    "zawieszka do wc",
+    "bref"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "odkamieniacz",
+   "name": "Odkamieniacz",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "odkamieniacz",
+    "kamien"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "odplamiacz",
+   "name": "Odplamiacz",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "odplamiacz",
+    "vanish"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "plyn_plukania",
+   "name": "Płyn do płukania",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do plukania",
+    "lenor",
+    "silan"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "proszek_prania",
+   "name": "Proszek do prania",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "proszek do prania"
+   ],
+   "regular": {
+    "b": 39.99,
+    "l": 38.39,
+    "k": 41.19
+   }
+  },
+  {
+   "id": "zel_prania",
+   "name": "Żel do prania",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "zel do prania",
+    "persil",
+    "ariel"
+   ],
+   "regular": {
+    "b": 34.99,
+    "l": 33.59,
+    "k": 36.09
+   }
+  },
+  {
+   "id": "chusteczki_prania",
+   "name": "Chusteczki wyłapujące kolor",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "chusteczki wylapujace kolor",
+    "colour catcher"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "sol_zmywarka",
+   "name": "Sól do zmywarki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "sol do zmywarki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "nablyszczacz",
+   "name": "Nabłyszczacz do zmywarki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "nablyszczacz"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "gabki",
+   "name": "Gąbki do naczyń",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "gabki do naczyn",
+    "zmywaki"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "sciereczki",
+   "name": "Ściereczki / mikrofibra",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "sciereczki",
+    "mikrofibra",
+    "scierki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "rekawiczki",
+   "name": "Rękawiczki gumowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "rekawiczki gumowe",
+    "rekawice"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "odswiezacz",
+   "name": "Odświeżacz powietrza",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "odswiezacz powietrza",
+    "air wick",
+    "glade"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "srodek_kuchnia",
+   "name": "Spray do kuchni / odtłuszczacz",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "odtluszczacz",
+    "spray do kuchni",
+    "kret"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "udrazniacz",
+   "name": "Udrażniacz rur",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "udrazniacz rur",
+    "kret"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "worki_120",
+   "name": "Worki na śmieci 120 l",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "worki 120 l",
+    "worki na smieci 120"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "szampon",
+   "name": "Szampon",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "szampon"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "odzywka",
+   "name": "Odżywka do włosów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "odzywka do wlosow"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "zel_pod_prysznic",
+   "name": "Żel pod prysznic",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "zel pod prysznic"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "mydlo_kostka",
+   "name": "Mydło w kostce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "mydlo w kostce"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "dezodorant",
+   "name": "Dezodorant",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "dezodorant",
+    "antyperspirant"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "pasta_zeby_dzieci",
+   "name": "Pasta do zębów dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "pasta dla dzieci"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "szczoteczka",
+   "name": "Szczoteczka do zębów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "szczoteczka do zebow"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "plyn_jamy",
+   "name": "Płyn do płukania ust",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "plyn do plukania ust",
+    "listerine"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "nic_dentystyczna",
+   "name": "Nić dentystyczna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "nic dentystyczna"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "krem_rak",
+   "name": "Krem do rąk",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "krem do rak"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "krem_twarz",
+   "name": "Krem do twarzy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "krem do twarzy",
+    "nivea krem"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "balsam",
+   "name": "Balsam do ciała",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "balsam do ciala"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "maszynki",
+   "name": "Maszynki do golenia",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "maszynki do golenia",
+    "gillette"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "pianka_golenia",
+   "name": "Pianka do golenia",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "pianka do golenia",
+    "zel do golenia"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "podpaski",
+   "name": "Podpaski",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "podpaski",
+    "always"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "tampony",
+   "name": "Tampony",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "tampony"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "wkladki",
+   "name": "Wkładki higieniczne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "wkladki higieniczne"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "patyczki",
+   "name": "Patyczki higieniczne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "patyczki higieniczne"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "platki_kosmetyczne",
+   "name": "Płatki kosmetyczne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "platki kosmetyczne",
+    "waciki"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "chusteczki_higieniczne",
+   "name": "Chusteczki higieniczne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "chusteczki higieniczne"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "chusteczki_nawilzane",
+   "name": "Chusteczki nawilżane",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "chusteczki nawilzane"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "papier_toaletowy_mokry",
+   "name": "Papier toaletowy nawilżany",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "papier nawilzany"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "plyn_micelarny",
+   "name": "Płyn micelarny",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "plyn micelarny"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "pieluchy",
+   "name": "Pieluchy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "pieluchy",
+    "pampers",
+    "dada"
+   ],
+   "regular": {
+    "b": 49.99,
+    "l": 47.99,
+    "k": 51.49
+   }
+  },
+  {
+   "id": "pieluchomajtki",
+   "name": "Pieluchomajtki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "pieluchomajtki"
+   ],
+   "regular": {
+    "b": 44.99,
+    "l": 43.19,
+    "k": 46.39
+   }
+  },
+  {
+   "id": "chusteczki_dzieci",
+   "name": "Chusteczki nawilżane dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "chusteczki dla dzieci",
+    "chusteczki dada",
+    "chusteczki pampers"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "mleko_modyfikowane",
+   "name": "Mleko modyfikowane",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "mleko modyfikowane",
+    "bebiko",
+    "bebilon",
+    "nan"
+   ],
+   "regular": {
+    "b": 49.99,
+    "l": 47.99,
+    "k": 51.49
+   }
+  },
+  {
+   "id": "kaszka",
+   "name": "Kaszka dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "kaszka",
+    "kaszka mleczna"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "sloiczek",
+   "name": "Obiadek / deserek w słoiczku",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "sloiczek",
+    "obiadek dla dzieci",
+    "gerber",
+    "bobovita"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "krem_pieluszkowy",
+   "name": "Krem pod pieluszkę",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "krem pod pieluszke",
+    "sudocrem",
+    "linomag"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "karma_kot_sucha",
+   "name": "Karma sucha dla kota",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "karma dla kota sucha",
+    "karma sucha kot",
+    "whiskas"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "karma_kot_mokra",
+   "name": "Karma mokra dla kota (saszetki)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "karma mokra dla kota",
+    "saszetki dla kota",
+    "felix"
+   ],
+   "regular": {
+    "b": 2.29,
+    "l": 2.19,
+    "k": 2.39
+   }
+  },
+  {
+   "id": "karma_pies_sucha",
+   "name": "Karma sucha dla psa",
+   "unit": "kg",
+   "pack": 3,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "karma sucha dla psa",
+    "pedigree",
+    "karma dla psa"
+   ],
+   "regular": {
+    "b": 34.99,
+    "l": 33.59,
+    "k": 36.09
+   }
+  },
+  {
+   "id": "karma_pies_mokra",
+   "name": "Karma mokra dla psa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "karma mokra dla psa",
+    "puszka dla psa"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "zwirek",
+   "name": "Żwirek dla kota",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "zwirek",
+    "zwirek dla kota"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "przysmaki_zwierzeta",
+   "name": "Przysmaki dla zwierząt",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "przysmaki dla psa",
+    "przysmaki dla kota",
+    "gryzaki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "baterie_aa",
+   "name": "Baterie AA",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "baterie aa",
+    "baterie paluszki"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "baterie_aaa",
+   "name": "Baterie AAA",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "baterie aaa"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "zarowka",
+   "name": "Żarówka LED",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "zarowka led",
+    "zarowka"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "folia_aluminiowa",
+   "name": "Folia aluminiowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "folia aluminiowa"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "folia_spozywcza",
+   "name": "Folia spożywcza",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "folia spozywcza",
+    "folia stretch"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "papier_do_pieczenia",
+   "name": "Papier do pieczenia",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "papier do pieczenia"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "woreczki_sniadaniowe",
+   "name": "Woreczki śniadaniowe / strunowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "woreczki strunowe",
+    "woreczki sniadaniowe"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "woreczki_mrozenie",
+   "name": "Woreczki do mrożenia",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "woreczki do mrozenia"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "pojemniki",
+   "name": "Pojemniki na żywność",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "pojemniki na zywnosc",
+    "pojemniki do mrozenia"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "serwetki",
+   "name": "Serwetki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "serwetki"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "swieczki",
+   "name": "Świeczki / podgrzewacze",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "podgrzewacze",
+    "swieczki",
+    "tealight"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "zapalki",
+   "name": "Zapałki / zapalniczka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "zapalki",
+    "zapalniczka"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "filtry_wody",
+   "name": "Wkłady filtrujące do dzbanka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "wklad filtrujacy",
+    "filtr do dzbanka",
+    "brita"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "worki_odkurzacz",
+   "name": "Worki do odkurzacza",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "worki do odkurzacza"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "kwiaty",
+   "name": "Kwiaty cięte",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "kwiaty",
+    "tulipany",
+    "roze"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "ziemia_doniczki",
+   "name": "Ziemia do kwiatów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "ziemia do kwiatow",
+    "podloze"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "nawoz",
+   "name": "Nawóz do roślin",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "nawoz"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "plyn_spryskiwacz",
+   "name": "Płyn do spryskiwaczy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "plyn do spryskiwaczy"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "jogurt_proteinowy",
+   "name": "Jogurt proteinowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "jogurt proteinowy",
+    "high protein"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "pudding_proteinowy",
+   "name": "Pudding proteinowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "pudding proteinowy"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "ser_feta_kostka",
+   "name": "Ser sałatkowy typu feta",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser salatkowy",
+    "ser typu feta"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "ser_korycinski",
+   "name": "Ser koryciński / bundz",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser korycinski",
+    "bundz"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "serek_grani",
+   "name": "Serek ziarnisty lekki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "serek ziarnisty"
+   ],
+   "regular": {
+    "b": 3.29,
+    "l": 3.19,
+    "k": 3.39
+   }
+  },
+  {
+   "id": "mleko_kozie",
+   "name": "Mleko kozie",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "mleko kozie"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "kefir_smakowy",
+   "name": "Kefir smakowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "kefir truskawkowy",
+    "kefir smakowy"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "twarog_poltlusty",
+   "name": "Twaróg półtłusty kostka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "twarog poltlusty"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "ser_mascarpone_duzy",
+   "name": "Serek śmietankowy do sernika",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "ser do sernika",
+    "twarog sernikowy wiaderko"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "pasta_jajeczna",
+   "name": "Pasta jajeczna / kanapkowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "pasta jajeczna",
+    "pasta kanapkowa"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "hummus_gotowy",
+   "name": "Hummus",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "nabiał",
+   "kw": [
+    "hummus"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "szalotka",
+   "name": "Szalotka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "szalotka"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "czosnek_niedzwiedzi",
+   "name": "Czosnek niedźwiedzi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "czosnek niedzwiedzi"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "seler_naciowy",
+   "name": "Seler naciowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "seler naciowy"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "rabarbar",
+   "name": "Rabarbar",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "warzywa",
+   "kw": [
+    "rabarbar"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "mieta_swieza",
+   "name": "Mięta świeża",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "mieta swieza"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "bazylia_doniczka",
+   "name": "Zioła w doniczce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "ziola w doniczce",
+    "bazylia w doniczce",
+    "natka w doniczce"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "salatka_gotowa",
+   "name": "Sałatka gotowa",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "salatka gotowa",
+    "salatka w kubku"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "surowka",
+   "name": "Surówka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "surowka",
+    "surowka z marchewki",
+    "coleslaw"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "jalapeno",
+   "name": "Papryczki jalapeño",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "warzywa",
+   "kw": [
+    "jalapeno"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "cytryna_szt",
+   "name": "Cytryna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "cytryna sztuka"
+   ],
+   "regular": {
+    "b": 0.99,
+    "l": 0.99,
+    "k": 1.09
+   }
+  },
+  {
+   "id": "banany_bio",
+   "name": "Banany bio",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "banany bio"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "pomelo",
+   "name": "Pomelo",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "pomelo"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "persymona",
+   "name": "Persymona / kaki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "persymona",
+    "kaki"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "figi",
+   "name": "Figi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "figi"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "wisnie",
+   "name": "Wiśnie",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "wisnie"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "czeresnie",
+   "name": "Czereśnie",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "owoce",
+   "kw": [
+    "czeresnie"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "jagody",
+   "name": "Jagody",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "jagody"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "porzeczki",
+   "name": "Porzeczki",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "owoce",
+   "kw": [
+    "porzeczki"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "orzechy_laskowe",
+   "name": "Orzechy laskowe",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "orzechy laskowe"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "mieszanka_studencka",
+   "name": "Mieszanka studencka",
+   "unit": "kg",
+   "pack": 0.2,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "mieszanka studencka",
+    "bakalie"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "sliwki_suszone_op",
+   "name": "Śliwki suszone (opakowanie)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "sliwki suszone"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "kurczak_szaszlyki",
+   "name": "Szaszłyki",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "szaszlyki",
+    "szaszlyk"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "gyros_mieso",
+   "name": "Mięso na gyros / kebab",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "mięso",
+   "kw": [
+    "gyros",
+    "mieso na kebab"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "karkowka_plastry",
+   "name": "Karkówka w plastrach (grill)",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "karkowka plastry",
+    "karkowka marynowana"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "filet_marynowany",
+   "name": "Filet z kurczaka marynowany",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "filet marynowany",
+    "kurczak marynowany"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "zeberka_bbq",
+   "name": "Żeberka BBQ",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "mięso",
+   "kw": [
+    "zeberka bbq",
+    "zeberka marynowane"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "wolowina_mielona_premium",
+   "name": "Wołowina mielona",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "mięso",
+   "kw": [
+    "wolowina mielona",
+    "mielona wolowina"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "pulpety",
+   "name": "Pulpety / klopsiki surowe",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "mięso",
+   "kw": [
+    "pulpety",
+    "klopsiki"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "losos_filet",
+   "name": "Filet z łososia ze skórą",
+   "unit": "kg",
+   "pack": 1,
+   "loose": true,
+   "cat": "ryby",
+   "kw": [
+    "filet z lososia ze skora",
+    "losos swiezy"
+   ],
+   "regular": {
+    "b": 69.99,
+    "l": 67.19,
+    "k": 72.09
+   }
+  },
+  {
+   "id": "dorsz_poledwica",
+   "name": "Polędwica z dorsza",
+   "unit": "kg",
+   "pack": 0.3,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "poledwica z dorsza"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "tunczyk_steki_mroz",
+   "name": "Steki z tuńczyka",
+   "unit": "kg",
+   "pack": 0.25,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "steki z tunczyka"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "surimi",
+   "name": "Paluszki surimi",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "ryby",
+   "kw": [
+    "surimi",
+    "paluszki krabowe"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "maka_pelnoziarnista",
+   "name": "Mąka pełnoziarnista",
+   "unit": "kg",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maka pelnoziarnista"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "maka_kukurydziana",
+   "name": "Mąka kukurydziana",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "maka kukurydziana"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "kasza_kukurydziana",
+   "name": "Kasza kukurydziana",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "kasza kukurydziana",
+    "polenta"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "makaron_lazanki",
+   "name": "Makaron łazanki / kolanka",
+   "unit": "kg",
+   "pack": 0.5,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "lazanki",
+    "kolanka"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "makaron_bezglutenowy",
+   "name": "Makaron bezglutenowy",
+   "unit": "kg",
+   "pack": 0.4,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "makaron bezglutenowy"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "nalesniki_mix",
+   "name": "Mieszanka do naleśników / placków",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "mieszanka do nalesnikow",
+    "mix do plackow"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "ciasto_proszek",
+   "name": "Ciasto w proszku",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "ciasto w proszku"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "czekolada_do_pieczenia",
+   "name": "Czekolada do pieczenia / posypka",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "posypka",
+    "czekolada do pieczenia",
+    "polewa"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "zelatyna",
+   "name": "Żelatyna",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "zelatyna"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "soda",
+   "name": "Soda oczyszczona",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "soda oczyszczona"
+   ],
+   "regular": {
+    "b": 1.99,
+    "l": 1.99,
+    "k": 2.09
+   }
+  },
+  {
+   "id": "kwasek",
+   "name": "Kwasek cytrynowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "suche",
+   "kw": [
+    "kwasek cytrynowy"
+   ],
+   "regular": {
+    "b": 1.49,
+    "l": 1.49,
+    "k": 1.59
+   }
+  },
+  {
+   "id": "olej_lniany",
+   "name": "Olej lniany",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "olej lniany"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "sos_sojowy_duzy",
+   "name": "Sos sojowy (duża butelka)",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "sos sojowy ciemny",
+    "sos sojowy jasny"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "przyprawa_ryby",
+   "name": "Przyprawa do ryb",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "przyprawa do ryb"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "przyprawa_piernik",
+   "name": "Przyprawa do piernika",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "przyprawa do piernika"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "wanilia",
+   "name": "Laska wanilii / ekstrakt",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "przyprawy",
+   "kw": [
+    "laska wanilii",
+    "ekstrakt waniliowy"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "woda_smakowa",
+   "name": "Woda smakowa",
+   "unit": "l",
+   "pack": 1.5,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "woda smakowa"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "woda_5l",
+   "name": "Woda 5 l",
+   "unit": "l",
+   "pack": 5,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "woda 5 l",
+    "woda baniak"
+   ],
+   "regular": {
+    "b": 5.49,
+    "l": 5.29,
+    "k": 5.69
+   }
+  },
+  {
+   "id": "sok_marchwiowy",
+   "name": "Sok marchwiowy / kubuś",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "sok marchwiowy",
+    "kubus"
+   ],
+   "regular": {
+    "b": 3.49,
+    "l": 3.39,
+    "k": 3.59
+   }
+  },
+  {
+   "id": "napoj_roslinny_kokos",
+   "name": "Napój kokosowy",
+   "unit": "l",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "napoj kokosowy"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "kawa_mrozona",
+   "name": "Kawa mrożona w puszce",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kawa mrozona",
+    "kawa w puszce"
+   ],
+   "regular": {
+    "b": 4.49,
+    "l": 4.39,
+    "k": 4.69
+   }
+  },
+  {
+   "id": "yerba",
+   "name": "Yerba mate",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "yerba mate",
+    "yerba"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "kakao_naturalne",
+   "name": "Kakao naturalne",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "napoje",
+   "kw": [
+    "kakao naturalne",
+    "kakao gorzkie"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "kapsulki_pranie_kolor",
+   "name": "Kapsułki do prania do kolorów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "kapsulki do kolorow",
+    "kapsulki color"
+   ],
+   "regular": {
+    "b": 29.99,
+    "l": 28.79,
+    "k": 30.89
+   }
+  },
+  {
+   "id": "plyn_naczynia_duzy",
+   "name": "Płyn do naczyń 1 l",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do naczyn 1 l",
+    "fairy 1 l"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "srodek_lazienka",
+   "name": "Spray do łazienki",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "spray do lazienki",
+    "cillit"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "srodek_piekarnik",
+   "name": "Płyn do piekarnika",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do piekarnika"
+   ],
+   "regular": {
+    "b": 14.99,
+    "l": 14.39,
+    "k": 15.49
+   }
+  },
+  {
+   "id": "srodek_drewno",
+   "name": "Środek do mebli",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "pronto",
+    "plyn do mebli"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "plyn_dezynfekcja",
+   "name": "Płyn do dezynfekcji",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "plyn do dezynfekcji",
+    "dezynfekcja"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "krochmal",
+   "name": "Krochmal / płyn do prasowania",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "chemia",
+   "kw": [
+    "krochmal",
+    "plyn do prasowania"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "mydlo_zapas",
+   "name": "Mydło w płynie zapas 1 l",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "mydlo w plynie zapas",
+    "mydlo uzupelnienie"
+   ],
+   "regular": {
+    "b": 8.99,
+    "l": 8.69,
+    "k": 9.29
+   }
+  },
+  {
+   "id": "pasta_wybielajaca",
+   "name": "Pasta wybielająca",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "pasta wybielajaca"
+   ],
+   "regular": {
+    "b": 11.99,
+    "l": 11.59,
+    "k": 12.39
+   }
+  },
+  {
+   "id": "gumki_wlosy",
+   "name": "Gumki / spinki do włosów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "gumki do wlosow",
+    "spinki"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "lakier_wlosy",
+   "name": "Lakier / pianka do włosów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "lakier do wlosow",
+    "pianka do wlosow"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "farba_wlosy",
+   "name": "Farba do włosów",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "farba do wlosow"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "krem_spf",
+   "name": "Krem z filtrem SPF",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "krem z filtrem",
+    "spf",
+    "krem przeciwsloneczny"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "plastry",
+   "name": "Plastry opatrunkowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "plastry opatrunkowe",
+    "plastry"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  },
+  {
+   "id": "witaminy",
+   "name": "Witaminy / suplementy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "witaminy",
+    "witamina c",
+    "witamina d",
+    "suplement"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "leki_bol",
+   "name": "Lek przeciwbólowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "apap",
+    "ibuprom",
+    "paracetamol",
+    "ibuprofen"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "woda_utleniona",
+   "name": "Woda utleniona / płyn do ran",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "higiena",
+   "kw": [
+    "woda utleniona",
+    "octenisept"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "recznik_kuchenny_duzy",
+   "name": "Ręcznik papierowy XXL",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "recznik papierowy xxl",
+    "recznik kuchenny"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "gabka_kapiel",
+   "name": "Gąbka / myjka do kąpieli",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "gabka do kapieli",
+    "myjka"
+   ],
+   "regular": {
+    "b": 4.99,
+    "l": 4.79,
+    "k": 5.19
+   }
+  },
+  {
+   "id": "kubki_jednorazowe",
+   "name": "Kubki / talerze jednorazowe",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "kubki jednorazowe",
+    "talerze jednorazowe",
+    "talerzyki papierowe"
+   ],
+   "regular": {
+    "b": 7.99,
+    "l": 7.69,
+    "k": 8.29
+   }
+  },
+  {
+   "id": "torba_na_zakupy",
+   "name": "Torba na zakupy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "torba na zakupy",
+    "torba wielorazowa"
+   ],
+   "regular": {
+    "b": 2.99,
+    "l": 2.89,
+    "k": 3.09
+   }
+  },
+  {
+   "id": "zmiotka",
+   "name": "Zmiotka / miotła / mop",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "mop",
+    "miotla",
+    "zmiotka",
+    "szufelka"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "wiadro",
+   "name": "Wiadro / miska",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "wiadro",
+    "miska plastikowa"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "przedluzacz",
+   "name": "Przedłużacz",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "przedluzacz",
+    "listwa zasilajaca"
+   ],
+   "regular": {
+    "b": 24.99,
+    "l": 23.99,
+    "k": 25.79
+   }
+  },
+  {
+   "id": "tasma",
+   "name": "Taśma klejąca / klej",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "tasma klejaca",
+    "klej",
+    "super glue"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "lampki",
+   "name": "Lampki choinkowe / dekoracje",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "lampki choinkowe",
+    "dekoracje swiateczne"
+   ],
+   "regular": {
+    "b": 19.99,
+    "l": 19.19,
+    "k": 20.59
+   }
+  },
+  {
+   "id": "papier_prezentowy",
+   "name": "Papier prezentowy",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dom",
+   "kw": [
+    "papier prezentowy"
+   ],
+   "regular": {
+    "b": 5.99,
+    "l": 5.79,
+    "k": 6.19
+   }
+  },
+  {
+   "id": "chrupki_dzieci",
+   "name": "Chrupki dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "chrupki dla dzieci",
+    "chrupki kukurydziane dla dzieci"
+   ],
+   "regular": {
+    "b": 3.99,
+    "l": 3.89,
+    "k": 4.19
+   }
+  },
+  {
+   "id": "sok_dzieci",
+   "name": "Sok / soczek dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "soczek dla dzieci",
+    "kubus play"
+   ],
+   "regular": {
+    "b": 2.49,
+    "l": 2.39,
+    "k": 2.59
+   }
+  },
+  {
+   "id": "plyn_kapiel_dzieci",
+   "name": "Płyn do kąpieli dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "plyn do kapieli dla dzieci",
+    "bambino"
+   ],
+   "regular": {
+    "b": 12.99,
+    "l": 12.49,
+    "k": 13.39
+   }
+  },
+  {
+   "id": "oliwka_dzieci",
+   "name": "Oliwka / krem dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "oliwka dla dzieci",
+    "krem dla dzieci"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "podklady",
+   "name": "Podkłady / chusteczki do nosa dla dzieci",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "dziecko",
+   "kw": [
+    "podklady",
+    "podklady jednorazowe"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "karma_ptaki",
+   "name": "Karma dla ptaków / gryzoni",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "karma dla ptakow",
+    "karma dla chomika",
+    "karma dla gryzoni"
+   ],
+   "regular": {
+    "b": 9.99,
+    "l": 9.59,
+    "k": 10.29
+   }
+  },
+  {
+   "id": "woreczki_psie",
+   "name": "Woreczki na psie odchody",
+   "unit": "szt",
+   "pack": 1,
+   "loose": false,
+   "cat": "zwierzęta",
+   "kw": [
+    "woreczki na odchody",
+    "woreczki dla psa"
+   ],
+   "regular": {
+    "b": 6.99,
+    "l": 6.79,
+    "k": 7.19
+   }
+  }
+ ],
+ "recipes": []
+}

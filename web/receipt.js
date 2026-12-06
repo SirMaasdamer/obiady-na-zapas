@@ -120,10 +120,13 @@ export function joinShots(texts) {
 }
 
 /* ---------- dopasowanie do katalogu i kategorie ---------- */
-const CAT_OF_PRODUCT = { 'mięso': 'Mięso i ryby', 'wędliny': 'Mięso i ryby', 'nabiał': 'Nabiał', 'warzywa': 'Warzywa i owoce', 'owoce': 'Warzywa i owoce', 'pieczywo': 'Pieczywo', 'napoje': 'Napoje', 'słodycze': 'Słodycze i przekąski', 'chemia': 'Chemia i higiena', 'puszki i sosy': 'Spiżarnia', 'suche': 'Spiżarnia', 'spiżarnia': 'Spiżarnia' };
+const CAT_OF_PRODUCT = { 'mięso': 'Mięso i ryby', 'wędliny': 'Mięso i ryby', 'ryby': 'Mięso i ryby', 'mrożonki': 'Mrożonki', 'przyprawy': 'Spiżarnia', 'higiena': 'Chemia i higiena', 'dziecko': 'Dziecko i zwierzęta', 'zwierzęta': 'Dziecko i zwierzęta', 'dom': 'Dom', 'alkohol': 'Alkohol', 'nabiał': 'Nabiał', 'warzywa': 'Warzywa i owoce', 'owoce': 'Warzywa i owoce', 'pieczywo': 'Pieczywo', 'napoje': 'Napoje', 'słodycze': 'Słodycze i przekąski', 'chemia': 'Chemia i higiena', 'puszki i sosy': 'Spiżarnia', 'suche': 'Spiżarnia', 'spiżarnia': 'Spiżarnia' };
 const CATS = [
   ['Alkohol', /\bpiwo|\bwino\b|wodka|whisk|cydr|likier|\bgin\b|\brum\b|prosecco/],
   ['Inne', /kaucj/],
+  ['Dziecko i zwierzęta', /pieluch|kaszka|\bkarma\b|zwirek|bebilon|bebiko|sloiczek|gerber|bobovita/],
+  ['Mrożonki', /mrozon|frytki|\blody\b|pierogi|nuggets/],
+  ['Dom', /bateri|zarowk|folia (alu|spoz)|papier do piecz|woreczki|swieczk|zapalk/],
   ['Chemia i higiena', /papier|recznik pap|plyn do|proszek|kapsulk|szampon|mydl|pasta do zeb|zel pod|dezodor|worki|gabk|chusteczk|pieluch|odswiez|domestos|tabletki do zmyw/],
   ['Pieczywo', /c[hn]leb|\bbul\b|bulk|bagiet|rogal|tortill|pieczyw|kajzer|grahamk/],
   ['Mięso i ryby', /gulasz|konserw|kurcz|filet|schab|karkow|wolow|wieprz|mielon|kielbas|szynk|boczek|parow|indyk|losos|dorsz|tunczyk|\bryba|pasztet|salami|polendwic|udko|podudz|skrzyd|watrob|zeberk|lopatk/],

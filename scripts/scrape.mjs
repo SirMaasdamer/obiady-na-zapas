@@ -96,44 +96,64 @@ ctx.on('response', async r => {
 const AGG_SLUG = { b: 'biedronka', l: 'lidl', k: 'kaufland' };
 // strona /oferty/<słowo> nie istnieje dla żadnego sklepu, jeśli nie istnieje dla pierwszego: kolejne sklepy jej nie sprawdzają
 const MISSING_KW = new Set();
+// Kolejka słów: najpierw składniki przepisów (do 4 nazw), potem zakupy domowe (1 nazwa); kilka kart równolegle
+// i limit czasu na sklep, żeby cały przebieg zmieścił się w godzinie limitu GitHub Actions.
+const WORKERS = +(env('AGG_WORKERS', false) || 3);
+const AGG_MIN = +(env('AGG_MIN', false) || 14);
+function aggKeywords() {
+  const out = [], seen = new Set();
+  const add = (p, n) => { for (const kw of p.kw.slice(0, n).map(k => k.trim())) if (kw && !seen.has(kw)) { seen.add(kw); out.push(kw); } };
+  const list = catalog.filter(p => p.kw?.length && p.ref);
+  for (const p of list.filter(p => used.has(p.id))) add(p, 4);
+  for (const p of list.filter(p => !used.has(p.id))) add(p, 1);
+  return out;
+}
 async function aggregatorPages(store, page) {
-  // dla każdego produktu odwiedzamy strony do 4 słów kluczowych (różne nazwy tego samego produktu dają różne oferty)
-  const items = [], seen = new Set(); let ok = 0, fail = 0;
-  for (const p of catalog.filter(p => p.kw?.length && p.ref)) {
-    // składniki przepisów: do 4 nazw, produkty z zakupów domowych: 2 (krótszy przebieg)
-    for (const kw of p.kw.slice(0, used.has(p.id) ? 4 : 2).map(k => k.trim())) {
-      if (seen.has(kw) || MISSING_KW.has(kw)) continue; seen.add(kw);
-      const url = `https://www.gazetki.pl/oferty/${encodeURIComponent(kw.replace(/\s+/g, '-'))}/${AGG_SLUG[store]}`;
-      await sleep(PAUSE + Math.random() * 500);
-      try {
-        const r = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
-        if (!r || r.status() >= 400) { fail++; if (r?.status() === 404) MISSING_KW.add(kw); if (fail >= 8 && !ok) return items; continue; }
-        if (ok === 0) { await sleep(1500); await dismissCookies(page); }
-        // kafelki doładowują się skryptem: czekamy aż pojawi się cena (albo strona bez ofert się ustabilizuje)
-        await page.waitForFunction(() => /\d,\d{2}\s*zł/.test(document.body.innerText) || /\b0 promocji|brak (ofert|promocji)/i.test(document.body.innerText), null, { timeout: 7000 }).catch(() => { });
-        await sleep(400);
-        const cards = await page.evaluate(() => {
-          // kafelek = najbliższy przodek ceny, który ma obrazek i kilka linii tekstu (niezależnie od klas CSS)
-          const out = [], seen = new Set();
-          const leaves = [...document.querySelectorAll('body *')].filter(e => !e.children.length && !e.closest('table') && /\d,\d{2}\s*zł/.test(e.textContent || ''));
-          for (const leaf of leaves) {
-            let el = leaf;
-            while (el.parentElement && !(el.querySelector('img') && (el.innerText || '').split('\n').filter(x => x.trim()).length >= 2)) el = el.parentElement;
-            if (!el || el === document.body || seen.has(el) || (el.innerText || '').length > 400) continue; seen.add(el);
-            const a = el.closest('a[href]') || el.querySelector('a[href]');
-            const logos = [...el.querySelectorAll('img')].map(i => (i.alt || '') + ' ' + (i.getAttribute('src') || '')).join(' ').slice(0, 600);
-            out.push({ href: a ? a.getAttribute('href') || '' : '', text: el.innerText || '', logos });
-          }
-          return out;
-        }).catch(() => []);
-        const rows = await page.$$eval('table tr', trs => trs.map(tr => [...tr.cells].map(td => td.innerText.trim()))).catch(() => []);
-        if (ok === 0) { await snapshot(store, page, 'agregator (pierwsza strona)'); dbg(store, `kafelki: ${JSON.stringify(cards.slice(0, 4))}\nwiersze: ${JSON.stringify(rows.slice(0, 3))}`); }
-        ok++; items.push({ kw, cards, rows });
-      } catch (e) { fail++; if (fail >= 8 && !ok) return items; }
+  const items = [], queue = aggKeywords().filter(kw => !MISSING_KW.has(kw)), deadline = Date.now() + AGG_MIN * 60000;
+  let ok = 0, fail = 0, skipped = 0, first = true;
+  const pages = [page];
+  for (let i = 1; i < WORKERS; i++) pages.push(await ctx.newPage());
+  const visit = async (pg, kw) => {
+    const url = `https://www.gazetki.pl/oferty/${encodeURIComponent(kw.replace(/\s+/g, '-'))}/${AGG_SLUG[store]}`;
+    await sleep(PAUSE + Math.random() * 500);
+    try {
+      const r = await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      if (!r || r.status() >= 400) { fail++; if (r?.status() === 404) MISSING_KW.add(kw); return; }
+      if (first) { first = false; await sleep(1500); await dismissCookies(pg); }
+      // kafelki doładowują się skryptem: czekamy aż pojawi się cena (albo strona bez ofert się ustabilizuje)
+      await pg.waitForFunction(() => /\d,\d{2}\s*zł/.test(document.body.innerText) || /\b0 promocji|brak (ofert|promocji)/i.test(document.body.innerText), null, { timeout: 7000 }).catch(() => { });
+      await sleep(400);
+      const cards = await pg.evaluate(() => {
+        // kafelek = najbliższy przodek ceny, który ma obrazek i kilka linii tekstu (niezależnie od klas CSS)
+        const out = [], seen = new Set();
+        const leaves = [...document.querySelectorAll('body *')].filter(e => !e.children.length && !e.closest('table') && /\d,\d{2}\s*zł/.test(e.textContent || ''));
+        for (const leaf of leaves) {
+          let el = leaf;
+          while (el.parentElement && !(el.querySelector('img') && (el.innerText || '').split('\n').filter(x => x.trim()).length >= 2)) el = el.parentElement;
+          if (!el || el === document.body || seen.has(el) || (el.innerText || '').length > 400) continue; seen.add(el);
+          const a = el.closest('a[href]') || el.querySelector('a[href]');
+          const logos = [...el.querySelectorAll('img')].map(i => (i.alt || '') + ' ' + (i.getAttribute('src') || '')).join(' ').slice(0, 600);
+          out.push({ href: a ? a.getAttribute('href') || '' : '', text: el.innerText || '', logos });
+        }
+        return out;
+      }).catch(() => []);
+      const rows = await pg.$$eval('table tr', trs => trs.map(tr => [...tr.cells].map(td => td.innerText.trim()))).catch(() => []);
+      if (ok === 0) { ok++; await snapshot(store, pg, 'agregator (pierwsza strona)'); dbg(store, `kafelki: ${JSON.stringify(cards.slice(0, 4))}\nwiersze: ${JSON.stringify(rows.slice(0, 3))}`); }
+      else ok++;
+      items.push({ kw, cards, rows });
+    } catch { fail++; }
+  };
+  const worker = async pg => {
+    while (queue.length) {
+      if (Date.now() > deadline) { skipped = queue.length; queue.length = 0; break; }
+      if (fail >= 8 && !ok) { queue.length = 0; break; } // serwis niedostępny: nie męczymy go dalej
+      await visit(pg, queue.shift());
     }
-  }
-  log(`   agregator: ${ok} stron, ${fail} błędów`);
-  dbg(store, `agregator: ${ok} stron, ${fail} błędów`);
+  };
+  await Promise.all(pages.map(worker));
+  for (const pg of pages.slice(1)) await pg.close().catch(() => { });
+  log(`   agregator: ${ok} stron, ${fail} błędów${skipped ? `, ${skipped} słów pominiętych (limit ${AGG_MIN} min)` : ''}`);
+  dbg(store, `agregator: ${ok} stron, ${fail} błędów, pominięte: ${skipped}`);
   return items;
 }
 
