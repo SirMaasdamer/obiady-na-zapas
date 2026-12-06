@@ -271,6 +271,21 @@ try {
   ok(await until(() => rowsOf('hh_push', keyA).length === 0), 'A: powiadomienia wyłączone, subskrypcja usunięta');
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
 
+  /* 11g. Nowa ikona bez utraty domu: link „#dom=” z kluczem telefonu otwarty w pustej pamięci (nowa ikona / Safari) */
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="reicon"]');
+  await A.page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await A.page.click('[data-act="copy-mylink"]');
+  const myLink = await until(() => A.page.evaluate(() => navigator.clipboard.readText()).catch(() => ''));
+  ok(myLink.endsWith('#dom=' + keyA), 'A: link do własnego domu skopiowany');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  const I = await phone('I');
+  await I.page.goto(myLink);
+  ok(await until(() => I.page.locator('#app').isVisible()), 'I: nowa ikona wchodzi prosto do domu (bez ekranu powitania)');
+  ok(await until(() => new URL(I.page.url()).searchParams.get('dom') === keyA), 'I: adres z kluczem telefonu gotowy do dodania na ekran');
+  ok(await until(async () => (await I.page.locator('#d-hello').textContent()).includes('Ania')), 'I: imię domownika zachowane');
+  await I.ctx.close();
+
   /* 12. Paragony: PDF z tekstem, PDF z obrazkiem (OCR) – biblioteki z vendor/ pod CSP */
   const gen = await browser.newPage();
   const receiptHtml = `<pre style="font:30px/1.5 'DejaVu Sans Mono',monospace;padding:30px;margin:0;color:#000;background:#fff">BIEDRONKA

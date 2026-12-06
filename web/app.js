@@ -445,6 +445,7 @@ function renderMore() {
     ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
     ['@news', 'home', 'Co nowego', 'Nowości w ostatniej wersji'],
+    ['@reicon', 'share', 'Ikona na ekranie', 'Dodaj aplikację od nowa bez utraty domu'],
     ['@share-app', 'share', 'Poleć aplikację', 'Wyślij link znajomym'],
   ];
   $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
@@ -964,6 +965,24 @@ async function pushTest() {
   } catch { toast('Brak połączenia'); }
 }
 
+/* ---------- NOWA IKONA NA EKRANIE (bez utraty domu) ---------- */
+// Link z kluczem TEGO telefonu po „#”: otwarty w Safari wchodzi prosto do domu, a ikona dodana stamtąd go zapamięta.
+const myLink = () => `${location.origin}${location.pathname}#dom=${house.key}`;
+function reiconSheet() {
+  const ios = isIOS;
+  return `<div class="sheet-head"><div><h2>Ikona na ekranie</h2><div class="sub" style="margin-top:4px">Dodaj aplikację od nowa (np. z nową ikoną) bez utraty domu</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="sec" style="gap:12px">
+    <ol class="isteps">
+      <li><button class="btn pri sm" data-act="copy-mylink">Kopiuj link do mojego domu</button></li>
+      <li>Otwórz <b>${ios ? 'Safari' : 'Chrome'}</b>, wklej link w pasku adresu i otwórz go. Zobaczysz swój dom.</li>
+      <li>${ios ? 'Stuknij <b>Udostępnij</b> (kwadrat ze strzałką) → <b>Do ekranu początkowego</b> → <b>Dodaj</b>.' : 'Stuknij <b>⋮</b> → <b>Dodaj do ekranu głównego</b>.'}</li>
+      <li>Otwórz nową ikonę. Starą usuń: przytrzymaj ją → <b>${ios ? 'Usuń zakładkę' : 'Usuń'}</b>.</li>
+    </ol>
+    <div class="box sub">Lista, zadania i cała reszta są na serwerze, więc nic nie zginie. Jeśli masz włączone powiadomienia, włącz je ponownie w nowej ikonie.</div>
+    <div class="banner">Ten link działa jak klucz Twojego telefonu do domu. Nie wysyłaj go nikomu – domowników zapraszaj przez „Dom i domownicy”.</div>
+  </div>`;
+}
+
 /* ---------- CO NOWEGO: komunikat po aktualizacji (raz na wersję, tylko dla dotychczasowych użytkowników) ---------- */
 // Nowa wersja z nowościami: zwiększ v i podmień items. Nowi użytkownicy (założenie domu, dołączenie) go nie widzą.
 const NEWS = {
@@ -1216,7 +1235,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1285,6 +1304,8 @@ function renderSugg() {
 }
 function addOwn(pid) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: p.pack || 1, pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}`); }
 function renderAll() { costCache = new Map();
+  // nowa ikona / pusta pamięć telefonu: imię domownika z listy domowników (po kluczu tego telefonu)
+  if (!ui.member && house?.member_id) { const me = memberName(house.member_id); if (me) { ui.member = me.slice(0, 40); lsSet('member', ui.member); $('#who').textContent = ui.member; } }
   renderBadge();
   if (ui.tab === 'dzis') renderToday();
   else if (ui.tab === 'wiecej') renderMore();
@@ -1309,6 +1330,8 @@ document.addEventListener('click', async e => {
     case 'close': closeSheet(); break;
     case 'push': openPush(); break;
     case 'news': showNews(); break;
+    case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
+    case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
     case 'news-act': if (d.k === 'push') openPush(); break;
     case 'push-on': pushOn(); break;
