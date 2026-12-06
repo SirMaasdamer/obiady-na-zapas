@@ -216,6 +216,22 @@ try {
   await A.page.click('button.tab[data-tab="zadania"]');
   ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
 
+  /* 11b3. Nowa pusta lista: „Pusta lista” zamiast szablonów, szybkie zadanie trafia do niej, zmiana nazwy */
+  await A.page.click('[data-act="tlist-new"]');
+  await A.page.fill('#tl-name', 'Zamówienia');
+  await A.page.click('#f-tlist button[type="submit"]');
+  ok(await until(async () => { const t = await A.page.locator('#tlist').textContent(); return t.includes('Pusta lista') && !t.includes('Zacznij od gotowej listy'); }), 'A: nowa lista pokazuje „Pusta lista”, nie szablony');
+  await A.page.fill('#task-q', 'Odebrać paczkę');
+  await A.page.click('#f-task button[type="submit"]');
+  const zam = () => rowsOf('hh_task_lists', keyA).find(l => l.name === 'Zamówienia' || l.name === 'Paczki');
+  ok(await until(() => rowsOf('hh_tasks', keyA).some(x => x.title === 'Odebrać paczkę' && x.list_id === zam()?.id)), 'A: szybkie zadanie dodane do otwartej listy');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  await A.page.click('[data-act="tlist-edit"]');
+  await A.page.fill('#tle-name', 'Paczki');
+  await A.page.click('#f-tlistedit button[type="submit"]');
+  ok(await until(() => zam()?.name === 'Paczki'), 'A: zmiana nazwy listy');
+  await A.page.click('.tl-head .back');
+
   /* 11c. Zapasy domowe: „kończy się” → lista zakupów, kupione → wraca na stan */
   await A.page.click('button.tab[data-tab="wiecej"]');
   await A.page.click('[data-act="go"][data-k="zapasy"]');

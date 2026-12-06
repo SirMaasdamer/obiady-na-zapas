@@ -500,17 +500,21 @@ function renderTasks() {
   const cur = ui.tlist === '__none' ? { id: '__none', name: 'Bez listy' } : lists.find(l => l.id === ui.tlist);
   if (cur) {
     const open = all.filter(t => cur.id === '__none' ? !t.list_id : t.list_id === cur.id), lateN = open.filter(t => t.due && t.due < t0).length;
-    $('#tlists').innerHTML = `<div class="tl-head"><button class="back" data-act="tlist" data-k="">‹ Wszystkie listy</button><h2>${esc(cur.name)}</h2><small>${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}</small></div>`;
+    $('#tlists').innerHTML = `<div class="tl-head"><button class="back" data-act="tlist" data-k="">‹ Wszystkie listy</button><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h2>${esc(cur.name)}</h2>${cur.id !== '__none' ? `<button class="btn sm ghost" data-act="tlist-edit" data-id="${esc(cur.id)}">Edytuj</button>` : ''}</div><small>${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}</small></div>`;
   } else {
     const card = (k, name, xs) => { const lateN = xs.filter(t => t.due && t.due < t0).length; return `<button class="tlcard" data-act="tlist" data-k="${esc(k)}"><b>${esc(name)}</b><small>${nOpen(xs.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · <span class="late">${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}</span>` : ''}</small></button>`; };
     $('#tlists').innerHTML = lists.length ? `<div class="tlcards">${lists.map(l => card(l.id, l.name, all.filter(t => t.list_id === l.id))).join('')}${all.some(t => !t.list_id) ? card('__none', 'Bez listy', all.filter(t => !t.list_id)) : ''}<button class="tlcard add" data-act="tlist-new"><b>+ Lista</b><small>nowa albo gotowa</small></button></div>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
   }
   const box = $('#tlist');
-  if (!(S.hh_tasks || []).length) {
+  if (!(S.hh_tasks || []).length && !ui.tlist) {
     box.innerHTML = `<div class="empty"><h3>Zacznij od gotowej listy</h3><div>Wybierz listę z typowymi obowiązkami (terminy i powtarzanie da się potem zmienić) albo wklej notatkę z obowiązkami, np. z Notatek na iPhonie.</div><div class="tpl">${TEMPLATES.map((tp, i) => `<button class="btn" data-act="tpl" data-i="${i}">${esc(tp.name)} <span class="sub">· ${tp.tasks.length} zadań</span></button>`).join('')}<button class="btn pri" data-act="task-paste">Wklej notatkę</button></div></div>`;
     return;
   }
   const xs = tasksFor(ui.tfilter, ui.tlist);
+  if (ui.tlist && ui.tfilter !== 'done' && !(S.hh_tasks || []).some(t => taskOpen(t) && (ui.tlist === '__none' ? !t.list_id : t.list_id === ui.tlist))) {
+    box.innerHTML = `<div class="empty"><h3>Pusta lista</h3><div>Dopisz pierwsze zadanie w polu „Szybko dopisz zadanie” albo przyciskiem „+ Zadanie”. Możesz też wkleić notatkę z obowiązkami.</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="task-new">+ Zadanie</button><button class="btn" data-act="task-paste">Wklej notatkę</button></div></div>`;
+    return;
+  }
   let h = '';
   if (ui.tfilter === 'done') {
     const since = new Date(Date.now() - 30 * 864e5).toISOString(), score = {};
@@ -593,6 +597,13 @@ function saveTask() {
   if (st.id) write({ t: 'hh_tasks', kind: 'update', match: { id: st.id }, values: v }, 'Zapisano');
   else write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), ...v, done_at: null, done_by: null, position: 0, created_by: ui.member || null }] }, 'Dodano zadanie');
   closeSheet();
+}
+function tlistEditSheet() {
+  const st = ui.sheet, l = (S.hh_task_lists || []).find(x => x.id === st.id); if (!l) return '';
+  const n = (S.hh_tasks || []).filter(t => t.list_id === l.id && taskOpen(t)).length;
+  return `<div class="sheet-head"><div><h2>Lista „${esc(l.name)}”</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-tlistedit" class="sec" style="gap:12px"><div class="field"><label for="tle-name">Nazwa</label><input class="input" id="tle-name" maxlength="60" value="${esc(l.name)}" autocomplete="off"></div><button class="btn pri" type="submit">Zapisz</button></form>
+  <div class="sec">${st.confirmDel ? `<div class="sub">Usunąć listę? ${n ? `${nOpen(n, 'zadanie zostanie', 'zadania zostaną', 'zadań zostanie')} bez listy.` : ''}</div><div class="row"><button class="btn danger" data-act="tlist-del" data-id="${esc(l.id)}">Tak, usuń listę</button><button class="btn ghost" data-act="tlist-edit" data-id="${esc(l.id)}">Anuluj</button></div>` : `<button class="btn ghost danger" data-act="tlist-askdel">Usuń listę</button>`}</div>`;
 }
 function tlistSheet() {
   const lists = S.hh_task_lists || [];
@@ -1074,6 +1085,7 @@ async function fbAnswer(id, status, reply) {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-06T18:55', ic: 'tasks', t: 'Zmiana nazwy i usuwanie list', x: 'W otwartej liście zadań stuknij „Edytuj”, żeby zmienić jej nazwę albo ją usunąć.', go: 'zadania' },
   { d: '2026-12-06T18:50', ic: 'tasks', t: 'Listy zadań jak w Notatkach', x: 'Zadania otwierają się kafelkami list. W liście wracasz przyciskiem „‹ Wszystkie listy” albo ponownym stuknięciem zakładki Zadania.', go: 'zadania' },
   { d: '2026-12-06T18:05', ic: 'spark', t: 'Ostatnie zmiany', x: 'Nowości z ostatniego tygodnia znajdziesz w Więcej → Ostatnie zmiany. Po każdej aktualizacji pokażę, co się zmieniło.', go: '@news' },
   { d: '2026-12-06T17:30', ic: 'chat', t: 'Zgłoś uwagę lub błąd', x: 'Coś nie działa albo masz pomysł? Napisz w Więcej. Odpowiedź zobaczysz przy swoim zgłoszeniu.', go: '@feedback' },
@@ -1338,7 +1350,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1487,6 +1499,8 @@ document.addEventListener('click', async e => {
     case 'tfilter': ui.tfilter = d.k; lsSet('tfilter', d.k); renderTasks(); break;
     case 'tlist': ui.tlist = d.k || null; renderTasks(); break;
     case 'tlist-new': ui.sheet = { type: 'tlistnew' }; drawSheet(); break;
+    case 'tlist-edit': ui.sheet = { type: 'tlistedit', id: d.id }; drawSheet(); break;
+    case 'tlist-askdel': ui.sheet.confirmDel = true; drawSheet(); break;
     case 'tlist-del': { const l = (S.hh_task_lists || []).find(x => x.id === d.id); if (l) { write({ t: 'hh_task_lists', kind: 'delete', match: { id: l.id } }, `Usunięto listę „${l.name}” (zadania zostały, bez listy)`); ui.tlist = null; } closeSheet(); break; }
     case 'tpl': addTemplate(+d.i); if (ui.sheet?.type === 'tlistnew') closeSheet(); break;
     case 'set-theme': lsSet('theme', d.k); window.THEME?.apply(); drawSheet(); break;
@@ -1560,6 +1574,7 @@ document.addEventListener('submit', async e => {
   if (e.target.dataset.form === 'reading') { saveReading(e.target); return; }
   if (e.target.dataset.form === 'fbans') { fbAnswer(e.target.dataset.id, null, e.target.elements.r.value); return; }
   if (id === 'f-fb') { sendFb(); return; }
+  if (id === 'f-tlistedit') { const name = cleanT($('#tle-name').value, 60); if (!name) { toast('Wpisz nazwę'); return; } write({ t: 'hh_task_lists', kind: 'update', match: { id: ui.sheet.id }, values: { name } }, 'Zapisano'); closeSheet(); return; }
   if (id === 'f-stock') { const v = $('#stock-q').value.trim(); if (v) { stockAdd(v); $('#stock-q').value = ''; renderStockSugg(); } return; }
   if (id === 'f-meal') { mealAdd(ui.sheet.day, 't', $('#ml-t').value); return; }
   if (id === 'f-note') { saveNote(); return; }
