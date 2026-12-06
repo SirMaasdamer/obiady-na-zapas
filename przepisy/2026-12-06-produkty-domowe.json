@@ -4838,9 +4838,11 @@
    "loose": false,
    "cat": "chemia",
    "kw": [
-    "plyn do plukania",
+    "plyn do plukania tkanin",
+    "plyn do plukania lenor",
     "lenor",
-    "silan"
+    "silan",
+    "coccolino"
    ],
    "regular": {
     "b": 19.99,
@@ -5175,7 +5177,9 @@
    "cat": "higiena",
    "kw": [
     "plyn do plukania ust",
-    "listerine"
+    "plyn do plukania jamy ustnej",
+    "listerine",
+    "colgate plax"
    ],
    "regular": {
     "b": 14.99,
