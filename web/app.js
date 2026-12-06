@@ -379,6 +379,7 @@ const IC = {
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 };
@@ -437,6 +438,7 @@ function renderMore() {
     ['tablica', 'pin', 'Tablica domu', board().length ? `${board().length} ${board().length === 1 ? 'karteczka' : board().length < 5 ? 'karteczki' : 'karteczek'}` : 'Wi‑Fi, telefony, liczniki'],
     ['wydatki', 'receipt', 'Wydatki i paragony', 'Skanowanie paragonów, wydatki w miesiącu'],
     ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek Biedronki, Lidla i Kauflandu'],
+    ['@push', 'bell', 'Powiadomienia', lsGet(pushKey(), null) ? 'Włączone na tym telefonie' : 'Zadania na dziś i obiad, raz dziennie'],
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
     ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
@@ -897,6 +899,68 @@ function saveReading(form) {
   write({ t: 'hh_board', kind: 'update', match: { id: n.id }, values: { body: L.addReading(n.body, today(), v), updated_by: ui.member || null, updated_at: new Date().toISOString() } }, last && v < last.v ? 'Zapisano, ale stan jest mniejszy niż poprzednio. Sprawdź odczyt.' : 'Zapisano odczyt');
 }
 
+/* ---------- POWIADOMIENIA (Web Push) ---------- */
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.vapid;
+const pushKey = () => 'push_' + (house?.id || '');
+const vapidKey = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function pushRow() {
+  const id = lsGet(pushKey(), null); if (!id || !db) return null;
+  const { data: rows } = await db.from('hh_push').select('id,hour,tasks,meals,freezer,gone_at').eq('id', id).limit(1);
+  const data = rows?.[0];
+  if (!data || data.gone_at) { lsSet(pushKey(), null); return null; }
+  return data;
+}
+function openPush() {
+  ui.sheet = { type: 'push', loading: pushOk() }; drawSheet();
+  if (pushOk()) pushRow().catch(() => null).then(r => { if (ui.sheet?.type === 'push') { ui.sheet.loading = false; ui.sheet.row = r; drawSheet(); } });
+}
+function pushSheet() {
+  const st = ui.sheet, r = st.row;
+  let body;
+  if (!pushOk()) body = `<div class="box sub">${isIOS && !isStandalone() ? 'Na iPhonie powiadomienia działają w aplikacji dodanej do ekranu początkowego. W Safari stuknij <b>Udostępnij</b> → <b>Do ekranu początkowego</b>, otwórz Domownika z ikony i wróć tutaj.' : 'Ta przeglądarka nie obsługuje powiadomień.'}</div>`;
+  else if (st.loading) body = '<div class="sub">Sprawdzam…</div>';
+  else if (!r) body = `<div class="box sub">Raz dziennie, o wybranej godzinie: Twoje zadania na dziś, obiad z planu i pudełka z zamrażarki do szybkiego zjedzenia. Gdy nie ma nic do zrobienia, telefon milczy.</div>
+    ${'Notification' in window && Notification.permission === 'denied' ? '<div class="banner">Powiadomienia dla Domownika są zablokowane. Włącz je w Ustawieniach telefonu → Powiadomienia → Domownik.</div>' : ''}
+    <button class="btn pri" data-act="push-on">Włącz powiadomienia</button>`;
+  else body = `<div class="field"><label for="pu-hour">Godzina powiadomienia</label><select class="input" id="pu-hour">${Array.from({ length: 18 }, (_, i) => i + 5).map(h => `<option value="${h}" ${r.hour === h ? 'selected' : ''}>${h}:00</option>`).join('')}</select></div>
+    ${[['tasks', 'Moje zadania na dziś i zaległe'], ['meals', 'Obiad z planu'], ['freezer', 'Pudełka w zamrażarce do zjedzenia wkrótce']].map(([k, n]) => `<label class="row" style="gap:10px;align-items:center"><input type="checkbox" class="pu-k" data-k="${k}" ${r[k] ? 'checked' : ''} style="width:22px;height:22px"> ${n}</label>`).join('')}
+    <div class="row"><button class="btn" data-act="push-test">Wyślij próbne</button><button class="btn ghost danger" data-act="push-off">Wyłącz na tym telefonie</button></div>`;
+  return `<div class="sheet-head"><div><h2>Powiadomienia</h2><div class="sub" style="margin-top:4px">${r ? 'Włączone na tym telefonie' : 'Poranne przypomnienie o sprawach domu'}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div><div class="sec" style="gap:12px">${body}</div>`;
+}
+async function pushOn() {
+  try {
+    const perm = await Notification.requestPermission(); // pierwsze wywołanie: jeszcze w geście użytkownika (wymóg iOS)
+    if (perm !== 'granted') { toast('Powiadomienia są zablokowane w ustawieniach telefonu'); drawSheet(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey(CFG.vapid) });
+    const j = sub.toJSON(), id = newId(), row = { id, hour: 8, tasks: true, meals: true, freezer: true };
+    const { error } = await db.from('hh_push').insert({ ...row, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    if (error) throw error;
+    lsSet(pushKey(), id); if (ui.sheet?.type === 'push') { ui.sheet.row = row; drawSheet(); }
+    toast('Powiadomienia włączone'); renderMore();
+  } catch (e) { console.warn('push', e); toast('Nie udało się włączyć powiadomień'); }
+}
+async function pushOff() {
+  const id = lsGet(pushKey(), null);
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub && !knownHouses().some(h => h.key !== house.key && lsGet('push_' + h.id, null))) await sub.unsubscribe(); } catch { }
+  if (id) await db.from('hh_push').delete().eq('id', id);
+  lsSet(pushKey(), null); if (ui.sheet?.type === 'push') { ui.sheet.row = null; drawSheet(); } toast('Powiadomienia wyłączone'); renderMore();
+}
+async function pushSet(values) {
+  const r = ui.sheet?.row; if (!r) return; Object.assign(r, values);
+  const { error } = await db.from('hh_push').update(values).eq('id', r.id);
+  toast(error ? 'Nie udało się zapisać' : 'Zapisano');
+}
+async function pushTest() {
+  const id = lsGet(pushKey(), null); if (!id) return;
+  try {
+    const r = await fetch(CFG.url + '/functions/v1/powiadomienia/test', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.anon, 'x-dom': house.key }, body: JSON.stringify({ id }) });
+    const j = await r.json().catch(() => ({}));
+    toast(j.ok ? 'Wysłane. Za chwilę zobaczysz powiadomienie.' : r.status === 429 ? 'Spróbuj ponownie za minutę' : 'Nie udało się wysłać (' + (j.status || r.status) + ')');
+    if (j.status === 404 || j.status === 410) { lsSet(pushKey(), null); ui.sheet.row = null; drawSheet(); }
+  } catch { toast('Brak połączenia'); }
+}
+
 /* ---------- PRICES ---------- */
 function renderStores() {
   const runs = S.scrape_runs || [];
@@ -1126,7 +1190,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1217,6 +1281,10 @@ document.addEventListener('click', async e => {
   switch (a) {
     case 'open': ui.sheet = { type: 'recipe', id: d.id }; drawSheet(); break;
     case 'close': closeSheet(); break;
+    case 'push': openPush(); break;
+    case 'push-on': pushOn(); break;
+    case 'push-off': pushOff(); break;
+    case 'push-test': pushTest(); break;
     case 'meal-add': ui.sheet = { type: 'meal', day: d.k }; drawSheet(); break;
     case 'meal-tab': ui.sheet.n = $('#ml-n')?.value || ui.sheet.n; ui.sheet.tab = d.k; drawSheet(); break;
     case 'meal-pick': mealAdd(ui.sheet.day, d.k, d.id); break;
@@ -1353,7 +1421,10 @@ document.addEventListener('submit', async e => {
   else if (id === 'f-budget') saveBudget();
   else if (id === 'f-join') joinHouse();
 });
-document.addEventListener('change', e => { if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'pu-hour') { pushSet({ hour: +e.target.value }); return; }
+  if (e.target.classList?.contains('pu-k')) { pushSet({ [e.target.dataset.k]: e.target.checked }); return; }
+ if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
 // stuknięcie w podpowiedź albo „Dodaj” na liście zakupów nie chowa klawiatury: przycisk nie przejmuje fokusu
 document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
 document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
@@ -1585,7 +1656,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 window.addEventListener('pageshow', () => setTimeout(healViewport, 150));
 (async function boot() {
   if (window.top !== window.self) return; // nie działamy w ramce cudzej strony
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (TABS.includes(e.data?.go)) setTab(e.data.go); }); }
   if (!CFG.url) { document.body.innerHTML = '<div class="wrap" style="padding:40px 16px"><h2>Aplikacja jeszcze nie jest skonfigurowana</h2></div>'; return; }
   const saved = lsGet('house', null), fromUrl = inviteKey();
   // ikona z dawnym kluczem domu (sprzed własnych kluczy telefonów) albo dawny klucz tego telefonu: po cichu zostajemy w zapisanym domu

@@ -237,6 +237,29 @@ try {
   await A.page.click('button.tab[data-tab="dzis"]');
   ok(await until(async () => (await A.page.locator('#dlist').textContent()).includes('test-123')), 'A: przypięta karteczka na ekranie Dziś');
 
+  /* 11f. Powiadomienia: włączenie (subskrypcja zastąpiona atrapą), godzina, próbne, wyłączenie */
+  await A.page.context().grantPermissions(['notifications']);
+  await A.page.evaluate(() => {
+    const raw = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const fake = { endpoint: 'https://web.push.apple.com/QAB' + raw(30), toJSON() { return { endpoint: this.endpoint, keys: { p256dh: raw(65), auth: raw(16) } }; }, unsubscribe: async () => true };
+    let cur = null;
+    PushManager.prototype.getSubscription = async () => cur;
+    PushManager.prototype.subscribe = async () => (cur = fake);
+  });
+  let testCalls = 0;
+  await A.page.route('**/functions/v1/powiadomienia/test', r => { testCalls++; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"status":201}' }); });
+  await A.page.click('button.tab[data-tab="wiecej"]');
+  await A.page.click('[data-act="push"]');
+  await A.page.click('[data-act="push-on"]');
+  ok(await until(() => rowsOf('hh_push', keyA).length === 1 && /^https:\/\/web\.push\.apple\.com\//.test(rowsOf('hh_push', keyA)[0].endpoint)), 'A: subskrypcja powiadomień zapisana');
+  await A.page.selectOption('#pu-hour', '7');
+  ok(await until(() => rowsOf('hh_push', keyA)[0].hour === 7), 'A: godzina powiadomienia zmieniona');
+  await A.page.click('[data-act="push-test"]');
+  ok(await until(() => testCalls === 1), 'A: próbne powiadomienie wysłane do funkcji');
+  await A.page.click('[data-act="push-off"]');
+  ok(await until(() => rowsOf('hh_push', keyA).length === 0), 'A: powiadomienia wyłączone, subskrypcja usunięta');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+
   /* 12. Paragony: PDF z tekstem, PDF z obrazkiem (OCR) – biblioteki z vendor/ pod CSP */
   const gen = await browser.newPage();
   const receiptHtml = `<pre style="font:30px/1.5 'DejaVu Sans Mono',monospace;padding:30px;margin:0;color:#000;background:#fff">BIEDRONKA

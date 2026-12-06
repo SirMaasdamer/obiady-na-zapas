@@ -147,5 +147,31 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(!!(fill.length === 2 && fill[0].day === days[1] && fill[0].freezer_id === 'a' && fill[1].freezer_id === 'b' && fill[1].servings === 1), true, 'plan z zamrażarki: najstarsze pudełka, bez przekroczenia porcji');
 }
 
+// ---------- powiadomienia push: szyfrowanie (RFC 8291) i VAPID sprawdzone niezależną implementacją z node:crypto ----------
+{
+  const crypto = await import('node:crypto');
+  const W = await import('../supabase/functions/powiadomienia/webpush.mjs');
+  const b = x => Buffer.from(x).toString('base64url');
+  const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const authS = crypto.randomBytes(16);
+  const msg = JSON.stringify({ title: 'Domownik · dziś', body: 'Zadania: Odkurzanie\nObiad: Gulasz — zażółć gęślą jaźń' });
+  const buf = Buffer.from(await W.encrypt(msg, b(ua.getPublicKey()), b(authS)));
+  const salt = buf.subarray(0, 16), rs = buf.readUInt32BE(16), idlen = buf[20], asPub = buf.subarray(21, 21 + idlen), ct = buf.subarray(21 + idlen);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', ua.computeSecret(asPub), authS, Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPub]), 32));
+  const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+  const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+  const d = crypto.createDecipheriv('aes-128-gcm', cek, nonce); d.setAuthTag(ct.subarray(ct.length - 16));
+  const plain = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+  eq(rs === 4096 && plain[plain.length - 1] === 2 && plain.subarray(0, -1).toString() === msg, true, 'push: treść zaszyfrowana zgodnie z RFC 8291');
+  const v = crypto.createECDH('prime256v1'); v.generateKeys();
+  const vapid = { subject: 'https://example.org/', publicKey: b(v.getPublicKey()), privateKey: b(v.getPrivateKey()) };
+  const [, jwt, k] = (await W.vapidAuth('https://web.push.apple.com/abc', vapid)).match(/^vapid t=([^,]+), k=(.+)$/);
+  const [hd, pl, sg] = jwt.split('.');
+  const pub = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: b(v.getPublicKey().subarray(1, 33)), y: b(v.getPublicKey().subarray(33)) }, format: 'jwk' });
+  eq(crypto.verify('sha256', Buffer.from(hd + '.' + pl), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(sg, 'base64url')) && JSON.parse(Buffer.from(pl, 'base64url')).aud === 'https://web.push.apple.com' && k === vapid.publicKey, true, 'push: podpis VAPID (ES256) poprawny');
+  eq(await W.sendPush({ endpoint: 'https://evil.example/x', p256dh: 'a', auth: 'b' }, msg, vapid, () => { throw new Error('nie powinno wysyłać'); }), 400, 'push: adresy spoza usług push odrzucone');
+  eq(W.compose({ tasks: { n: 6, titles: ['A', 'B', 'C', 'D'] }, meals: ['Gulasz'], freezer: 2 }).body, 'Zadania: A, B, C, D i 2 więcej\nObiad: Gulasz\nZamrażarka: 2 pudełka do zjedzenia wkrótce', 'push: treść porannego powiadomienia');
+  eq(W.compose({ tasks: { n: 0 }, meals: null, freezer: 0 }), null, 'push: nic do zrobienia → bez powiadomienia');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 

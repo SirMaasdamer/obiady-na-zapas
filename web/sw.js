@@ -1,7 +1,7 @@
 // Service worker: aplikacja otwiera się także bez internetu (dane z ostatniego wczytania są w IndexedDB).
 // Klucz domu z adresu (?dom=…) nie trafia do serwera strony: przy otwieraniu aplikacji pobieramy ją bez parametrów,
 // a w pamięci podręcznej zapisujemy tylko poprawne odpowiedzi.
-const CACHE = 'domownik-v3';
+const CACHE = 'domownik-v4';
 const SHELL = ['./', 'app.js', 'dane.js', 'theme.js', 'logic.js', 'receipt.js', 'config.js', 'manifest.webmanifest',
   'vendor/supabase/supabase.mjs', 'vendor/fonts/PlusJakartaSans.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const SCOPE = new URL('./', self.location).pathname;
@@ -22,4 +22,19 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => save(req, r))
     .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error())));
+});
+
+// Powiadomienia push (poranne: zadania na dziś, obiad z planu, zamrażarka)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data?.text() || '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Domownik', { body: d.body || '', tag: d.tag || 'domownik', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './#dzis' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './#dzis', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ go: new URL(url).hash.slice(1) || 'dzis' }); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
