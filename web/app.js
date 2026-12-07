@@ -15,6 +15,10 @@ const CATN = Object.fromEntries(CATEGORIES);
 export const MEALS = [['obiad', 'Obiady'], ['sniadanie', 'Śniadania'], ['deser', 'Desery i ciasta'], ['przekaska', 'Przekąski i sałatki']];
 const MEALN = { obiad: 'Obiad', sniadanie: 'Śniadanie', deser: 'Deser', przekaska: 'Przekąska' };
 const mealOf = r => r.meal || 'obiad';
+// porcjowanie tylko dla obiadów; ciasta, śniadania i przekąski zostają w ilościach z oryginału
+const scalable = r => mealOf(r) === 'obiad';
+const portionsFor = r => scalable(r) ? ui.portions : (r.base || 2);
+const yieldText = r => { const b = r.base || 2; return mealOf(r) === 'deser' ? `${b} ${b === 1 ? 'kawałek' : (b % 10 >= 2 && b % 10 <= 4 && (b % 100 < 12 || b % 100 > 14)) ? 'kawałki' : 'kawałków'}` : `${b} ${b === 1 ? 'porcja' : (b % 10 >= 2 && b % 10 <= 4 && (b % 100 < 12 || b % 100 > 14)) ? 'porcje' : 'porcji'}`; };
 const recipeLabel = r => mealOf(r) === 'obiad' ? (CATN[r.category] || r.category) : MEALN[mealOf(r)];
 const PCATS = ['warzywa', 'owoce', 'pieczywo', 'mięso', 'wędliny', 'ryby', 'nabiał', 'mrożonki', 'suche', 'puszki i sosy', 'przyprawy', 'spiżarnia', 'słodycze', 'napoje', 'alkohol', 'chemia', 'higiena', 'dziecko', 'zwierzęta', 'dom'];
 
@@ -332,7 +336,7 @@ function renderRecipes() {
       <button class="heart ${liked ? 'on' : ''}" data-act="like" data-id="${esc(r.id)}" aria-label="Ulubione">${liked ? HEART : HEART_O}</button>
       <h3 style="padding-right:30px">${esc(r.name)}</h3>
       <div class="meta">${r.isNew ? '<span class="pill new">Nowe</span>' : ''}${nPromo ? `<span class="pill promo">${nPromo} w promocji</span>` : ''}${r.re.want.length ? `<span class="pill want">Zróbmy to ${faces(r.re.want)}</span>` : ''}${r.re.like.length ? `<span class="pill muted">♥ ${faces(r.re.like)}</span>` : ''}<span>${r.minutes || '?'} min · z: ${esc(r.sides || 'dowolne dodatki')}</span></div>
-      <div class="price-line"><span class="sub">porcja od</span><span><b class="num">${zl(r.c.mix / 2)}</b>${best ? ` <span class="sub">· najtaniej <span class="store ${best}">${SN[best]}</span></span>` : ''}</span></div>
+      <div class="price-line"><span class="sub">${mealOf(r) === 'deser' ? 'kawałek' : 'porcja'} od</span><span><b class="num">${zl(r.c.mix / 2)}</b>${best ? ` <span class="sub">· najtaniej <span class="store ${best}">${SN[best]}</span></span>` : ''}</span></div>
     </div>`;
   };
   // przy odświeżeniu danych zostaje tyle kart, ile było widać; nowy filtr lub wyszukiwanie zaczyna od 24
@@ -352,13 +356,13 @@ function recipeSheet() {
   return `<div class="sheet-head"><div><h2>${esc(r.name)}</h2><div class="meta" style="margin-top:6px"><span>${esc(recipeLabel(r))}</span><span>${r.minutes || '?'} min</span><span>${r.freezer === false ? 'najlepsze na świeżo' : `mrożenie do ${r.freeze_months || 3} mies.`}</span><span>z: ${esc(r.sides || 'dowolne dodatki')}</span></div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   ${r.inspired_by ? `<div class="sub">Inspiracja: ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(r.inspired_by)} ↗</a>` : esc(r.inspired_by)}</div>` : ''}
   <div id="rd-react"></div>
-  <div class="sec"><h4>Ile porcji robisz?</h4><div class="stepper"><div class="n"><button data-act="pdec" aria-label="Mniej">−</button><input id="rd-n" type="number" inputmode="numeric" min="1" max="40" value="${ui.portions}"><button data-act="pinc" aria-label="Więcej">+</button></div>
-   <div class="chips">${[[4, '2 dni'], [6, '3 dni'], [8, '4 dni'], [10, '5 dni']].map(([n, l]) => `<button class="chip" data-act="pset" data-n="${n}" aria-pressed="${ui.portions == n}">${n} · ${l}</button>`).join('')}</div></div><div class="sub">Dla 2 osób: 1 dzień = 2 porcje.</div></div>
+  ${!scalable(r) ? `<div class="sub">Przepis na ${yieldText(r)}, ilości jak w oryginale.</div>` : `<div class="sec"><h4>Ile porcji robisz?</h4><div class="stepper"><div class="n"><button data-act="pdec" aria-label="Mniej">−</button><input id="rd-n" type="number" inputmode="numeric" min="1" max="40" value="${ui.portions}"><button data-act="pinc" aria-label="Więcej">+</button></div>
+   <div class="chips">${[[4, '2 dni'], [6, '3 dni'], [8, '4 dni'], [10, '5 dni']].map(([n, l]) => `<button class="chip" data-act="pset" data-n="${n}" aria-pressed="${ui.portions == n}">${n} · ${l}</button>`).join('')}</div></div><div class="sub">Dla 2 osób: 1 dzień = 2 porcje.</div></div>`}
   <div id="rd-dyn" class="sec" style="gap:16px"></div>`;
 }
 function drawRecipeDyn() {
   const r = S.recipes[ui.sheet?.id]; if (!r || !$('#rd-dyn')) return;
-  const n = ui.portions, m = n / (r.base || 2), c = L.recipeCost(r, n), re = reactFor(r.id);
+  const n = portionsFor(r), m = n / (r.base || 2), c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
   const liked = re.like.includes(ui.member), wanted = re.want.includes(ui.member);
   $('#rd-react').innerHTML = `<div class="row"><button class="btn sm ${liked ? 'pri' : ''}" data-act="like" data-id="${esc(r.id)}">${liked ? '♥ W ulubionych' : '♡ Do ulubionych'}</button><button class="btn sm ${wanted ? 'pri' : ''}" data-act="want" data-id="${esc(r.id)}">${wanted ? '✓ Chcę to zrobić' : 'Zróbmy to'}</button>${re.like.length ? `<span class="sub">lubi: ${faces(re.like)}</span>` : ''}${re.want.length ? `<span class="sub">chce: ${faces(re.want)}</span>` : ''}</div>`;
   const cols = [...SK.map(s => ({ k: s, n: SN[s], v: c.tot[s], miss: c.miss[s] })), { k: 'mix', n: 'Mix', v: c.mix, miss: c.mixMiss }];
@@ -371,19 +375,19 @@ function drawRecipeDyn() {
     return `<li><span class="nm">${esc(p.name)}${p.pantry ? '<small>z zapasów</small>' : pr.length ? `<small>promocja: ${pr.join(', ')}</small>` : ''}</span><span class="q">${fmtAmt(i.amt * m, i.unit)}${!p.pantry && q != null && p.pack ? `<small>${buyText(p, q)}</small>` : ''}</span></li>`;
   }).join('');
   $('#rd-dyn').innerHTML = `
-  <div class="sec"><h4>Koszt ${n} porcji</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + '/porc.'}</small></div>`).join('')}</div>
+  <div class="sec"><h4>${whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
    <div class="sub">„Mix” to każdy składnik w najtańszym sklepie. Liczone proporcjonalnie, bez przypraw.</div></div>
-  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">Dodaj ${n} porcji do listy</button><button class="btn" data-act="to-freezer">Ugotowane → do zamrażarki</button></div>
-  <div class="sec"><h4>Składniki · ${n} porcji</h4><div class="box" style="padding-block:4px"><ul class="ing">${ing}</ul></div></div>
+  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
+  <div class="sec"><h4>Składniki · ${whole ? yieldText(r) : n + ' porcji'}</h4><div class="box" style="padding-block:4px"><ul class="ing">${ing}</ul></div></div>
   <div class="sec"><h4>Przygotowanie</h4><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${r.thaw ? `<div class="sec"><h4>${r.freezer === false ? 'Przechowywanie' : 'Mrożenie i odgrzewanie'}</h4><div class="box">${esc(r.thaw)}</div></div>` : ''}
   <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">Usunąć to danie z Waszych przepisów?</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
 }
 function addRecipeToList() {
-  const r = S.recipes[ui.sheet.id], n = ui.portions, m = n / (r.base || 2), batch = r.id + '-' + Date.now();
+  const r = S.recipes[ui.sheet.id], n = portionsFor(r), m = n / (r.base || 2), batch = r.id + '-' + Date.now();
   const rows = (r.ingredients || []).map(i => { const p = S.products[i.pid]; if (!p) return null; return { id: newId(), product_id: i.pid, qty: L.needOf(i, m, p) ?? 0, pantry: !!p.pantry, recipe_id: r.id, recipe_name: r.name, servings: n, batch, member: ui.member || null }; }).filter(Boolean);
   closeSheet();
-  write({ t: 'list_items', kind: 'insert', rows }, `Dodano ${r.name} (${n} porcji) do listy`);
+  write({ t: 'list_items', kind: 'insert', rows }, `Dodano ${r.name}${scalable(r) ? ` (${n} porcji)` : ''} do listy`);
 }
 
 /* ---------- LIST ---------- */
@@ -796,7 +800,7 @@ function mealSheet() {
 function mealAdd(day, src, id) {
   const base = { id: newId(), day, done: false, created_by: ui.member || null };
   if (src === 'fz') { const f = S.freezer.find(x => x.id === id); if (!f) return; write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, freezer_id: f.id, recipe_id: null, title: cleanT(f.name, 200), servings: Math.min(2, f.portions || 2) }] }, `Zaplanowano: ${f.name}`); }
-  else if (src === 'r') { const r = S.recipes[id]; if (!r) return; const n = Math.min(40, Math.max(1, Math.round(+$('#ml-n')?.value) || ui.portions)); write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, recipe_id: r.id, freezer_id: null, title: cleanT(r.name, 200), servings: n }] }, `Zaplanowano: ${r.name}`); }
+  else if (src === 'r') { const r = S.recipes[id]; if (!r) return; const n = scalable(r) ? Math.min(40, Math.max(1, Math.round(+$('#ml-n')?.value) || ui.portions)) : (r.base || 2); write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, recipe_id: r.id, freezer_id: null, title: cleanT(r.name, 200), servings: n }] }, `Zaplanowano: ${r.name}`); }
   else { const tt = cleanT(id, 200); if (!tt) return; write({ t: 'hh_meals', kind: 'insert', rows: [{ ...base, recipe_id: null, freezer_id: null, title: tt, servings: null }] }, `Zaplanowano: ${tt}`); }
   closeSheet();
 }
@@ -820,7 +824,7 @@ function planShop() {
   const t0 = today(), days = L.weekDays(planStart(), 7), rows = [];
   const todo = meals().filter(m => days.includes(m.day) && m.recipe_id && !m.done && m.day >= t0 && !S.list_items.some(i => i.batch === 'plan-' + m.id));
   for (const m of todo) {
-    const r = S.recipes[m.recipe_id]; if (!r) continue; const n = m.servings || ui.portions, k = n / (r.base || 2);
+    const r = S.recipes[m.recipe_id]; if (!r) continue; const n = scalable(r) ? (m.servings || ui.portions) : (r.base || 2), k = n / (r.base || 2);
     for (const i of r.ingredients || []) { const p = S.products[i.pid]; if (p) rows.push({ id: newId(), product_id: i.pid, qty: L.needOf(i, k, p) ?? 0, pantry: !!p.pantry, recipe_id: r.id, recipe_name: r.name, servings: n, batch: 'plan-' + m.id, member: ui.member || null }); }
   }
   if (!rows.length) { toast(todo.length ? 'Brak składników do dodania' : 'Składniki z planu są już na liście'); return; }
@@ -1195,6 +1199,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-07T20:30', ic: 'book', t: 'Ciasta jak w oryginale', x: 'Ciasta, śniadania i przekąski pokazują ilości z przepisu – w szklankach i łyżeczkach, bez przeliczania porcji.', go: 'przepisy' },
   { d: '2026-12-07T19:30', ic: 'receipt', t: 'Paragony jednym stuknięciem', x: 'Skrót „Do Domownika” na iPhonie: e-paragon z aplikacji Biedronki albo Lidla udostępniasz do skrótu, a Domownik sam go zapisze.', go: '@shortcut' },
   { d: '2026-12-07T13:40', ic: 'book', t: 'Przepisy nie tylko na obiad', x: 'Poproś też o śniadanie, ciasto, deser albo przekąskę. W Przepisach wybierzesz rodzaj posiłku i typ obiadu z listy.', go: 'przepisy' },
   { d: '2026-12-07T13:40', ic: 'book', t: 'Ponów prośbę o przepis', x: 'Prośba, która się nie udała, ma teraz przycisk „Spróbuj ponownie”.', go: '@ask' },
@@ -1621,7 +1626,7 @@ document.addEventListener('click', async e => {
       $('#rd-n').value = ui.portions; document.querySelectorAll('[data-act="pset"]').forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === ui.portions)); drawRecipeDyn(); break;
     }
     case 'to-list': addRecipeToList(); break;
-    case 'to-freezer': { const r = S.recipes[ui.sheet.id]; write({ t: 'freezer', kind: 'insert', rows: [{ id: newId(), recipe_id: r.id, name: r.name.slice(0, 200), portions: ui.portions, member: ui.member || null, frozen_on: today() }] }, `Do zamrażarki: ${ui.portions} porcji`); break; }
+    case 'to-freezer': { const r = S.recipes[ui.sheet.id], n = portionsFor(r); write({ t: 'freezer', kind: 'insert', rows: [{ id: newId(), recipe_id: r.id, name: r.name.slice(0, 200), portions: n, member: ui.member || null, frozen_on: today() }] }, `Do zamrażarki: ${n} porcji`); break; }
     case 'ask-del': ui.sheet.confirmDel = true; drawRecipeDyn(); break;
     case 'cancel-del': ui.sheet.confirmDel = false; drawRecipeDyn(); break;
     case 'del-recipe': { const id = ui.sheet.id; closeSheet(); write({ t: 'hh_recipes', kind: 'upsert', rows: [{ recipe_id: id, active: false, removed: true }] }, 'Usunięto przepis'); break; }

@@ -41,7 +41,28 @@ export function priceOf(pid, s) {
 export function factor(u, p) {
   if (u === p.unit) return 1;
   if ((u === 'g' && p.unit === 'kg') || (u === 'ml' && p.unit === 'l') || (u === 'g' && p.unit === 'l') || (u === 'ml' && p.unit === 'kg')) return .001;
-  return p.conv?.[u] ?? null;
+  if (p.conv?.[u] != null) return p.conv[u];
+  if (VOL[u] && p.unit === 'l') return VOL[u] / 1000; // płyny: miary kuchenne wprost z objętości
+  return null;
+}
+// miary kuchenne w ml (szklanka 250 ml, jak w polskich przepisach)
+export const VOL = { szklanka: 250, 'łyżka': 15, 'łyżeczka': 5 };
+// odmiana: [1, 2–4, 5+, ułamek (dopełniacz l. poj.)]
+const FORMS = {
+  szklanka: ['szklanka', 'szklanki', 'szklanek', 'szklanki'], 'łyżka': ['łyżka', 'łyżki', 'łyżek', 'łyżki'],
+  'łyżeczka': ['łyżeczka', 'łyżeczki', 'łyżeczek', 'łyżeczki'], szczypta: ['szczypta', 'szczypty', 'szczypt', 'szczypty'],
+  'ząbek': ['ząbek', 'ząbki', 'ząbków', 'ząbka'], 'pęczek': ['pęczek', 'pęczki', 'pęczków', 'pęczka'],
+};
+const FRACS = [[0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']];
+// „1 i 2/3 szklanki”, „3 łyżeczki”, „1/2 ząbka” – ułamki jak w przepisach zamiast 1,67
+export function fmtKitchen(a, u) {
+  const f = FORMS[u], fr = u === 'ząbek' || u === 'pęczek' ? FRACS.filter(x => x[0] === 0.5) : FRACS;
+  let whole = Math.floor(a + 1e-6), rest = a - whole, part = '';
+  if (rest > 0.12) { const best = fr.reduce((b, x) => Math.abs(x[0] - rest) < Math.abs(b[0] - rest) ? x : b); if (rest - best[0] > 0.2) whole++; else part = best[1]; }
+  if (!whole && !part) part = fr[0][1];
+  if (part) return `${whole ? whole + ' i ' : ''}${part} ${f[3]}`;
+  const w = whole % 10 >= 2 && whole % 10 <= 4 && (whole % 100 < 12 || whole % 100 > 14) ? f[1] : whole === 1 ? f[0] : f[2];
+  return `${whole} ${w}`;
 }
 export const needOf = (ing, m, p) => { const f = factor(ing.unit, p); return f == null ? null : ing.amt * m * f; };
 export const packsFor = (p, q) => Math.max(1, Math.ceil(q / (p.pack || 1) - 1e-6));
@@ -50,6 +71,7 @@ export const costBuy = (p, s, q) => { const pr = priceOf(p.id, s); if (!pr) retu
 export function fmtAmt(a, u) {
   if (u === 'g' || u === 'ml') { const big = u === 'g' ? 'kg' : 'l'; if (a >= 1000) return num(a / 1000, 2) + ' ' + big; return (a < 20 ? num(a, 0) : Math.round(a / 5) * 5) + ' ' + u; }
   if (u === 'kg' || u === 'l') return num(a, 2) + ' ' + u;
+  if (FORMS[u]) return fmtKitchen(a, u);
   return num(Math.ceil(a * 2 - 1e-6) / 2, 1) + ' ' + esc(u); // jednostka trafia do HTML: zawsze escapowana
 }
 export function fmtQ(p, q) { if (p.unit === 'kg') return q < 1 ? fmtAmt(q * 1000, 'g') : num(q, 2) + ' kg'; if (p.unit === 'l') return q < 1 ? fmtAmt(q * 1000, 'ml') : num(q, 2) + ' l'; return fmtAmt(q, p.unit); }

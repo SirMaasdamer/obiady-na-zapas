@@ -179,6 +179,17 @@ try {
   await A.page.selectOption('#r-cat', 'zupy');
   ok(await until(async () => { const tapes = await A.page.locator('#rlist .card .tape').allTextContents(); return tapes.length > 0 && tapes.every(x => x.startsWith('Zupy')); }), 'A: typ obiadu „Zupy” filtruje przepisy');
   await A.page.selectOption('#r-cat', 'all');
+  /* 8c. Ciasto: bez porcjowania, miary z oryginału (szklanki, łyżeczki) */
+  await A.page.selectOption('#r-meal', 'deser');
+  ok(await until(async () => (await A.page.locator('#rlist .card .tape').allTextContents()).every(x => x.startsWith('Deser')) && !(await A.page.locator('#r-cat').count())), 'A: posiłek „Desery i ciasta” bez wyboru typu obiadu');
+  await A.page.locator('#rlist .card[data-act="open"]').first().click();
+  ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('Przepis na 12 kawałków')), 'A: ciasto bez wyboru porcji');
+  ok(!(await A.page.locator('#rd-n').count()), 'A: brak licznika porcji przy cieście');
+  const cake = await A.page.locator('#sheet-in .ing').textContent();
+  ok(cake.includes('4 szklanki') && cake.includes('1 i 2/3 szklanki') && cake.includes('3 łyżeczki'), 'A: składniki ciasta w szklankach i łyżeczkach');
+  ok((await A.page.locator('[data-act="to-list"]').textContent()).includes('Dodaj składniki do listy'), 'A: dodawanie całego przepisu do listy');
+  await A.page.click('[data-act="close"]');
+  await A.page.selectOption('#r-meal', 'all');
 
   /* 9. Eksport danych domu */
   await A.page.click('#who');

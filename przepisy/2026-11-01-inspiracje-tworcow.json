@@ -146,6 +146,7 @@
    "id": "maslo",
    "name": "Masło 82%",
    "unit": "kg",
+   "conv": {"łyżka": 0.015, "szklanka": 0.23},
    "pack": 0.2,
    "loose": false,
    "cat": "nabiał",

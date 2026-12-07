@@ -7,7 +7,7 @@ export const CATEGORIES = ['drob', 'mielone', 'wieprzowina', 'wolowina', 'zupy',
 // rodzaj posiłku; kategoria (główny składnik) zostaje też dla śniadań, deserów i przekąsek (np. ciasto → wege)
 export const MEALS = ['obiad', 'sniadanie', 'deser', 'przekaska'];
 export const PRODUCT_UNITS = ['kg', 'l', 'szt', 'pęczek', 'łyżka'];
-export const INGREDIENT_UNITS = ['g', 'ml', 'kg', 'l', 'szt', 'pęczek', 'łyżka', 'łyżeczka', 'ząbek'];
+export const INGREDIENT_UNITS = ['g', 'ml', 'kg', 'l', 'szt', 'pęczek', 'łyżka', 'łyżeczka', 'ząbek', 'szklanka', 'szczypta'];
 export const STORES = ['b', 'l', 'k'];
 export const SOURCES = ['gazetki.pl', 'json', 'www', 'pdf', 'ocr'];
 export const REQUEST_STATUSES = ['gotowe', 'blad'];

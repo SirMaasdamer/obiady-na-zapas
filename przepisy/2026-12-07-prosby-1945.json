@@ -15,16 +15,16 @@
       "inspired_by": "Kwestia Smaku",
       "source_url": "https://www.kwestiasmaku.com/przepis/ciasto-maslankowe-z-owocami",
       "ingredients": [
-        { "pid": "maka_pszenna", "amt": 640, "unit": "g" },
-        { "pid": "cukier_kg", "amt": 370, "unit": "g" },
+        { "pid": "maka_pszenna", "amt": 4, "unit": "szklanka" },
+        { "pid": "cukier_kg", "amt": 1.6667, "unit": "szklanka" },
         { "pid": "cukier_wanilinowy", "amt": 1, "unit": "szt" },
-        { "pid": "proszek_do_pieczenia", "amt": 1, "unit": "szt" },
-        { "pid": "maslanka", "amt": 250, "unit": "ml" },
-        { "pid": "olej_butelka", "amt": 125, "unit": "ml" },
+        { "pid": "proszek_do_pieczenia", "amt": 3, "unit": "łyżeczka" },
+        { "pid": "maslanka", "amt": 1, "unit": "szklanka" },
+        { "pid": "olej_butelka", "amt": 0.5, "unit": "szklanka" },
         { "pid": "jajka", "amt": 3, "unit": "szt" },
         { "pid": "maslo", "amt": 100, "unit": "g" },
-        { "pid": "borowki", "amt": 300, "unit": "g" },
-        { "pid": "cukier_puder", "amt": 10, "unit": "g" }
+        { "pid": "borowki", "amt": 2, "unit": "szklanka" },
+        { "pid": "cukier_puder", "amt": 1, "unit": "łyżka" }
       ],
       "steps": [
         "Maślankę i jajka wyjmij wcześniej z lodówki, żeby miały temperaturę pokojową; zimne mogą dać zakalec. Masło na kruszonkę zostaw w lodówce.",

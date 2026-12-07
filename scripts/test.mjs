@@ -60,10 +60,10 @@ const base = { seedProducts: products, seedRecipes: recipes };
 eq(validate({ ...base, batches: [{ file: 'przyklad.json', ...example }] }).length, 0, 'przykład z PRZEPISY.md jest poprawny');
 const bad = { file: 'zly.json', products: [{ id: 'nowy_ser', name: 'Ser', unit: 'kg', pack: 0.2 }], recipes: [
   { id: 'bolognese', category: 'makaron', name: 'X', ingredients: [{ pid: 'mielone_wol', amt: 1, unit: 'g' }, { pid: 'mielone_wol', amt: 1, unit: 'g' }], steps: ['a', 'b'] },
-  { id: 'nowe-danie', category: 'ryby', name: 'Y', ingredients: [{ pid: 'nie_ma', amt: 1, unit: 'g' }, { pid: 'cebula', amt: 2, unit: 'szklanka' }], steps: ['a'] }] };
+  { id: 'nowe-danie', category: 'ryby', name: 'Y', ingredients: [{ pid: 'nie_ma', amt: 1, unit: 'g' }, { pid: 'cebula', amt: 2, unit: 'garść' }], steps: ['a'] }] };
 const errs = validate({ ...base, batches: [bad] });
 eq(errs.length, 8, 'błędne przepisy są wyłapywane (' + errs.length + ')');
-eq(errs.some(e => e.includes('„szklanka” spoza listy')), true, 'jednostka spoza listy jest nazwana w komunikacie');
+eq(errs.some(e => e.includes('„garść” spoza listy')), true, 'jednostka spoza listy jest nazwana w komunikacie');
 
 // --- paragony ---
 const R = await import('../web/receipt.js');
@@ -191,6 +191,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(P.sniff(new TextEncoder().encode('<html><script>')), null, 'skrót: HTML odrzucony');
   eq(P.tokenOk('dmk_' + 'ab'.repeat(24)) && !P.tokenOk('dmk_x') && !P.tokenOk("dmk_' or 1=1"), true, 'skrót: format klucza');
   eq(await P.sha256hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'skrót: skrót SHA-256 klucza');
+}
+
+// ---------- miary kuchenne: odmiana, ułamki, przeliczenie na produkt ----------
+{
+  eq(L.fmtAmt(1.6667, 'szklanka'), '1 i 2/3 szklanki', 'miary: 1 i 2/3 szklanki');
+  eq(L.fmtAmt(0.5, 'szklanka') + ' · ' + L.fmtAmt(3, 'łyżeczka') + ' · ' + L.fmtAmt(5, 'łyżeczka') + ' · ' + L.fmtAmt(1, 'łyżka'), '1/2 szklanki · 3 łyżeczki · 5 łyżeczek · 1 łyżka', 'miary: odmiana i ułamki');
+  eq(L.fmtAmt(2, 'ząbek') + ' · ' + L.fmtAmt(1.5, 'ząbek'), '2 ząbki · 1 i 1/2 ząbka', 'miary: ząbki czosnku');
+  eq(L.factor('szklanka', { unit: 'l' }), 0.25, 'miary: szklanka płynu = 0,25 l');
+  eq(L.factor('szklanka', { unit: 'kg', conv: { szklanka: 0.16 } }), 0.16, 'miary: szklanka mąki z przelicznika produktu');
+  eq(L.factor('szklanka', { unit: 'kg' }), null, 'miary: bez przelicznika produktu sypkiego – brak (walidator to wyłapie)');
 }
 
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
