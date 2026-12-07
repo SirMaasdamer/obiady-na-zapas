@@ -2030,7 +2030,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "warzywa",
+   "cat": "puszki i sosy",
    "kw": [
     "oliwki"
    ],
@@ -2046,7 +2046,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "warzywa",
+   "cat": "puszki i sosy",
    "kw": [
     "kapary"
    ],
@@ -2308,7 +2308,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "owoce",
+   "cat": "suche",
    "kw": [
     "daktyle"
    ],
@@ -2324,7 +2324,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "owoce",
+   "cat": "suche",
    "kw": [
     "rodzynki"
    ],
@@ -2340,7 +2340,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "owoce",
+   "cat": "suche",
    "kw": [
     "morele suszone"
    ],
@@ -2356,7 +2356,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "owoce",
+   "cat": "suche",
    "kw": [
     "zurawina suszona"
    ],
@@ -2372,7 +2372,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "owoce",
+   "cat": "dziecko",
    "kw": [
     "mus owocowy",
     "tubka owocowa",
@@ -4309,7 +4309,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "słodycze",
+   "cat": "napoje",
    "kw": [
     "kakao rozpuszczalne",
     "nesquik kakao"
@@ -7356,7 +7356,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "dom",
+   "cat": "chemia",
    "kw": [
     "recznik papierowy xxl",
     "recznik kuchenny"
@@ -7373,7 +7373,7 @@
    "unit": "szt",
    "pack": 1,
    "loose": false,
-   "cat": "dom",
+   "cat": "higiena",
    "kw": [
     "gabka do kapieli",
     "myjka"

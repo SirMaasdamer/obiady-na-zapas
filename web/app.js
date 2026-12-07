@@ -1204,6 +1204,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-07T23:30', ic: 'receipt', t: 'Trafniejsze kategorie z paragonów', x: 'Sok z owocami to napój, rurki i herbatniki to słodycze, słoiki i pulpy to spiżarnia. Wyszukiwarka promocji szuka całych słów: „sok” nie znajdzie już Sokołowa.', go: 'wydatki' },
   { d: '2026-12-07T20:30', ic: 'book', t: 'Ciasta jak w oryginale', x: 'Ciasta, śniadania i przekąski pokazują ilości z przepisu – w szklankach i łyżeczkach, bez przeliczania porcji.', go: 'przepisy' },
   { d: '2026-12-07T19:30', ic: 'receipt', t: 'Paragony jednym stuknięciem', x: 'Skrót „Do Domownika” na iPhonie: e-paragon z aplikacji Biedronki albo Lidla udostępniasz do skrótu, a Domownik sam go zapisze.', go: '@shortcut' },
   { d: '2026-12-07T13:40', ic: 'book', t: 'Przepisy nie tylko na obiad', x: 'Poproś też o śniadanie, ciasto, deser albo przekąskę. W Przepisach wybierzesz rodzaj posiłku i typ obiadu z listy.', go: 'przepisy' },
@@ -1259,12 +1260,15 @@ function renderPrices() {
   renderStores();
   const box = $('#plist'), q = ui.pq.trim().toLowerCase();
   if (ui.pmode === 'offers') {
-    const offs = (S.offers || []).filter(o => !q || o.name.toLowerCase().includes(q));
+    // szukamy w nazwie oferty i produktu; gdy coś pasuje całym słowem („sok”), pomijamy trafienia w środku innych słów („Sokołów”)
+    const fq = fold(q), hay = o => fold(o.name + ' ' + (S.products[o.product_id]?.name || ''));
+    let offs = (S.offers || []).filter(o => !q || hay(o).includes(fq));
+    if (q) { const re = new RegExp(`(^|[^a-z0-9])${fq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`); const whole = offs.filter(o => re.test(hay(o))); if (whole.length) offs = whole; }
     if (!offs.length) { box.innerHTML = `<div class="empty"><h3>${q ? 'Brak takich ofert' : 'Brak promocji'}</h3><div>${q ? 'Spróbuj innej nazwy.' : 'Promocje pojawią się po pierwszym automatycznym pobraniu ofert (poniedziałki i czwartki rano).'}</div></div>`; return; }
     box.innerHTML = STORES.map(s => {
       const os = offs.filter(o => o.store === s.k).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
       if (!os.length) return '';
-      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${os.length} ofert</span></div>${os.map(o => `<div class="offer"><div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
+      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${nOpen(os.length, 'oferta', 'oferty', 'ofert')}</span></div>${os.map(o => `<div class="offer"><div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
     }).join('');
     return;
   }

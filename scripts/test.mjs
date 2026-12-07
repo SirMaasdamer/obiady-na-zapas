@@ -82,6 +82,17 @@ eq(pf?.id + '|' + pm?.id, 'kurczak_filet|mascarpone', 'paragon: dopasowanie do k
 eq(R.packPrice(rb.items[1], pf, pf.ref), 20.1, 'paragon: cena za kg po rabacie');
 eq(R.packPrice({ name: 'Mascarpone 250 g', qty: 1, unit_price: 5.49, total: 5.49, discount: 0 }, pm, pm.ref), 5.49, 'paragon: cena opakowania');
 eq(R.categoryOf('Piwo Pilsner 0,5 l') + '|' + R.categoryOf('Chleb wiejski') + '|' + R.categoryOf('Mleko', null), 'Alkohol|Pieczywo|Nabiał', 'paragon: kategorie');
+{ // kategoria z pierwszego słowa nazwy, „mrożony” przesądza, katalog nie przykrywa innego rzeczownika
+  const kc = n => R.categoryOf(n, R.matchProduct(n, kat2));
+  const cases = [['Sok jabłko-mango 3 l', 'Napoje'], ['Herbatniki maślane 200 g', 'Słodycze i przekąski'], ['Chipsy paprykowe 140 g', 'Słodycze i przekąski'],
+    ['Rurki z kremem waniliowym 280 g', 'Słodycze i przekąski'], ['Pulpa pomidorowa 400 g', 'Spiżarnia'], ['Pomidory malinowe luz', 'Warzywa i owoce'],
+    ['Groszek z marchewką słoik 420 g', 'Spiżarnia'], ['Groszek zielony mrożony 450 g', 'Mrożonki'], ['Herbata mrożona cytrynowa 1,5 l', 'Napoje'],
+    ['Patyczki higieniczne 200 szt.', 'Chemia i higiena'], ['Woda micelarna 400 ml', 'Chemia i higiena'], ['Papier do pieczenia 10 m', 'Dom'],
+    ['Zupa ogórkowa instant', 'Spiżarnia'], ['Szynka konserwowa 455 g', 'Mięso i ryby'], ['Cukierki mleczne', 'Słodycze i przekąski'], ['Mleko 3,2% 1 l', 'Nabiał']];
+  eq(cases.map(([n]) => kc(n)).join('|'), cases.map(c => c[1]).join('|'), 'paragon: kategorie wg pierwszego słowa nazwy');
+  eq(String(R.matchProduct('Sok jabłkowy 1 l', kat2)?.id === 'jablka') + '|' + String(R.matchProduct('Pulpa pomidorowa 400 g', kat2)?.cat === 'warzywa'), 'false|false', 'paragon: sok i pulpa nie są świeżymi owocami/warzywami');
+  eq(R.parseItems(['Rurki kokosowe 280g        C 1x 3,99   3,99 (©', 'Woda niegazowana  A 2x 1,99  3,98 (e']).map(i => i.name).join('|'), 'Rurki kokosowe 280g|Woda niegazowana', 'paragon: bez śmieci „(©” na końcu nazwy');
+}
 eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzutów');
 // --- agregator gazetki.pl ---
 {

@@ -119,7 +119,7 @@ export function parseItems(lines) {
   return items.map(({ qtyKnown, ...i }) => i);
 }
 // usuwa z końca nazwy literę stawki PTU (A–G, „brak”) i śmieci po OCR („Cc”, „€”, „|”)
-const cleanName = n => n.replace(/\s{2,}/g, ' ').replace(/(\s+([a-g]{1,2}|brak|[€¢|*#_=~:;,.\-]))+\s*$/i, '').replace(/[\s|*#_=~:;,.\-]+$/, '').trim();
+const cleanName = n => n.replace(/\s{2,}/g, ' ').replace(/(\s*(\([a-z©®]?\)?|[©®]))+\s*$/i, '').replace(/(\s+([a-g]{1,2}|brak|[€¢|*#_=~:;,.\-]))+\s*$/i, '').replace(/[\s|*#_=~:;,.\-]+$/, '').trim();
 function mk(name, qty, unit, total, unitWord, qtyKnown = true) {
   const weighed = /kg/.test(unitWord || '') || (qty % 1 !== 0 && qty < 30);
   return { name: cleanName(name), qty, weighed, unit_price: unit, total: r2(total), discount: 0, qtyKnown };
@@ -156,31 +156,59 @@ const CATS = [
   ['Inne', /kaucj/],
   ['Dziecko i zwierzęta', /pieluch|kaszka|\bkarma\b|zwirek|bebilon|bebiko|sloiczek|gerber|bobovita/],
   ['Mrożonki', /mrozon|frytki|\blody\b|pierogi|nuggets/],
-  ['Dom', /bateri|zarowk|folia (alu|spoz)|papier do piecz|woreczki|swieczk|zapalk/],
-  ['Chemia i higiena', /papier|recznik pap|plyn do|proszek|kapsulk|szampon|mydl|pasta do zeb|zel pod|dezodor|worki|gabk|chusteczk|pieluch|odswiez|domestos|tabletki do zmyw/],
+  ['Dom', /bateri|zarowk|folia (alu|spoz)|papier do piecz|papier prezent|woreczki|swieczk|zapalk|serwetk|tasma klej/],
+  ['Chemia i higiena', /papier|recznik pap|plyn do|proszek do pra|kapsulk|szampon|mydl|pasta do zeb|zel pod|dezodor|worki|gabk|chusteczk|pieluch|odswiez|domestos|tabletki do zmyw|patycz|woda micelar|plyn micelar|szczoteczk|podpask|tampon|wkladki|krem do|balsam|odzywka do|pianka do gol|maszynk|plastry opatr|nic dent|zel do (prania|wc)|kostka do wc|ludwik|persil|vanish|cillit/],
   ['Pieczywo', /c[hn]leb|\bbul\b|bulk|bagiet|rogal|tortill|pieczyw|kajzer|grahamk/],
-  ['Mięso i ryby', /gulasz|konserw|kurcz|filet|schab|karkow|wolow|wieprz|mielon|kielbas|szynk|boczek|parow|indyk|losos|dorsz|tunczyk|\bryba|pasztet|salami|polendwic|udko|podudz|skrzyd|watrob|zeberk|lopatk/],
+  ['Mięso i ryby', /gulasz|konserwa mies|szynka konserw|kurcz|sushi|krewet|makrel|sledz|szprot|sardyn|mintaj|morszczuk|pstrag|paprykarz|kabanos|kaszank|mortadel|salceson|filet|schab|karkow|wolow|wieprz|mielon|kielbas|szynk|boczek|parow|indyk|losos|dorsz|tunczyk|\bryba|pasztet|salami|polendwic|udko|podudz|skrzyd|watrob|zeberk|lopatk/],
   ['Nabiał', /\bjog\b|milch|\bmle\b(?! ?bak)|mleko|\bser\b|sery|jogurt|kefir|masl|smietan|twarog|\bjaja|jajka|serek|mozzarel|mascarpone|maslank|skyr|feta|gouda/],
   ['Warzywa i owoce', /pomidor|ogor|ziemniak|cebul|marchew|papryk|jabl|banan|cytryn|pomarancz|salat|kapust|brokul|pieczark|winogr|gruszk|mandaryn|awokado|czosnek|warzyw|owoc|cukini|dyni|szpinak|koperek|pietruszk|seler|\bpor\b|kalafior|buraki|kiwi|truskaw|borowk|malin/],
-  ['Napoje', /\bwoda\b|\bsok\b|napoj|cola|\bkawa\b|herbat|nektar|lemoniad|energy|izoton/],
-  ['Słodycze i przekąski', /\bbat\b|c[lhi1]?[a-z]?astk|ciastk|ptas? ?mle|ptasie|czekol|baton|ciast|chips|cukierk|\blody\b|wafel|herbatnik|zelki|chrupk|orzeszk|paluszk|draze|krakers|praliny|delicje|bake rolls/],
-  ['Spiżarnia', /kopytk|gnocchi|\bgno\b|makaron|\bryz\b|kasza|\bmaka\b|cukier|\bolej\b|oliwa|przypraw|\bsos\b|ketchup|majonez|musztard|koncentrat|passata|fasol|ciecierzyc|platki|dzem|\bmiod|soczewic|groch|kukurydz|bulion|puszk/],
+  ['Napoje', /\bwoda\b|\bsok\b|\bsoki\b|soczek|napoj|cola|\bkawa\b|herbat|nektar|lemoniad|energy|izoton|kompot|syrop|yerba|kubus|tymbark|hortex/],
+  ['Słodycze i przekąski', /\bbat\b|rurki|karmel|pierniki?\b|popcorn|sernik|babka|drozdzowk|paczek|paczki|wafle ryz|c[lhi1]?[a-z]?astk|ciastk|ptas? ?mle|ptasie|czekol|baton|ciast|chips|cukierk|\blody\b|wafel|herbatnik|zelki|chrupk|orzeszk|paluszk|draze|krakers|praliny|delicje|bake rolls/],
+  ['Spiżarnia', /kopytk|gnocchi|\bgno\b|makaron|\bryz\b|kasza|\bmaka\b|cukier|\bolej\b|oliwa|przypraw|\bsos\b|ketchup|majonez|musztard|koncentrat|passata|pulpa|\bdanie\b|ramen|przecier|fasol|ciecierzyc|platki|dzem|\bmiod|soczewic|groch|groszek|mieszanka|kukurydz|bulion|puszk|sloik|\bzupa|zupka|knorr|winiary|oliwki|kapary|konserwow|pesto|ocet|bakalie|rodzynk|suszon|orzech|migdal|ziarn|siemie|kakao|budyn|kisiel|galaretk|drozdze|ketchup|chrzan|smalec/],
 ];
+// skróty z paragonów („JogRyżBelrPistac200g”) rozdzielamy na słowa
+const catText = name => norm(String(name || '').replace(/([a-ząćęłńóśźż])([A-ZĄĆĘŁŃÓŚŹŻ])/g, '$1 $2').replace(/([^\d\s])(\d)/g, '$1 $2'));
+// Kategoria z samej nazwy: wygrywa słowo najbliżej początku (w nazwach produktów rzeczownik stoi pierwszy:
+// „Sok jabłko-mango” to napój, „Chipsy paprykowe” to przekąska), przy remisie dłuższe dopasowanie
+// („herbatniki” to nie „herbata”), a dopiero potem kolejność listy.
+function textCategory(name) {
+  const t = catText(name); let best = null;
+  for (const [c, re] of CATS) {
+    const m = t.match(re); if (!m) continue;
+    if (!best || m.index < best.at || (m.index === best.at && m[0].length > best.len)) best = { c, at: m.index, len: m[0].length };
+  }
+  return best;
+}
+// kategoria wynikająca z pierwszego słowa nazwy (tylko gdy jest jednoznaczna)
+function headCategory(name) {
+  const t = catText(name), b = textCategory(name); if (!b || b.c === 'Inne') return null;
+  // „mrożony” przesądza o dziale (groszek mrożony, pizza mrożona) – poza napojami (herbata mrożona)
+  if (/mrozon/.test(t) && b.c !== 'Napoje' && b.c !== 'Alkohol') return 'Mrożonki';
+  return b.at === 0 ? b.c : null;
+}
+const kwText = name => ' ' + norm(name).replace(/[^a-z0-9%,. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+// słowo kluczowe produktu stoi na samym początku nazwy („Ogórki konserwowe …” → produkt „Ogórki konserwowe”)
+const kwAtStart = (name, p) => { const t = kwText(name); return (p?.kw || []).some(k => k.trim().length >= 3 && t.startsWith(' ' + k.trim() + ' ')); };
 export function categoryOf(name, product) {
-  if (product?.cat && CAT_OF_PRODUCT[product.cat]) return CAT_OF_PRODUCT[product.cat];
-  // skróty z paragonów („JogRyżBelrPistac200g”) rozdzielamy na słowa
-  const t = norm(String(name).replace(/([a-ząćęłńóśźż])([A-ZĄĆĘŁŃÓŚŹŻ])/g, '$1 $2').replace(/([^\d\s])(\d)/g, '$1 $2'));
-  for (const [c, re] of CATS) if (re.test(t)) return c;
-  return 'Inne';
+  const head = headCategory(name), pc = product?.cat && CAT_OF_PRODUCT[product.cat];
+  // produkt z katalogu wie lepiej – chyba że nazwa wprost zaczyna się od czegoś innego
+  if (pc && (!head || head === pc || kwAtStart(name, product))) return pc;
+  return head || textCategory(name)?.c || pc || 'Inne';
 }
 
 export function matchProduct(name, products) {
-  const t = ' ' + norm(name).replace(/[^a-z0-9%,. ]/g, ' ') + ' ';
-  let best = null, bestLen = 0;
-  for (const p of products) for (const kw of p.kw || []) {
-    const k = kw.trim(); if (k.length < 3) continue;
-    const i = t.indexOf(' ' + k + ' '); // całe słowa: „ryz” nie pasuje do „jogurt ryzowy”
-    if (i >= 0 && k.length > bestLen) { best = p; bestLen = k.length; }
+  const t = kwText(name), head = headCategory(name);
+  let best = null, bestAt = Infinity, bestLen = 0;
+  for (const p of products) {
+    // „Sok … jabłka” to nie jabłka, „Pulpa pomidorowa” to nie świeże pomidory – chyba że słowo kluczowe zaczyna nazwę
+    const clash = head && p.cat && CAT_OF_PRODUCT[p.cat] && CAT_OF_PRODUCT[p.cat] !== head;
+    for (const kw of p.kw || []) {
+      const k = kw.trim(); if (k.length < 3) continue;
+      const i = t.indexOf(' ' + k + ' '); // całe słowa: „ryz” nie pasuje do „jogurt ryzowy”
+      if (clash && i !== 0) continue;
+      // bliżej początku nazwy wygrywa (tam stoi, czym produkt jest), przy remisie dłuższe słowo kluczowe
+      if (i >= 0 && (i < bestAt || (i === bestAt && k.length > bestLen))) { best = p; bestAt = i; bestLen = k.length; }
+    }
   }
   return best;
 }
@@ -301,7 +329,7 @@ papier toaletowy ręcznik ręczniki płyn naczyń proszek kapsułki tabletki zmy
 pistacjowy truskawkowy waniliowy malinowy owocowy brzoskwiniowy wiśniowy jagodowy bananowy kakaowy karmelowy kokosowy migdałowy orzechowy
 naturalny grecki pitny ryżowy sojowy owsiany light laktozy wędzony wędzona gotowany pieczony plastry krojony tarty mrożony mrożone świeży świeże
 pszenny pszenna żytni żytnie razowy pełnoziarnisty kanapkowy wiejski zielony zielone czerwony czerwona żółty biały białe czarny słodki ostry pikantny
-tradycyjny domowy polski polskie śląska krakowska podwawelska włoski mozzarella gouda edamski feta parmezan mascarpone ricotta camembert tofu hummus pesto sos zupa pierogi pizza
+polędwicowy mięsisty malinowe kakao rurki wafle tradycyjny domowy polski polskie śląska krakowska podwawelska włoski mozzarella gouda edamski feta parmezan mascarpone ricotta camembert tofu hummus pesto sos zupa pierogi pizza
 frytki nuggetsy kotlety gulasz karma kota psa koktajlowe opakowanie duży mały mini maxi`).split(/\s+/).filter(Boolean);
 const WORD_KEYS = WORDS.map(w => [norm(w), w]);
 // Skróty, których nie da się zgadnąć z samego początku słowa.
@@ -310,7 +338,8 @@ const ABBR = { mle: 'mleko', ml: 'mleko', jog: 'jogurt', jogu: 'jogurt', tw: 'tw
   czos: 'czosnek', march: 'marchew', ban: 'banany', jabl: 'jabłka', mak: 'makaron', cuk: 'cukier', czek: 'czekolada', nap: 'napój', wod: 'woda',
   ngaz: 'niegazowana', niegaz: 'niegazowana', gaz: 'gazowana', nat: 'naturalny', natur: 'naturalny', trusk: 'truskawkowy', wan: 'waniliowy',
   pszen: 'pszenny', zyt: 'żytni', wedz: 'wędzony', plast: 'plastry', plastr: 'plastry', mroz: 'mrożony', pap: 'papier', toal: 'toaletowy',
-  rec: 'ręcznik', recz: 'ręcznik', pl: 'płyn', plyn: 'płyn', nacz: 'naczyń', kaps: 'kapsułki', tabl: 'tabletki', zmyw: 'zmywarki', pist: 'pistacjowy', pistac: 'pistacjowy' };
+  rec: 'ręcznik', recz: 'ręcznik', pl: 'płyn', plyn: 'płyn', nacz: 'naczyń', kaps: 'kapsułki', tabl: 'tabletki', zmyw: 'zmywarki', pist: 'pistacjowy', pistac: 'pistacjowy',
+  miesz: 'mieszanka', marz: 'marchewka', marchw: 'marchewka', patycz: 'patyczki', pulp: 'pulpa', dan: 'danie' };
 const KEEP = /^(uht|xxl|xl|bio|eko|extra|mini|maxi|duo|light|zero|k-classic|vege)$/i;
 
 // Zwraca czytelną nazwę albo nazwę bez zmian, gdy wygląda na zwykły tekst.
