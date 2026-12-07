@@ -1,5 +1,5 @@
 // Funkcja „paragon”: skrót „Do Domownika” na iPhonie wysyła tu e-paragon (PDF albo zrzut ekranu).
-//   POST /paragon?k=<klucz skrótu>   treść żądania = sam plik
+//   POST /paragon?k=<klucz skrótu>   treść żądania = sam plik (PDF, JSON z Biedronki albo zdjęcie)
 // Klucz skrótu pozwala tylko wrzucić plik do skrzynki domu (receipt_inbox); paragon odczytuje i zapisuje
 // aplikacja przy najbliższym otwarciu. Odpowiedź to zwykły tekst, który skrót pokazuje jako powiadomienie.
 import { MAX_SIZE, sniff, tokenOk, b64, sha256hex } from './plik.mjs';
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   if (!bytes.length) return text('Nie dostałem pliku. Udostępnij paragon (PDF albo zrzut ekranu) do skrótu.', 400);
   if (bytes.length > MAX_SIZE) return text('Plik jest za duży (do 4 MB).', 413);
   const type = sniff(bytes);
-  if (!type) return text('To nie wygląda na paragon w PDF ani na zdjęcie.', 415);
+  if (!type) return text('To nie wygląda na paragon (PDF, JSON z Biedronki albo zdjęcie).', 415);
   try {
     const r = await fetch(`${URL_}/rest/v1/rpc/inbox_add`, {
       method: 'POST',

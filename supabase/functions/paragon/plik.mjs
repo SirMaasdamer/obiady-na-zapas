@@ -10,6 +10,12 @@ export function sniff(b) {
     const brand = String.fromCharCode(...b.slice(8, 12));
     if (/^(heic|heix|hevc|mif1|msf1|heim|heis)$/.test(brand)) return { kind: 'image', mime: 'image/heic' };
   }
+  // JSON (e-paragon z Biedronki): poprawny JSON z obiektem albo listą na początku
+  let i = b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf ? 3 : 0;
+  while (i < b.length && (b[i] === 0x20 || b[i] === 0x0a || b[i] === 0x0d || b[i] === 0x09)) i++;
+  if (b[i] === 0x7b || b[i] === 0x5b) {
+    try { JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b.subarray(i))); return { kind: 'json', mime: 'application/json' }; } catch { }
+  }
   return null;
 }
 // klucz skrótu: „dmk_” + 48 znaków hex

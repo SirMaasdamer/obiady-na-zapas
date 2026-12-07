@@ -1135,7 +1135,7 @@ async function checkInbox(force) {
   inboxBusy = true;
   try {
     const { data: rows } = await db.from('receipt_inbox').select('id,member_id,kind,mime,created_at,claimed_at').order('created_at').limit(10);
-    const fresh = (rows || []).filter(r => !inboxReview.some(x => x.id === r.id));
+    const fresh = (rows || []).filter(r => r.kind !== 'json' && !inboxReview.some(x => x.id === r.id)); // JSON z Biedronki: odczyt w przygotowaniu
     let saved = 0, dups = 0;
     if (fresh.length) toast(`Odczytuję ${fresh.length === 1 ? 'paragon' : fresh.length + ' paragony'} ze skrótu…`);
     for (const row of fresh) {
@@ -1184,7 +1184,7 @@ function shortcutSheet() {
     'Dodaj czynność <b>Pobierz zawartość adresu URL</b> i w polu adresu wklej skopiowany link.',
     'Rozwiń tę czynność (strzałka): <b>Metoda</b> → POST, <b>Treść żądania</b> → Plik, a jako plik wybierz <b>Wejście skrótu</b>.',
     'Dodaj czynność <b>Pokaż powiadomienie</b> i wstaw do niej <b>Zawartość adresu URL</b>.',
-    'Nazwij skrót <b>Do Domownika</b>, a w jego ustawieniach (ikona ⓘ) włącz <b>Pokaż w arkuszu udostępniania</b> dla plików PDF i obrazów.',
+    'Nazwij skrót <b>Do Domownika</b>, a w jego ustawieniach (ikona ⓘ) włącz <b>Pokaż w arkuszu udostępniania</b> dla typów <b>PDF</b>, <b>Obrazy</b> i <b>Pliki</b> (Pliki są potrzebne dla e-paragonu JSON z Biedronki).',
     'Po zakupach: w aplikacji Biedronki albo Lidla otwórz e-paragon → <b>Udostępnij</b> → <b>Do Domownika</b>. Działa też ze zrzutem ekranu.',
   ];
   return `<div class="sheet-head"><div><h2>Skrót „Do Domownika”</h2><div class="sub" style="margin-top:4px">E-paragon z aplikacji sklepu jednym stuknięciem, bez zdjęć i pobierania plików</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
