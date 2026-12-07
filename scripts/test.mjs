@@ -231,5 +231,13 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(r.items.map(i => i.total).join(' '), '8 3.99', 'OCR: pozycje z kwotami bez przecinków i rabatem');
 }
 
+// ---------- paragon: rabat bez przecinka i cena po rabacie jako kontrola (tekst syntetyczny) ----------
+{
+  const r = R.parseReceipt(['Ciastka owsiane c 1x 459 4,59', 'Opust -099', '3.60', 'Sok pomarańczowy c 1x 2399 2399', 'Opust', '-5.50', '18.49',
+    'Woda gazowana c 1x 199 1,99', 'Opust -0,50', '1,49', 'Herbatniki c 1x 349 3,49', 'Opust ?,??', '2,49', 'OPUSTY ŁĄCZNIE: -8.99', 'Suma PLN 26,07'].join('\n'), '2026-12-07');
+  eq(r.items.map(i => i.total).join(' '), '3.6 18.49 1.49 2.49', 'paragon: „Opust -099”, nieczytelny opust poprawiony ceną po rabacie');
+  eq(Math.round(r.items.reduce((a, i) => a + i.total, 0) * 100) / 100, r.total, 'paragon: suma po poprawkach = kwota');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 

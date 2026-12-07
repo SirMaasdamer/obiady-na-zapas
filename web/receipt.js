@@ -62,10 +62,13 @@ export function fixOcrLine(line) {
   return line.slice(0, m.index) + `${m[1]}${m[2] ? ' ' + m[2] : ''} x ${price} ${value}${m[5]}`;
 }
 export function parseItems(lines) {
-  const items = []; let pending = null, started = false, discNext = false;
-  for (const raw of lines) {
+  const items = []; let pending = null, started = false, discNext = false, afterDisc = false;
+  const amountOnly = l => /^\s*-?\s?\d{1,4}[,.]\s?\d{2}\s*$/.test(l || '');
+  for (let li = 0; li < lines.length; li++) {
+    const raw = lines[li];
     let line = fixOcrLine(raw.replace(/\s+/g, ' ').trim()); if (!line) continue;
     if (items.length && /^-?\d{1,4}[,.]\d{2}\s+[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}/.test(line)) line = line.replace(/^-?\d{1,4}[,.]\d{2}\s+/, '');
+    if (DISCOUNT.test(norm(line))) line = line.replace(/(^|[^\d,.])(-?\s?)(\d{2,5})\s*$/, (m, pre, sg, d) => `${pre}${sg}${d.slice(0, -2) || '0'},${d.slice(-2)}`);
     const t = norm(line);
     if (started && /^(suma|razem|sprzedaz opodatk|ptu|do zaplaty|podsumowanie)/.test(t)) break;
     if (started && /(rabat|opust|upust|obnizk)\w*\s+(lacznie|razem)|lacznie\s+(rabat|opust|upust)|udzielono/.test(t)) break;
@@ -75,17 +78,22 @@ export function parseItems(lines) {
     if (am && DISCOUNT.test(t) && items.length) {
       const v = Math.abs(num(am[1])); const last = items[items.length - 1];
       if (v > 0 && v < last.total + 0.001 && (num(am[1]) < 0 || /-\s*\d/.test(line) || /rabat|upust|opust|obnizk|kupon|znizk/.test(t))) { last.discount = r2(last.discount + v); last.total = r2(last.total - v); }
-      pending = null; discNext = false; continue;
+      pending = null; discNext = false; afterDisc = true; continue;
     }
     // sam napis rabatu, kwota w następnej linii (kolumny rozdzielone przy odczycie)
-    if (!am && !q && DISCOUNT.test(t) && items.length && letters.length <= 4) { discNext = true; pending = null; continue; }
+    if (!am && !q && DISCOUNT.test(t) && items.length && letters.length <= 4) { discNext = true; afterDisc = true; pending = null; continue; }
     // sama kwota bez nazwy: ujemna albo po napisie rabatu = rabat ostatniej pozycji; dodatnia = cena po rabacie (pomijamy)
     if (am && !q && !letters.length && items.length) {
       const v = num(am[1]), last = items[items.length - 1];
-      if ((v < 0 || /^-\s*\d/.test(line) || discNext) && Math.abs(v) > 0 && Math.abs(v) < last.total + 0.001) { last.discount = r2(last.discount + Math.abs(v)); last.total = r2(last.total - Math.abs(v)); }
+      // po napisie „Opust” dodatnia kwota bez minusa to rabat tylko wtedy, gdy pod nią jest jeszcze cena po rabacie
+      const isDisc = v < 0 || /^-\s*\d/.test(line) || (discNext && amountOnly(lines[li + 1]));
+      if (isDisc && Math.abs(v) > 0 && Math.abs(v) < last.total + 0.001) { last.discount = r2(last.discount + Math.abs(v)); last.total = r2(last.total - Math.abs(v)); afterDisc = true; }
+      // cena po rabacie (linia pod opustem) jest najpewniejsza: poprawia rabat, którego nie udało się odczytać
+      else if (v > 0 && afterDisc && v < last.total + last.discount + 0.001 && Math.abs(v - last.total) > 0.004) { last.discount = r2(last.total + last.discount - v); last.total = r2(v); afterDisc = false; }
+      else afterDisc = false;
       discNext = false; continue;
     }
-    discNext = false;
+    discNext = false; afterDisc = false;
     if (JUNK.test(t) && !q) { pending = null; continue; }
     // sama ilość i cena (nazwa była wyżej)
     if (q && !letters.length) {
