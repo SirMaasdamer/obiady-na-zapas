@@ -1143,13 +1143,14 @@ async function checkInbox(force) {
       if (!got?.data) continue; // zajęty przez inny telefon
       try {
         const f = b64File(got.data, got.mime, got.kind === 'pdf' ? 'paragon.pdf' : 'paragon');
-        const text = got.kind === 'pdf' ? await RC.pdfText(f, () => { }) : await RC.imageText(f, () => { });
+        const read = () => got.kind === 'pdf' ? RC.pdfText(f, () => { }) : RC.imageText(f, () => { });
+        let text; try { text = await read(); } catch (e) { console.warn('skrzynka – ponawiam odczyt', e); text = await read(); }
         const d = await enrichDraft(text), source = got.kind === 'pdf' ? 'pdf' : 'zdjęcie';
         // ten sam paragon zapisany już albo wysłany drugi raz do skrótu
         if (isDupReceipt(d) || inboxReview.some(x => x.draft && x.draft.store === d.store && x.draft.bought_on === d.bought_on && Math.abs(+x.draft.total - +d.total) < 0.01)) { dups++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
         if (draftSure(d)) { saveDraft(d, source, memberName(row.member_id) || ui.member); saved++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
         inboxReview.push({ id: row.id, draft: d, text, source });
-      } catch (e) { console.warn('skrzynka', e); inboxReview.push({ id: row.id, error: true }); }
+      } catch (e) { console.warn('skrzynka', e); inboxReview.push({ id: row.id, error: true, why: `${e?.name || 'Error'}: ${e?.message || e}`.slice(0, 300), kind: got.kind, size: got.data.length }); }
     }
     if (saved || dups) toast([saved ? `Zapisano ${saved === 1 ? 'paragon' : saved + (saved < 5 ? ' paragony' : ' paragonów')} ze skrótu` : '', dups ? `${dups} już był${dups === 1 ? '' : 'y'} zapisany` : ''].filter(Boolean).join(' · '));
     if (fresh.length) { renderAll(); }
@@ -1163,7 +1164,7 @@ function inboxCard() {
 function openInbox() {
   const x = inboxReview[0]; if (!x) return;
   setTab('wydatki');
-  ui.sheet = x.error ? { type: 'rimport', inboxId: x.id, error: 'Nie udało się odczytać tego pliku ze skrótu. Możesz go odrzucić i dodać paragon ręcznie.' } : { type: 'rimport', draft: x.draft, text: x.text, source: x.source, inboxId: x.id };
+  ui.sheet = x.error ? { type: 'rimport', inboxId: x.id, retry: true, why: x.why, fkind: x.kind, fsize: x.size, error: 'Nie udało się odczytać tego pliku ze skrótu. Spróbuj jeszcze raz – a jeśli dalej nie wyjdzie, odrzuć go i dodaj paragon ręcznie.' } : { type: 'rimport', draft: x.draft, text: x.text, source: x.source, inboxId: x.id };
   drawSheet();
 }
 async function inboxDone(id) {
@@ -1387,7 +1388,7 @@ function readForm() {
 function importSheet() {
   const st = ui.sheet;
   const head = t => `<div class="sheet-head"><div><h2>${t}</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>`;
-  if (st.error) return head('Paragon') + `<div class="banner">${esc(st.error)}</div>${st.inboxId ? `<button class="btn danger" data-act="inbox-drop">Odrzuć plik ze skrótu</button>` : ''}<label class="btn pri" for="rfile">Wybierz inny plik</label>`;
+  if (st.error) return head('Paragon') + `<div class="banner">${esc(st.error)}</div>${st.retry ? `<button class="btn pri" data-act="inbox-retry">Spróbuj ponownie</button>` : ''}${st.inboxId ? `<button class="btn danger" data-act="inbox-drop">Odrzuć plik ze skrótu</button>` : ''}<label class="btn${st.retry ? '' : ' pri'}" for="rfile">Wybierz inny plik</label>${st.why ? `<button class="btn ghost sm" data-act="rerr-send" style="align-self:flex-start">Wyślij szczegóły błędu autorowi aplikacji</button>` : ''}`;
   if (st.busy) return head('Odczytuję paragon') + `<div class="sec"><div class="sub">${esc(st.msg)}</div><div class="prog"><i id="rprog" style="width:${Math.round((st.progress || 0) * 100)}%"></i></div><div class="sub">Pierwszy odczyt zdjęcia trwa dłużej: telefon pobiera narzędzie do rozpoznawania polskiego tekstu (ok. 2 MB).</div></div>`;
   const d = st.draft, sum = d.items.reduce((t, i) => t + (+i.total || 0), 0);
   const dup = S.receipts.find(r => r.store === d.store && r.bought_on === d.bought_on && Math.abs(+r.total - +d.total) < 0.01);
@@ -1664,6 +1665,8 @@ document.addEventListener('click', async e => {
     case 'save-receipt': saveReceipt(); break;
     case 'inbox-open': openInbox(); break;
     case 'rtext-send': { const st = ui.sheet; if (!st?.text) break; write({ t: 'feedback', kind: 'insert', rows: [{ id: newId(), author: (ui.member || '').replace(/[<>{}]/g, '').slice(0, 40) || null, kind: 'blad', body: `Źle odczytany paragon (${RC.STORE_NAMES[st.draft?.store] || 'sklep?'}, ${st.source || ''}): suma pozycji nie zgadza się albo brakuje rabatów.`, diag: { ...fbDiag(), odczyt: st.text.slice(0, 2000), kwota: st.draft?.total ?? null } }] }, 'Dziękuję! Odczyt wysłany – poprawię rozpoznawanie.'); break; }
+    case 'inbox-retry': { const id = ui.sheet?.inboxId; closeSheet(); const i = inboxReview.findIndex(x => x.id === id); if (i >= 0) inboxReview.splice(i, 1); renderAll(); checkInbox(true); break; }
+    case 'rerr-send': { const st = ui.sheet; if (!st?.why) break; write({ t: 'feedback', kind: 'insert', rows: [{ id: newId(), author: (ui.member || '').replace(/[<>{}]/g, '').slice(0, 40) || null, kind: 'blad', body: 'Nie udało się odczytać pliku ze skrótu „Do Domownika”.', diag: { ...fbDiag(), blad_odczytu: st.why, plik: `${st.fkind || '?'}, ${Math.round((st.fsize || 0) * 0.75 / 1024)} KB` } }] }, 'Dziękuję! Szczegóły wysłane.'); break; }
     case 'inbox-drop': { const id = ui.sheet?.inboxId; closeSheet(); if (id) { inboxDone(id); toast('Odrzucono plik ze skrótu'); } break; }
     case 'shortcut': openShortcut(); break;
     case 'sc-new': db.rpc('create_inbox_token').then(({ data, error }) => { if (error || !data) return toast('Nie udało się utworzyć linku'); ui.sheet = { type: 'shortcut', token: data, info: { created_at: new Date().toISOString() } }; drawSheet(); }); break;

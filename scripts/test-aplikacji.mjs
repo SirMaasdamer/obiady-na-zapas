@@ -429,6 +429,21 @@ SUMA PLN                    19,74</pre>`;
   await A.page.click('[data-act="save-receipt"]');
   ok(await until(() => rowsOf('receipts', keyNow).length === nRec + 2 && rowsOf('receipt_inbox', keyNow).length === 0), 'A: po sprawdzeniu zapisany, skrzynka pusta');
   ok(!(await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 'A: karta „do sprawdzenia” znika');
+  // plik, którego nie da się odczytać: ponowna próba, wysłanie szczegółów błędu, odrzucenie
+  inboxDrop(scTok, Buffer.from('%PDF-1.4\nto nie jest prawdziwy PDF\n%%EOF\n'));
+  await A.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  ok(await until(async () => (await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 30000), 'A: nieczytelny plik ze skrótu czeka w karcie');
+  await A.page.click('[data-act="inbox-open"]');
+  ok(await until(() => A.page.locator('[data-act="inbox-retry"]').isVisible()), 'A: przy błędzie odczytu jest „Spróbuj ponownie”');
+  const nFb = rowsOf('feedback', keyNow).length;
+  await A.page.click('[data-act="rerr-send"]');
+  ok(await until(() => rowsOf('feedback', keyNow).length === nFb + 1), 'A: szczegóły błędu odczytu wysłane jako zgłoszenie');
+  ok(/\w+: \S/.test(rowsOf('feedback', keyNow).at(-1)?.diag?.blad_odczytu || ''), 'A: zgłoszenie zawiera treść błędu odczytu');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="inbox-retry"]')?.click());
+  ok(await until(async () => (await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 30000), 'A: po ponownej próbie plik nadal czeka (wciąż nieczytelny)');
+  await A.page.click('[data-act="inbox-open"]');
+  await A.page.click('[data-act="inbox-drop"]');
+  ok(await until(() => rowsOf('receipt_inbox', keyNow).length === 0), 'A: odrzucony plik usunięty ze skrzynki');
 
   /* 13. Ceny: pochodzenie ceny regularnej, ostrzeżenie o przebiegu, HTML z nazwy oferty nie jest wykonywany */
   await A.page.click('button.tab[data-tab="wiecej"]');

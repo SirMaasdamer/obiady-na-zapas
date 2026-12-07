@@ -236,7 +236,9 @@ async function readPdf(doc, onProgress) {
   // PDF z samymi obrazkami (np. e-paragon z Biedronki): renderujemy strony i rozpoznajemy tekst
   const texts = [];
   for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {
-    const page = await doc.getPage(n), vp = page.getViewport({ scale: 2.2 });
+    const page = await doc.getPage(n), base = page.getViewport({ scale: 1 });
+    // wąskie e-paragony (np. 220 pt szerokości) renderujemy szerzej – drobne przecinki w kwotach znikały przy OCR
+    const scale = Math.min(Math.max(2.2, 1000 / base.width), Math.sqrt(12e6 / (base.width * base.height))), vp = page.getViewport({ scale });
     const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
     await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
@@ -246,7 +248,18 @@ async function readPdf(doc, onProgress) {
 }
 
 let worker = null;
+// iOS potrafi uśpić albo zamknąć workera OCR, gdy aplikacja jest w tle (np. w trakcie wysyłania skrótem):
+// wtedy tworzymy go od nowa i próbujemy jeszcze raz; zawieszony odczyt kończymy po czasie
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, err) => setTimeout(() => err(new Error(what + ': przekroczony czas')), ms))]);
 async function ocrBlob(blob, onProgress) {
+  try { return await withTimeout(ocrOnce(blob, onProgress), 120000, 'OCR'); }
+  catch (e) {
+    console.warn('OCR – ponawiam z nowym workerem', e);
+    const w = worker; worker = null; w?.terminate?.().catch?.(() => { });
+    return withTimeout(ocrOnce(blob, onProgress), 120000, 'OCR');
+  }
+}
+async function ocrOnce(blob, onProgress) {
   await script(VENDOR + 'tesseract/tesseract.min.js');
   if (!worker) {
     worker = await window.Tesseract.createWorker('pol', 1, {
