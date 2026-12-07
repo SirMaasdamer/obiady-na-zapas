@@ -1106,6 +1106,8 @@ async function fbAnswer(id, status, reply) {
 // Pewne paragony (suma pozycji = kwota, znany sklep, nie duplikat) zapisują się same; resztę pokazujemy do sprawdzenia.
 let inboxVer = null, inboxBusy = false;
 const inboxReview = []; // [{ id, draft, text, source }]
+// identyfikator tego telefonu: po ponownym uruchomieniu aplikacji może od razu wrócić do zajętego pliku
+const inboxDevice = () => { let d = lsGet('inboxDev', ''); if (!/^[0-9a-f-]{36}$/.test(d)) { d = newId(); lsSet('inboxDev', d); } return d; };
 const inboxUrl = token => `${CFG.url}/functions/v1/paragon?k=${token}`;
 function b64File(b64, mime, name) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], name, { type: mime }); }
 // tekst z plików → szkic paragonu (ten sam odczyt co przy ręcznym dodaniu)
@@ -1135,14 +1137,16 @@ async function checkInbox(force) {
     const { data: rows } = await db.from('receipt_inbox').select('id,member_id,kind,mime,created_at,claimed_at').order('created_at').limit(10);
     const fresh = (rows || []).filter(r => !inboxReview.some(x => x.id === r.id));
     let saved = 0, dups = 0;
+    if (fresh.length) toast(`Odczytuję ${fresh.length === 1 ? 'paragon' : fresh.length + ' paragony'} ze skrótu…`);
     for (const row of fresh) {
-      const { data: got } = await db.rpc('inbox_claim', { p_id: row.id });
+      const { data: got } = await db.rpc('inbox_take', { p_id: row.id, p_device: inboxDevice() });
       if (!got?.data) continue; // zajęty przez inny telefon
       try {
         const f = b64File(got.data, got.mime, got.kind === 'pdf' ? 'paragon.pdf' : 'paragon');
         const text = got.kind === 'pdf' ? await RC.pdfText(f, () => { }) : await RC.imageText(f, () => { });
         const d = await enrichDraft(text), source = got.kind === 'pdf' ? 'pdf' : 'zdjęcie';
-        if (isDupReceipt(d)) { dups++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
+        // ten sam paragon zapisany już albo wysłany drugi raz do skrótu
+        if (isDupReceipt(d) || inboxReview.some(x => x.draft && x.draft.store === d.store && x.draft.bought_on === d.bought_on && Math.abs(+x.draft.total - +d.total) < 0.01)) { dups++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
         if (draftSure(d)) { saveDraft(d, source, memberName(row.member_id) || ui.member); saved++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
         inboxReview.push({ id: row.id, draft: d, text, source });
       } catch (e) { console.warn('skrzynka', e); inboxReview.push({ id: row.id, error: true }); }

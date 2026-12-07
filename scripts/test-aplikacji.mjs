@@ -420,6 +420,10 @@ SUMA PLN                    19,74</pre>`;
   inboxDrop(scTok, await mkPdf('2026-11-02', '25,00'));
   await A.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   ok(await until(async () => (await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 30000), 'A: niepewny paragon (suma ≠ kwota) czeka na sprawdzenie');
+  // po ponownym uruchomieniu aplikacji ten sam telefon od razu wraca do zajętego pliku (bez czekania 10 minut)
+  await A.page.reload(); await A.page.locator('#app').waitFor();
+  await A.page.click('button.tab[data-tab="wiecej"]'); await A.page.click('[data-act="go"][data-k="wydatki"]');
+  ok(await until(async () => (await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 30000), 'A: po ponownym uruchomieniu paragon nadal czeka na sprawdzenie');
   await A.page.click('[data-act="inbox-open"]');
   ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible()), 'A: arkusz sprawdzenia paragonu ze skrótu');
   await A.page.click('[data-act="save-receipt"]');

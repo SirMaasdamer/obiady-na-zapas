@@ -144,10 +144,10 @@ export async function handle(route) {
     if (fn === 'create_inbox_token') { if (!me) return send(403, { code: '42501', message: 'Brak uprawnień' }); const t = 'dmk_' + randomBytes(24).toString('hex'); M.inboxTokens.set(me.id, { t, created_at: iso(), last_used_at: null }); return send(200, t); }
     if (fn === 'inbox_token_info') { const x = me && M.inboxTokens.get(me.id); return send(200, x ? { created_at: x.created_at, last_used_at: x.last_used_at } : null); }
     if (fn === 'revoke_inbox_token') { if (me) M.inboxTokens.delete(me.id); return route.fulfill({ status: 204, headers: CORS }); }
-    if (fn === 'inbox_claim') {
-      const r = hh && M.rows.receipt_inbox.find(x => x.id === body?.p_id && x.household_id === hh.id && (!x.claimed_at || Date.now() - Date.parse(x.claimed_at) > 6e5));
+    if (fn === 'inbox_claim' || fn === 'inbox_take') {
+      const r = hh && M.rows.receipt_inbox.find(x => x.id === body?.p_id && x.household_id === hh.id && (!x.claimed_at || Date.now() - Date.parse(x.claimed_at) > 6e5 || (body?.p_device && x.claimed_by === body.p_device)));
       if (!r) return send(200, null);
-      r.claimed_at = iso(); return send(200, { id: r.id, kind: r.kind, mime: r.mime, data: r.data });
+      r.claimed_at = iso(); r.claimed_by = body?.p_device || null; return send(200, { id: r.id, kind: r.kind, mime: r.mime, data: r.data });
     }
     if (fn === 'is_admin') return send(200, !!(me && M.admins.has(me.id)));
     if (fn === 'feedback_all') { if (!me || !M.admins.has(me.id)) return send(403, { code: '42501', message: 'Brak uprawnień' }); return send(200, M.rows.feedback.map(f => ({ ...f, dom: [...M.houses.values()].find(x => x.id === f.household_id)?.name })).sort((a, b) => b.created_at.localeCompare(a.created_at))); }
