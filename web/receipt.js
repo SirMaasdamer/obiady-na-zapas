@@ -40,7 +40,7 @@ const TOTAL = /\b(suma|razem|do zaplaty|lacznie|zaplacono|kwota)\b/;
 export function findTotal(lines) {
   for (const l of lines) {
     const t = norm(l);
-    if (!TOTAL.test(t) || /ptu|vat|opodatk|rabat|oszczed/.test(t)) continue;
+    if (!TOTAL.test(t) || /ptu|vat|opodatk|rabat|opust|upust|obnizk|oszczed|udzielon/.test(t)) continue;
     const m = t.match(/(\d{1,5}[,.]\s?\d{2})/g);
     if (m) return num(m[m.length - 1]);
   }
@@ -53,9 +53,11 @@ export function findTotal(lines) {
 export function parseItems(lines) {
   const items = []; let pending = null, started = false, discNext = false;
   for (const raw of lines) {
-    const line = raw.replace(/\s+/g, ' ').trim(); if (!line) continue;
+    let line = raw.replace(/\s+/g, ' ').trim(); if (!line) continue;
+    if (items.length && /^-?\d{1,4}[,.]\d{2}\s+[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}/.test(line)) line = line.replace(/^-?\d{1,4}[,.]\d{2}\s+/, '');
     const t = norm(line);
     if (started && /^(suma|razem|sprzedaz opodatk|ptu|do zaplaty|podsumowanie)/.test(t)) break;
+    if (started && /(rabat|opust|upust|obnizk)\w*\s+(lacznie|razem)|lacznie\s+(rabat|opust|upust)|udzielono/.test(t)) break;
     const am = t.match(AMOUNT), q = t.match(QTY);
     const letters = (t.replace(QTY, ' ').replace(AMOUNT, ' ').match(/[a-z]{2,}/g) || []).filter(w => !/^(szt|kg|zl|pln|op|x)$/.test(w));
     // rabat pod pozycją: „Rabat -1,00”, „Opust -2,47”

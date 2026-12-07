@@ -212,5 +212,15 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(Math.round(r.items.reduce((a, i) => a + i.total, 0) * 100) / 100, r.total, 'paragon: suma pozycji po rabatach = kwota do zapłaty');
 }
 
+// ---------- paragon: podsumowanie opustów, cena po rabacie sklejona z następną pozycją (tekst syntetyczny) ----------
+{
+  const r = R.parseReceipt(['PARAGON FISKALNY', 'Nazwa PTU Ilość Cena Wartość', 'Jogurt naturalny C 2x 1,50 3,00', 'Kawa mielona 250g C 1x 19,99 19,99', 'Opust -6,00', '13,99',
+    'Ryż basmati 1kg C 1x 7,49 7,49', 'Opust', '-2,00', '5,49 Szampon ziołowy A 1x 9,99 9,99', 'Ręcznik papierowy A 2x 8,00 16,00', 'Opust -4,00', '12,00',
+    'OPUSTY ŁĄCZNIE: -12,00', 'Sprzedaż opodatkowana A 21,99', 'Suma PTU 3,00', 'Suma PLN 44,47', 'Udzielono łącznie rabatów: 12,00'].join('\n'), '2026-12-07');
+  eq(r.total, 44.47, 'paragon: kwota z „Suma PLN”, nie z „OPUSTY ŁĄCZNIE”');
+  eq(r.items.map(i => i.name.split(' ')[0] + ' ' + i.total).join(', '), 'Jogurt 3, Kawa 13.99, Ryż 5.49, Szampon 9.99, Ręcznik 12', 'paragon: podsumowanie opustów nie zmienia ostatniej pozycji, sklejona linia nie gubi pozycji');
+  eq(Math.round(r.items.reduce((a, i) => a + i.total, 0) * 100) / 100, r.total, 'paragon: suma pozycji = kwota');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 
