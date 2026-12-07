@@ -1,0 +1,45 @@
+{
+  "opis": "Przepisy na życzenie: ciasto maślankowe z owocami i kruszonką",
+  "products": [],
+  "recipes": [
+    {
+      "id": "ciasto-maslankowe-z-owocami-i-kruszonka",
+      "meal": "deser",
+      "category": "wege",
+      "name": "Ciasto maślankowe z owocami i kruszonką",
+      "base": 12,
+      "minutes": 75,
+      "freeze_months": 2,
+      "sides": "kawa, herbata, kefir, gałka lodów waniliowych",
+      "thaw": "Mroź pokrojone na kawałki. Rozmrażaj w temperaturze pokojowej i w razie potrzeby podgrzej kilka minut w piekarniku, żeby kruszonka znów była chrupiąca.",
+      "inspired_by": "Kwestia Smaku",
+      "source_url": "https://www.kwestiasmaku.com/przepis/ciasto-maslankowe-z-owocami",
+      "ingredients": [
+        { "pid": "maka_pszenna", "amt": 640, "unit": "g" },
+        { "pid": "cukier_kg", "amt": 370, "unit": "g" },
+        { "pid": "cukier_wanilinowy", "amt": 1, "unit": "szt" },
+        { "pid": "proszek_do_pieczenia", "amt": 1, "unit": "szt" },
+        { "pid": "maslanka", "amt": 250, "unit": "ml" },
+        { "pid": "olej_butelka", "amt": 125, "unit": "ml" },
+        { "pid": "jajka", "amt": 3, "unit": "szt" },
+        { "pid": "maslo", "amt": 100, "unit": "g" },
+        { "pid": "borowki", "amt": 300, "unit": "g" },
+        { "pid": "cukier_puder", "amt": 10, "unit": "g" }
+      ],
+      "steps": [
+        "Maślankę i jajka wyjmij wcześniej z lodówki, żeby miały temperaturę pokojową; zimne mogą dać zakalec. Masło na kruszonkę zostaw w lodówce.",
+        "Rozgrzej piekarnik do 180°C. Formę 20 x 30 cm wyłóż papierem do pieczenia. Owoce umyj i osusz.",
+        "Kruszonka: do miski wsyp 160 g mąki i 150 g cukru, dodaj zimne masło w kostkach i rozcieraj palcami, aż powstaną drobne grudki. Odstaw do lodówki.",
+        "W drugiej misce wymieszaj 480 g przesianej mąki, 3 płaskie łyżeczki proszku do pieczenia, 220 g cukru i cukier wanilinowy.",
+        "W osobnej misce połącz trzepaczką maślankę, olej i jajka.",
+        "Wsyp suche składniki do mokrych i zamieszaj łyżką krótko, tylko do połączenia. Nie ubijaj ciasta, bo wyjdzie zbite.",
+        "Przełóż ciasto do formy, rozłóż na nim owoce i posyp równo kruszonką. Zamiast borówek możesz dać ok. 2 szklanki malin, truskawek, jeżyn, wiśni bez pestek albo połówek śliwek ułożonych skórką do góry.",
+        "Piecz ok. 50 minut, do suchego patyczka. Nie otwieraj piekarnika przez pierwsze 45 minut; w większej formie ciasto upiecze się szybciej.",
+        "Wystudź, oprósz cukrem pudrem i pokrój na 12 kawałków."
+      ]
+    }
+  ],
+  "prosby": [
+    { "id": "c66ebdb4-db9b-4872-aaac-5ffcb276986f", "status": "gotowe", "recipe_ids": ["ciasto-maslankowe-z-owocami-i-kruszonka"] }
+  ]
+}
