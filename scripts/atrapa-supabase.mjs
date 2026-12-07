@@ -41,9 +41,10 @@ const promoP = prices.find(x => x.store === 'b' && products.find(p => p.id === x
 Object.assign(promoP, { promo: +(promoP.regular * 0.6).toFixed(2), promo_from: day(-1), promo_to: day(3), promo_note: 'z kartą', regular_src: 'gazetka' });
 export const M = {
   houses: new Map(), // klucz → { id, name }
-  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [], hh_stock: [], hh_meals: [], hh_board: [], hh_push: [], feedback: [] },
+  rows: { list_items: [], freezer: [], reactions: [], hh_recipes: [], hh_prices: [], receipts: [], receipt_items: [], hh_settings: [], recipe_requests: [], hh_aliases: [], hh_task_lists: [], hh_tasks: [], hh_task_log: [], hh_stock: [], hh_meals: [], hh_board: [], hh_push: [], feedback: [], receipt_inbox: [] },
   hhv: new Map(),
-  admins: new Set(), // id domowników z prawem do zgłoszeń (private.admins)
+  admins: new Set(),
+  inboxTokens: new Map(), // id domownika → klucz skrótu „Do Domownika” // id domowników z prawem do zgłoszeń (private.admins)
   members: new Map(), // klucz telefonu → { id, hh, name, device, created_at, last_seen }
   invites: new Map(), // kod → { hh, exp }
   versions: { katalog: 'k1', oferty: 'o1' },
@@ -54,11 +55,12 @@ export const M = {
   },
   log: [], down: false,
 };
-const PK = { feedback: ['id'], hh_push: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
+const PK = { receipt_inbox: ['id'], feedback: ['id'], hh_push: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_task_lists: ['id'], hh_tasks: ['id'], hh_task_log: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['household_id', 'recipe_id', 'member'], hh_prices: ['household_id', 'product_id', 'store'], hh_recipes: ['household_id', 'recipe_id'], hh_settings: ['household_id'] };
 const DEF = {
   hh_task_lists: () => ({ created_at: iso() }),
   hh_tasks: () => ({ created_at: iso(), updated_at: iso() }),
   hh_task_log: () => ({ created_at: iso() }),
+  receipt_inbox: () => ({ claimed_at: null, created_at: iso() }),
   feedback: () => ({ status: 'nowe', reply: null, created_at: iso(), updated_at: iso() }),
   hh_push: () => ({ hour: 8, tasks: true, meals: true, freezer: true, last_sent: null, gone_at: null, created_at: iso() }),
   hh_stock: () => ({ low: false, position: 0, created_at: iso(), updated_at: iso() }),
@@ -139,6 +141,14 @@ export async function handle(route) {
       bump(me.hh, 'hh_members'); return route.fulfill({ status: 204, headers: CORS });
     }
     if (fn === 'leave_household') { if (me) { M.members.delete(key); bump(me.hh, 'hh_members'); } return route.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'create_inbox_token') { if (!me) return send(403, { code: '42501', message: 'Brak uprawnień' }); const t = 'dmk_' + randomBytes(24).toString('hex'); M.inboxTokens.set(me.id, { t, created_at: iso(), last_used_at: null }); return send(200, t); }
+    if (fn === 'inbox_token_info') { const x = me && M.inboxTokens.get(me.id); return send(200, x ? { created_at: x.created_at, last_used_at: x.last_used_at } : null); }
+    if (fn === 'revoke_inbox_token') { if (me) M.inboxTokens.delete(me.id); return route.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'inbox_claim') {
+      const r = hh && M.rows.receipt_inbox.find(x => x.id === body?.p_id && x.household_id === hh.id && (!x.claimed_at || Date.now() - Date.parse(x.claimed_at) > 6e5));
+      if (!r) return send(200, null);
+      r.claimed_at = iso(); return send(200, { id: r.id, kind: r.kind, mime: r.mime, data: r.data });
+    }
     if (fn === 'is_admin') return send(200, !!(me && M.admins.has(me.id)));
     if (fn === 'feedback_all') { if (!me || !M.admins.has(me.id)) return send(403, { code: '42501', message: 'Brak uprawnień' }); return send(200, M.rows.feedback.map(f => ({ ...f, dom: [...M.houses.values()].find(x => x.id === f.household_id)?.name })).sort((a, b) => b.created_at.localeCompare(a.created_at))); }
     if (fn === 'feedback_answer') {
@@ -234,4 +244,14 @@ export async function routeRealtime(ctx) {
     });
     ws.onClose(() => conns.delete(c));
   });
+}
+
+// atrapa funkcji „paragon”: skrót z kluczem wrzuca plik do skrzynki domu
+export function inboxDrop(token, buf, kind = 'pdf', mime = 'application/pdf') {
+  const [mid] = [...M.inboxTokens].find(([, v]) => v.t === token) || [];
+  const m = mid && [...M.members.values()].find(x => x.id === mid); if (!m) return false;
+  M.inboxTokens.get(mid).last_used_at = iso();
+  M.rows.receipt_inbox.push({ id: randomUUID(), household_id: m.hh, member_id: m.id, kind, mime, data: Buffer.from(buf).toString('base64'), size: buf.length, claimed_at: null, created_at: iso() });
+  bump(m.hh, 'receipt_inbox');
+  return true;
 }

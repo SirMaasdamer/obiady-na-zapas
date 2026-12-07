@@ -3,7 +3,7 @@
 //   npx playwright install chromium && npm run test:aplikacja
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { startServer, handle, routeRealtime, M, SUPA, served, rowsOf, newHouse, newInvite, houseOf, wsLog } from './atrapa-supabase.mjs';
+import { startServer, handle, routeRealtime, M, SUPA, served, rowsOf, newHouse, newInvite, houseOf, wsLog, inboxDrop } from './atrapa-supabase.mjs';
 
 let fails = 0;
 const ok = (c, m) => { if (c) console.log('✓', m); else { fails++; console.log('✗', m); } };
@@ -393,6 +393,27 @@ SUMA PLN                    19,74</pre>`;
   await A.page.setInputFiles('#rfile', { name: 'zrzut.png', mimeType: 'image/png', buffer: png });
   ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible(), 60000, 500), 'A: zrzut ekranu odczytany przez OCR');
   await A.page.click('[data-act="close"]');
+
+  /* 12b. Skrót „Do Domownika”: link z kluczem, pewny paragon zapisuje się sam, duplikat jest pomijany, niepewny czeka na sprawdzenie */
+  const mkPdf = async (date, sum) => { const g = await browser.newPage(); await g.setContent(receiptHtml.replace('2026-10-30', date).replace('SUMA PLN                    19,74', 'SUMA PLN                    ' + sum)); const b = await g.pdf({ width: '600px', height: '700px' }); await g.close(); return b; };
+  await A.page.click('[data-act="shortcut"]');
+  await A.page.click('[data-act="sc-new"]');
+  ok(await until(async () => /functions\/v1\/paragon\?k=dmk_[0-9a-f]{48}/.test(await A.page.locator('#sheet-in').textContent())), 'A: link do skrótu z kluczem tylko do paragonów');
+  const scTok = (await A.page.locator('#sheet-in .box').textContent()).match(/dmk_[0-9a-f]{48}/)[0];
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  const nRec = rowsOf('receipts', keyNow).length;
+  ok(inboxDrop(scTok, await mkPdf('2026-10-31', '19,74')) && inboxDrop(scTok, textPdf), 'skrót: dwa pliki w skrzynce (nowy i duplikat)');
+  await A.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  ok(await until(() => rowsOf('receipts', keyNow).length === nRec + 1 && rowsOf('receipt_inbox', keyNow).length === 0, 30000), 'A: pewny paragon ze skrótu zapisał się sam, duplikat pominięty');
+  ok(rowsOf('receipts', keyNow).some(r => r.bought_on === '2026-10-31' && +r.total === 19.74), 'A: paragon ze skrótu z właściwą datą i kwotą');
+  inboxDrop(scTok, await mkPdf('2026-11-02', '25,00'));
+  await A.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  ok(await until(async () => (await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 30000), 'A: niepewny paragon (suma ≠ kwota) czeka na sprawdzenie');
+  await A.page.click('[data-act="inbox-open"]');
+  ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible()), 'A: arkusz sprawdzenia paragonu ze skrótu');
+  await A.page.click('[data-act="save-receipt"]');
+  ok(await until(() => rowsOf('receipts', keyNow).length === nRec + 2 && rowsOf('receipt_inbox', keyNow).length === 0), 'A: po sprawdzeniu zapisany, skrzynka pusta');
+  ok(!(await A.page.locator('#wlist').textContent()).includes('Paragon do sprawdzenia'), 'A: karta „do sprawdzenia” znika');
 
   /* 13. Ceny: pochodzenie ceny regularnej, ostrzeżenie o przebiegu, HTML z nazwy oferty nie jest wykonywany */
   await A.page.click('button.tab[data-tab="wiecej"]');

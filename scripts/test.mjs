@@ -183,5 +183,15 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(L.unseenChanges(ch, '', now).length, 2, 'zmiany: pierwszy raz wszystkie świeże');
 }
 
+// ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------
+{
+  const P = await import('../supabase/functions/paragon/plik.mjs');
+  eq(P.sniff(new TextEncoder().encode('%PDF-1.7 ...'))?.kind, 'pdf', 'skrót: PDF po pierwszych bajtach');
+  eq(P.sniff(Uint8Array.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63]))?.mime, 'image/heic', 'skrót: zdjęcie HEIC z iPhone’a');
+  eq(P.sniff(new TextEncoder().encode('<html><script>')), null, 'skrót: HTML odrzucony');
+  eq(P.tokenOk('dmk_' + 'ab'.repeat(24)) && !P.tokenOk('dmk_x') && !P.tokenOk("dmk_' or 1=1"), true, 'skrót: format klucza');
+  eq(await P.sha256hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'skrót: skrót SHA-256 klucza');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 

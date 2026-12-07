@@ -188,6 +188,7 @@ async function syncOnce() {
   const want = {};
   for (const [t, deps] of Object.entries(SHARED)) want[t] = deps.map(d => d === 'dzien' ? today() : d + '=' + (data.zbiory?.[d] ?? '?')).join('|');
   for (const t of HH_TABLES) want[t] = data.tabele?.[t] ?? 'brak';
+  const iv = data.tabele?.receipt_inbox ?? 'brak'; if (iv !== inboxVer) { const first = inboxVer === null; inboxVer = iv; if (iv !== 'brak' || !first) setTimeout(checkInbox, 300); }
   const stale = Object.keys(want).filter(t => VER[t] !== want[t]);
   if (stale.length) { await Promise.all(stale.map(t => load(t, want[t]))); renderAll(); }
 }
@@ -418,7 +419,7 @@ function renderToday() {
   const h = new Date().getHours(), hello = h < 5 ? 'Dobranoc' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Cześć' : 'Dobry wieczór';
   $('#d-hello').textContent = ui.member ? `${hello}, ${ui.member}` : hello;
   $('#d-date').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) + (house?.name ? ' · ' + house.name : '');
-  let out = readyHtml();
+  let out = inboxCard() + readyHtml();
   // zadania na dziś (moje i wspólne, z zaległymi)
   const t0 = today(), dueNow = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).sort((a, b) => String(a.due).localeCompare(b.due));
   const openN = (S.hh_tasks || []).filter(taskOpen).length;
@@ -1096,12 +1097,105 @@ async function fbAnswer(id, status, reply) {
   toast('Zapisano'); renderMore();
 }
 
+/* ---------- SKRZYNKA PARAGONÓW (skrót „Do Domownika” na iPhonie) ---------- */
+// Skrót wysyła e-paragon do funkcji „paragon”; tu, po otwarciu aplikacji, odczytujemy go jak ręcznie dodany plik.
+// Pewne paragony (suma pozycji = kwota, znany sklep, nie duplikat) zapisują się same; resztę pokazujemy do sprawdzenia.
+let inboxVer = null, inboxBusy = false;
+const inboxReview = []; // [{ id, draft, text, source }]
+const inboxUrl = token => `${CFG.url}/functions/v1/paragon?k=${token}`;
+function b64File(b64, mime, name) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], name, { type: mime }); }
+// tekst z plików → szkic paragonu (ten sam odczyt co przy ręcznym dodaniu)
+async function enrichDraft(text) {
+  const r = RC.parseReceipt(text, L.today());
+  const catalog = Object.values(S.products).filter(p => !p.pantry);
+  await load('hh_aliases', 'r' + Date.now()).catch(() => { });
+  const aliases = new Map((S.hh_aliases || []).map(a => [a.raw, a]));
+  r.items.forEach(it => {
+    it.raw = it.name; const al = aliases.get(RC.aliasKey(it.name));
+    it.name = al?.name || RC.expandName(it.name);
+    const p = RC.matchProduct(it.name, catalog) || RC.matchProduct(it.raw, catalog); it.product_id = p?.id || null;
+    it.category = al?.category || RC.categoryOf(it.name, p) || RC.categoryOf(it.raw, p);
+    it.auto = { name: it.name, category: it.category }; it.learned = !!al;
+  });
+  return r;
+}
+const isDupReceipt = d => S.receipts.some(r => r.store === d.store && r.bought_on === d.bought_on && Math.abs(+r.total - +d.total) < 0.01);
+function draftSure(d) {
+  const sum = d.items.reduce((t, i) => t + (+i.total || 0), 0);
+  return d.items.length > 0 && +d.total > 0 && d.bought_on && RC.STORE_NAMES[d.store] && Math.abs(sum - +d.total) <= 0.05;
+}
+async function checkInbox(force) {
+  if (inboxBusy || !db || !navigator.onLine) return;
+  inboxBusy = true;
+  try {
+    const { data: rows } = await db.from('receipt_inbox').select('id,member_id,kind,mime,created_at,claimed_at').order('created_at').limit(10);
+    const fresh = (rows || []).filter(r => !inboxReview.some(x => x.id === r.id));
+    let saved = 0, dups = 0;
+    for (const row of fresh) {
+      const { data: got } = await db.rpc('inbox_claim', { p_id: row.id });
+      if (!got?.data) continue; // zajęty przez inny telefon
+      try {
+        const f = b64File(got.data, got.mime, got.kind === 'pdf' ? 'paragon.pdf' : 'paragon');
+        const text = got.kind === 'pdf' ? await RC.pdfText(f, () => { }) : await RC.imageText(f, () => { });
+        const d = await enrichDraft(text), source = got.kind === 'pdf' ? 'pdf' : 'zdjęcie';
+        if (isDupReceipt(d)) { dups++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
+        if (draftSure(d)) { saveDraft(d, source, memberName(row.member_id) || ui.member); saved++; await db.from('receipt_inbox').delete().eq('id', row.id); continue; }
+        inboxReview.push({ id: row.id, draft: d, text, source });
+      } catch (e) { console.warn('skrzynka', e); inboxReview.push({ id: row.id, error: true }); }
+    }
+    if (saved || dups) toast([saved ? `Zapisano ${saved === 1 ? 'paragon' : saved + (saved < 5 ? ' paragony' : ' paragonów')} ze skrótu` : '', dups ? `${dups} już był${dups === 1 ? '' : 'y'} zapisany` : ''].filter(Boolean).join(' · '));
+    if (fresh.length) { renderAll(); }
+  } catch (e) { console.warn('skrzynka', e); }
+  finally { inboxBusy = false; }
+}
+function inboxCard() {
+  const n = inboxReview.length; if (!n) return '';
+  return `<div class="dcard"><h3>${n === 1 ? 'Paragon do sprawdzenia' : `${n} paragony do sprawdzenia`}<button class="btn sm pri" data-act="inbox-open">Sprawdź</button></h3><div class="sub">Ze skrótu „Do Domownika”. Nie wszystko udało się odczytać na pewno – zerknij i zapisz.</div></div>`;
+}
+function openInbox() {
+  const x = inboxReview[0]; if (!x) return;
+  setTab('wydatki');
+  ui.sheet = x.error ? { type: 'rimport', inboxId: x.id, error: 'Nie udało się odczytać tego pliku ze skrótu. Możesz go odrzucić i dodać paragon ręcznie.' } : { type: 'rimport', draft: x.draft, text: x.text, source: x.source, inboxId: x.id };
+  drawSheet();
+}
+async function inboxDone(id) {
+  const i = inboxReview.findIndex(x => x.id === id); if (i >= 0) inboxReview.splice(i, 1);
+  await db.from('receipt_inbox').delete().eq('id', id);
+  renderAll();
+}
+// arkusz skrótu: link z kluczem (tylko do wrzucania paragonów) i instrukcja dla aplikacji Skróty
+async function openShortcut() {
+  ui.sheet = { type: 'shortcut', loading: true }; drawSheet();
+  const { data } = await db.rpc('inbox_token_info').then(r => r, () => ({}));
+  if (ui.sheet?.type === 'shortcut') { ui.sheet = { type: 'shortcut', info: data || null }; drawSheet(); }
+}
+function shortcutSheet() {
+  const st = ui.sheet;
+  const steps = [
+    'Otwórz aplikację <b>Skróty</b> i stuknij <b>+</b>, żeby utworzyć nowy skrót.',
+    'Dodaj czynność <b>Pobierz zawartość adresu URL</b> i w polu adresu wklej skopiowany link.',
+    'Rozwiń tę czynność (strzałka): <b>Metoda</b> → POST, <b>Treść żądania</b> → Plik, a jako plik wybierz <b>Wejście skrótu</b>.',
+    'Dodaj czynność <b>Pokaż powiadomienie</b> i wstaw do niej <b>Zawartość adresu URL</b>.',
+    'Nazwij skrót <b>Do Domownika</b>, a w jego ustawieniach (ikona ⓘ) włącz <b>Pokaż w arkuszu udostępniania</b> dla plików PDF i obrazów.',
+    'Po zakupach: w aplikacji Biedronki albo Lidla otwórz e-paragon → <b>Udostępnij</b> → <b>Do Domownika</b>. Działa też ze zrzutem ekranu.',
+  ];
+  return `<div class="sheet-head"><div><h2>Skrót „Do Domownika”</h2><div class="sub" style="margin-top:4px">E-paragon z aplikacji sklepu jednym stuknięciem, bez zdjęć i pobierania plików</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <div class="sec" style="gap:12px">
+    ${st.loading ? '<div class="sub">Sprawdzam…</div>' : st.token ? `<div class="box sub" style="word-break:break-all;font-family:var(--f-mono);font-size:12px">${esc(inboxUrl(st.token))}</div><button class="btn pri" data-act="sc-copy">Kopiuj link</button><div class="banner">Link działa tylko do wrzucania paragonów do Waszego domu. Nie udostępniaj go – w razie czego wyłącz skrót niżej.</div>`
+      : `<div class="sub">${st.info ? `Skrót na tym telefonie jest podłączony${st.info.last_used_at ? `, ostatnio użyty ${new Date(st.info.last_used_at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}` : ''}. Nowy link wyłączy poprzedni.` : 'Utwórz link i wklej go w skrócie. Paragony zapiszą się same przy najbliższym otwarciu Domownika.'}</div><button class="btn pri" data-act="sc-new">${st.info ? 'Utwórz nowy link' : 'Utwórz link do skrótu'}</button>`}
+    <ol class="isteps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <div class="sub">Plik ze skrótu czeka w skrzynce Waszego domu, a po zapisaniu paragonu jest usuwany. Pewne paragony zapisują się bez pytania. Jeśli suma pozycji nie zgadza się z kwotą albo czegoś nie odczytam, zobaczysz kartę „Paragon do sprawdzenia”.</div>
+    ${st.info || st.token ? `<button class="btn ghost danger sm" data-act="sc-off" style="align-self:flex-start">Wyłącz skrót</button>` : ''}
+  </div>`;
+}
+
 /* ---------- OSTATNIE ZMIANY: komunikat po aktualizacji i lista z ostatniego tygodnia ---------- */
 // Każda zmiana widoczna dla użytkowników (nie poprawki techniczne) dostaje tu wpis z datą i godziną publikacji.
 // Komunikat pokazuje wpisy nowsze niż ostatnio widziane; lista (Więcej → Ostatnie zmiany) tylko z ostatnich 7 dni.
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-07T19:30', ic: 'receipt', t: 'Paragony jednym stuknięciem', x: 'Skrót „Do Domownika” na iPhonie: e-paragon z aplikacji Biedronki albo Lidla udostępniasz do skrótu, a Domownik sam go zapisze.', go: '@shortcut' },
   { d: '2026-12-07T13:40', ic: 'book', t: 'Przepisy nie tylko na obiad', x: 'Poproś też o śniadanie, ciasto, deser albo przekąskę. W Przepisach wybierzesz rodzaj posiłku i typ obiadu z listy.', go: 'przepisy' },
   { d: '2026-12-07T13:40', ic: 'book', t: 'Ponów prośbę o przepis', x: 'Prośba, która się nie udała, ma teraz przycisk „Spróbuj ponownie”.', go: '@ask' },
   { d: '2026-12-06T18:55', ic: 'tasks', t: 'Zmiana nazwy i usuwanie list', x: 'W otwartej liście zadań stuknij „Edytuj”, żeby zmienić jej nazwę albo ją usunąć.', go: 'zadania' },
@@ -1218,12 +1312,12 @@ function renderSpend() {
     const mx = Math.max(...wk.map(x => x.v), 1), tdy = today(), cur = tdy.startsWith(ui.month) ? +tdy.slice(8, 10) : 0;
     $('#wchart').innerHTML = recs.length ? wk.map(x => `<div class="wk ${cur >= x.a && cur <= x.b ? 'now' : ''}"><small class="num">${x.v ? Math.round(x.v) + ' zł' : ''}</small><i style="height:${Math.max(4, Math.round(x.v / mx * 64))}px"></i><span>${x.a}–${x.b}</span></div>`).join('') : '';
     $('#wsub').textContent = recs.length ? `${monthName(ui.month)} · ${zl(spent)}` : 'Z paragonów Waszego domu'; }
-  let h = `<div class="month"><button data-act="month" data-d="-1" aria-label="Poprzedni miesiąc">‹</button><b>${monthName(ui.month)}</b><button data-act="month" data-d="1" aria-label="Następny miesiąc">›</button></div>`;
+  let h = inboxCard() + `<div class="sc-row"><button class="btn sm" data-act="shortcut">Skrót „Do Domownika”</button><span class="sub">e-paragony jednym stuknięciem</span></div>` + `<div class="month"><button data-act="month" data-d="-1" aria-label="Poprzedni miesiąc">‹</button><b>${monthName(ui.month)}</b><button data-act="month" data-d="1" aria-label="Następny miesiąc">›</button></div>`;
   const pct = budget ? spent / budget : 0;
   h += `<div class="budget"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="big num">${zl(spent)}</span><button class="btn sm" data-act="budget">${budget ? 'Budżet ' + zs(budget) + ' zł' : 'Ustaw budżet'}</button></div>
     ${budget ? `<div class="meter ${pct > 1 ? 'over' : pct > 0.85 ? 'warn' : ''}"><i style="width:${Math.min(100, pct * 100)}%"></i></div><div class="sub">${pct > 1 ? `Budżet przekroczony o ${zl(spent - budget)}` : `Zostało ${zl(budget - spent)}`} · ${paragonow(recs.length)}</div>` : `<div class="sub">${paragonow(recs.length)} w tym miesiącu</div>`}</div>`;
   if (!S.receipts.length) {
-    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><div>W aplikacji Lidl Plus albo Moja Biedronka otwórz e-paragon i zrób zrzut ekranu. Długi paragon możesz uchwycić w kilku zrzutach. Możesz też zapisać paragon jako PDF albo sfotografować papierowy.</div><label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Paragon odczytuje telefon. Zdjęcia nie są nigdzie wysyłane.</div></div>`;
+    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><div>Najprościej przez skrót „Do Domownika” (przycisk wyżej): w aplikacji Biedronki albo Lidla otwórz e-paragon i udostępnij go do skrótu. Możesz też zrobić zrzut ekranu e-paragonu. Długi paragon możesz uchwycić w kilku zrzutach. Możesz też zapisać paragon jako PDF albo sfotografować papierowy.</div><label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Dodany tutaj paragon odczytuje telefon, bez wysyłania pliku. Pliki ze skrótu czekają w skrzynce Waszego domu tylko do odczytu, potem są usuwane.</div></div>`;
     box.innerHTML = h; return;
   }
   if (recs.length) {
@@ -1268,18 +1362,7 @@ async function importReceipt(files) {
       }
     }
     const text = files.length > 1 ? RC.joinShots(texts) : texts.join('\n');
-    const r = RC.parseReceipt(text, L.today());
-    const catalog = Object.values(S.products).filter(p => !p.pantry);
-    await load('hh_aliases', 'r' + Date.now()).catch(() => { }); // świeże nazwy wyuczone przez domowników
-    const aliases = new Map((S.hh_aliases || []).map(a => [a.raw, a]));
-    r.items.forEach(it => {
-      // 1) nazwa zapamiętana z wcześniejszej poprawki, 2) rozwinięty skrót, 3) nazwa z paragonu
-      it.raw = it.name; const al = aliases.get(RC.aliasKey(it.name));
-      it.name = al?.name || RC.expandName(it.name);
-      const p = RC.matchProduct(it.name, catalog) || RC.matchProduct(it.raw, catalog); it.product_id = p?.id || null;
-      it.category = al?.category || RC.categoryOf(it.name, p) || RC.categoryOf(it.raw, p);
-      it.auto = { name: it.name, category: it.category }; it.learned = !!al;
-    });
+    const r = await enrichDraft(text);
     ui.sheet = { type: 'rimport', draft: r, text, source: files.some(f => /pdf/i.test(f.type)) ? 'pdf' : 'zdjęcie' };
   } catch (e) {
     console.error(e);
@@ -1295,7 +1378,7 @@ function readForm() {
 function importSheet() {
   const st = ui.sheet;
   const head = t => `<div class="sheet-head"><div><h2>${t}</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>`;
-  if (st.error) return head('Paragon') + `<div class="banner">${esc(st.error)}</div><label class="btn pri" for="rfile">Wybierz inny plik</label>`;
+  if (st.error) return head('Paragon') + `<div class="banner">${esc(st.error)}</div>${st.inboxId ? `<button class="btn danger" data-act="inbox-drop">Odrzuć plik ze skrótu</button>` : ''}<label class="btn pri" for="rfile">Wybierz inny plik</label>`;
   if (st.busy) return head('Odczytuję paragon') + `<div class="sec"><div class="sub">${esc(st.msg)}</div><div class="prog"><i id="rprog" style="width:${Math.round((st.progress || 0) * 100)}%"></i></div><div class="sub">Pierwszy odczyt zdjęcia trwa dłużej: telefon pobiera narzędzie do rozpoznawania polskiego tekstu (ok. 2 MB).</div></div>`;
   const d = st.draft, sum = d.items.reduce((t, i) => t + (+i.total || 0), 0);
   const dup = S.receipts.find(r => r.store === d.store && r.bought_on === d.bought_on && Math.abs(+r.total - +d.total) < 0.01);
@@ -1313,14 +1396,20 @@ function importSheet() {
       <div class="meta">${it.qty !== 1 ? `<span>${num(it.qty, 3)} ${it.weighed ? 'kg' : 'szt.'} × ${zs(it.unit_price)}</span>` : ''}${it.discount ? `<span style="color:var(--promo)">rabat ${zs(it.discount)}</span>` : ''}${p ? `<span class="pill want">${esc(p.name)}</span>` : ''}<select class="input" id="ri-c${i}" aria-label="Kategoria">${CAT_NAMES.map(c => `<option ${c === it.category ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>`;
   }).join('')}</div>
   <button class="btn sm ghost" data-act="ri-add" style="align-self:flex-start">+ Dodaj pozycję</button>
-  <button class="btn pri" data-act="save-receipt">Zapisz paragon</button>
+  <button class="btn pri" data-act="save-receipt">Zapisz paragon</button>${st.inboxId ? `<button class="btn ghost danger sm" data-act="inbox-drop" style="align-self:flex-start">Odrzuć (nie zapisuj)</button>` : ''}
   <details><summary class="sub">Odczytany tekst</summary><pre class="sub" style="white-space:pre-wrap;font-size:11.5px">${esc(st.text || '')}</pre></details>`;
 }
 async function saveReceipt() {
-  readForm(); const d = ui.sheet.draft, src = ui.sheet.source;
+  readForm(); const d = ui.sheet.draft, src = ui.sheet.source, inboxId = ui.sheet.inboxId;
   if (!d.bought_on) return toast('Wpisz datę zakupów.');
   if (!(+d.total > 0)) return toast('Wpisz kwotę do zapłaty.');
   if (!(+d.total < 100000)) return toast('Kwota do zapłaty wygląda na błędną.');
+  ui.month = d.bought_on.slice(0, 7); closeSheet();
+  saveDraft(d, src);
+  if (inboxId) inboxDone(inboxId);
+}
+// zapis szkicu paragonu (ręcznie sprawdzonego albo pewnego ze skrótu)
+function saveDraft(d, src, member = ui.member) {
   const id = newId();
   const items = d.items.filter(i => i.name.trim() && +i.total > 0 && +i.total < 100000).map(i => ({ id: newId(), receipt_id: id, name: i.name.trim().slice(0, 120), qty: +i.qty > 0 && +i.qty < 10000 ? +i.qty : 1, weighed: !!i.weighed, unit_price: i.unit_price ?? null, total: +i.total, discount: +i.discount > 0 ? +i.discount : 0, product_id: i.product_id || null, category: (i.category || 'Inne').slice(0, 40) }));
   // prawdziwe ceny regularne (bez rabatu) dla produktów z katalogu w Biedronce, Lidlu i Kauflandzie
@@ -1334,7 +1423,7 @@ async function saveReceipt() {
     if (!prices.some(x => x.product_id === p.id)) prices.push({ product_id: p.id, store: d.store, regular: v, src: 'paragon', seen_on: d.bought_on, updated_at: new Date().toISOString() });
   }
   // trzy zapisy w kolejności (paragon, pozycje, ceny); bez internetu czekają w telefonie
-  const ops = [{ t: 'receipts', kind: 'insert', rows: [{ id, store: String(d.store).slice(0, 10), store_name: String(RC.STORE_NAMES[d.store] || d.store_name || 'Inny sklep').slice(0, 60), bought_on: d.bought_on, total: +d.total, source: src, member: ui.member || null }] }];
+  const ops = [{ t: 'receipts', kind: 'insert', rows: [{ id, store: String(d.store).slice(0, 10), store_name: String(RC.STORE_NAMES[d.store] || d.store_name || 'Inny sklep').slice(0, 60), bought_on: d.bought_on, total: +d.total, source: src, member: member || null }] }];
   if (items.length) ops.push({ t: 'receipt_items', kind: 'insert', rows: items });
   // nauka nazw: każda poprawiona nazwa albo kategoria pozycji zapamiętuje się dla skrótu z paragonu (u wszystkich domowników)
   if (house.id) {
@@ -1348,7 +1437,6 @@ async function saveReceipt() {
     if (learn.length) ops.push({ t: 'hh_aliases', kind: 'upsert', rows: [...new Map(learn.map(x => [x.raw, x])).values()] });
   }
   if (prices.length) ops.push({ t: 'hh_prices', kind: 'upsert', rows: prices });
-  ui.month = d.bought_on.slice(0, 7); closeSheet();
   write(ops, `Zapisano paragon${prices.length ? ` · zaktualizowano ${prices.length} cen` : ''}`);
 }
 function receiptSheet() {
@@ -1369,7 +1457,7 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
 }
@@ -1474,7 +1562,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1564,6 +1652,12 @@ document.addEventListener('click', async e => {
     case 'ri-del': readForm(); ui.sheet.draft.items.splice(+d.i, 1); drawSheet(); break;
     case 'ri-add': readForm(); ui.sheet.draft.items.push({ name: '', qty: 1, weighed: false, unit_price: null, total: 0, discount: 0, category: 'Inne' }); drawSheet(); break;
     case 'save-receipt': saveReceipt(); break;
+    case 'inbox-open': openInbox(); break;
+    case 'inbox-drop': { const id = ui.sheet?.inboxId; closeSheet(); if (id) { inboxDone(id); toast('Odrzucono plik ze skrótu'); } break; }
+    case 'shortcut': openShortcut(); break;
+    case 'sc-new': db.rpc('create_inbox_token').then(({ data, error }) => { if (error || !data) return toast('Nie udało się utworzyć linku'); ui.sheet = { type: 'shortcut', token: data, info: { created_at: new Date().toISOString() } }; drawSheet(); }); break;
+    case 'sc-copy': navigator.clipboard?.writeText(inboxUrl(ui.sheet.token)).then(() => toast('Skopiowano. Wklej go w skrócie.'), () => toast('Nie udało się skopiować')); break;
+    case 'sc-off': db.rpc('revoke_inbox_token').then(({ error }) => { toast(error ? 'Nie udało się wyłączyć' : 'Skrót wyłączony'); if (!error) { ui.sheet = { type: 'shortcut', info: null }; drawSheet(); } }); break;
     case 'whoami': ui.sheet = { type: 'who' }; drawSheet(); refreshMembers(); break;
     case 'invite': busy(t, async () => { const u = await inviteUrl(); if (u) await shareLink(u, `Dołącz do domu „${house.name}” w aplikacji Domownik`); }); break;
     case 'share-app': shareLink(appUrl(), 'Domownik: zakupy z cenami z gazetek, obowiązki i kuchnia w jednym miejscu'); break;
