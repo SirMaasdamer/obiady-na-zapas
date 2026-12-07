@@ -492,6 +492,10 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
 .tlcard.add{border-style:dashed;box-shadow:none;background:transparent}.tlcard.add b{color:var(--accent)}
 .tl-head{display:flex;flex-direction:column;gap:0;width:100%}
 .tl-head .back{margin-bottom:-4px}.tl-head h2{margin:0;font-size:22px}.tl-head small{color:var(--muted);font-size:13px}
+.rsels{display:flex;gap:10px}
+.rsel{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rsel span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rsel select{min-height:44px;padding-block:8px}
 </style>
 </head>
 <body>
@@ -508,7 +512,7 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
     <div class="chips" id="w-modes"><button type="button" class="chip" data-act="w-mode" data-k="create" aria-pressed="true">Nowy dom</button><button type="button" class="chip" data-act="w-mode" data-k="join" aria-pressed="false">Mam zaproszenie</button></div>
     <form id="f-create" class="sec">
       <div class="field"><label for="w-house">Nazwa domu (opcjonalnie)</label><input class="input" id="w-house" placeholder="np. Dom Kowalskich" maxlength="60"></div>
-      <div class="sub">Dom to Wasza wspólna lista zakupów, obowiązki, zamrażarka i ulubione. Domowników zaprosisz linkiem.</div>
+      <div class="sub">Dom to Wasze wspólne zakupy, obowiązki, zapasy, kuchnia i tablica domu. Domowników zaprosisz linkiem.</div>
       <button class="btn pri" type="submit" id="c-btn">Załóż dom</button>
     </form>
     <form id="f-join" class="sec" hidden>
@@ -543,15 +547,15 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   </section>
 
   <section class="view" id="v-wiecej" hidden>
-    <div class="vh"><div><h1>Więcej</h1><div class="sub" id="m-sub">Dom, wydatki, ceny i ustawienia</div></div></div>
+    <div class="vh"><div><h1>Więcej</h1><div class="sub" id="m-sub">Zapasy, tablica, wydatki, ceny i ustawienia</div></div></div>
     <div id="mlist"></div>
   </section>
 
   <section class="view" id="v-przepisy" hidden>
     <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
       <button class="btn sm" data-act="ask">+ Brakuje przepisu?</button>
-      <input class="input" id="q" type="search" placeholder="Szukaj: kurczak, mielone, curry…" autocomplete="off"></div>
-    <div class="chips" id="rcats"></div>
+      <input class="input" id="q" type="search" placeholder="Szukaj: kurczak, curry, sernik…" autocomplete="off"></div>
+    <div class="rsels" id="rcats"></div>
     <div class="chips" id="rfilters"></div>
     <div id="rlist"></div>
   </section>

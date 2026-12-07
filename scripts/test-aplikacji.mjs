@@ -169,13 +169,22 @@ try {
   await A.page.click('#v-przepisy [data-act="ask"]');
   const sheet = await A.page.locator('#sheet-in').textContent();
   ok(sheet.includes('Claude szuka') && sheet.includes('nie udało się') && sheet.includes('Nie znalazłem'), 'A: statusy w_trakcie/blad i powód pokazane');
+  await A.page.click('[data-act="req-retry"]');
+  ok(await until(() => M.rows.recipe_requests.filter(r => r.query === 'leczo').length === 2 && M.rows.recipe_requests.some(r => r.query === 'leczo' && r.status === 'czeka')), 'A: „Spróbuj ponownie” wysyła prośbę jeszcze raz');
+  ok(await until(async () => !(await A.page.locator('[data-act="req-retry"]').count())), 'A: bez drugiego ponowienia, gdy prośba już czeka');
   await A.page.click('[data-act="close"]');
+
+  /* 8b. Filtry przepisów: rodzaj posiłku i typ obiadu z list rozwijanych */
+  ok(await A.page.locator('#r-meal').isVisible() && await A.page.locator('#r-cat').isVisible(), 'A: listy rozwijane posiłku i typu obiadu');
+  await A.page.selectOption('#r-cat', 'zupy');
+  ok(await until(async () => { const tapes = await A.page.locator('#rlist .card .tape').allTextContents(); return tapes.length > 0 && tapes.every(x => x.startsWith('Zupy')); }), 'A: typ obiadu „Zupy” filtruje przepisy');
+  await A.page.selectOption('#r-cat', 'all');
 
   /* 9. Eksport danych domu */
   await A.page.click('#who');
   const [dl] = await Promise.all([A.page.waitForEvent('download'), A.page.click('[data-act="export"]')]);
   const data = JSON.parse(await readFile(await dl.path(), 'utf8'));
-  ok(data.dom === 'Dom testowy' && data.tabele.list_items.length === rowsOf('list_items', keyA).length && data.tabele.recipe_requests.length === 3, 'A: eksport JSON z danymi domu');
+  ok(data.dom === 'Dom testowy' && data.tabele.list_items.length === rowsOf('list_items', keyA).length && data.tabele.recipe_requests.length === 4, 'A: eksport JSON z danymi domu');
 
   /* 10. Usunięcie domu, gdy funkcji jeszcze nie ma w bazie */
   await A.page.click('[data-act="ask-delete"]');

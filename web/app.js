@@ -11,6 +11,11 @@ export const CATEGORIES = [
   ['zupy', 'Zupy'], ['wege', 'Bez mięsa'], ['makaron', 'Sosy do makaronu'],
 ];
 const CATN = Object.fromEntries(CATEGORIES);
+// rodzaj posiłku przepisu (kategoria wyżej = typ obiadu po głównym składniku)
+export const MEALS = [['obiad', 'Obiady'], ['sniadanie', 'Śniadania'], ['deser', 'Desery i ciasta'], ['przekaska', 'Przekąski i sałatki']];
+const MEALN = { obiad: 'Obiad', sniadanie: 'Śniadanie', deser: 'Deser', przekaska: 'Przekąska' };
+const mealOf = r => r.meal || 'obiad';
+const recipeLabel = r => mealOf(r) === 'obiad' ? (CATN[r.category] || r.category) : MEALN[mealOf(r)];
 const PCATS = ['warzywa', 'owoce', 'pieczywo', 'mięso', 'wędliny', 'ryby', 'nabiał', 'mrożonki', 'suche', 'puszki i sosy', 'przyprawy', 'spiżarnia', 'słodycze', 'napoje', 'alkohol', 'chemia', 'higiena', 'dziecko', 'zwierzęta', 'dom'];
 
 const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
@@ -18,7 +23,7 @@ const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
 const visible = r => !S.hh[r.id]?.removed; // wszystkie przepisy z bazy, poza usuniętymi przez dom
 const activeRecipes = () => Object.values(S.recipes).filter(visible);
 const ui = {
-  tab: 'dzis', planWeek: 0, tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
+  tab: 'dzis', planWeek: 0, tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), meal: lsGet('meal', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
   portions: lsGet('portions', 8), trip: lsGet('trip', 8), plan: null, sheet: null,
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
@@ -225,8 +230,13 @@ function toggleReact(rid, field) {
   write({ t: 'reactions', kind: 'upsert', rows: [row] });
 }
 function renderCats() {
-  const counts = {}; activeRecipes().forEach(r => counts[r.category] = (counts[r.category] || 0) + 1);
-  $('#rcats').innerHTML = [['all', 'Wszystkie']].concat(CATEGORIES).map(([k, n]) => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${ui.cat === k}">${n}${k !== 'all' && counts[k] ? ` <span style="opacity:.6">${counts[k]}</span>` : ''}</button>`).join('');
+  const all = activeRecipes(), cnt = f => all.filter(f).length;
+  const mealOpts = [['all', 'Wszystkie', all.length]].concat(MEALS.map(([k, n]) => [k, n, cnt(r => mealOf(r) === k)])).filter(([k, , c]) => k === 'all' || c || ui.meal === k);
+  const showCat = ui.meal === 'all' || ui.meal === 'obiad';
+  const catOpts = [['all', 'Wszystkie', cnt(r => mealOf(r) === 'obiad')]].concat(CATEGORIES.map(([k, n]) => [k, n, cnt(r => mealOf(r) === 'obiad' && r.category === k)]));
+  const opt = ([k, n, c], cur) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}${c ? ` (${c})` : ''}</option>`;
+  $('#rcats').innerHTML = `<label class="rsel"><span>Posiłek</span><select class="input" id="r-meal">${mealOpts.map(o => opt(o, ui.meal)).join('')}</select></label>`
+    + (showCat ? `<label class="rsel"><span>Typ obiadu</span><select class="input" id="r-cat">${catOpts.map(o => opt(o, ui.cat)).join('')}</select></label>` : '');
   $('#rfilters').innerHTML = `<button class="chip soft" data-act="only-freezer" aria-pressed="${ui.onlyFreezer}">❄ Do mrożenia</button>` + [['all', 'Wszystkie dania'], ['fav', '♥ Moje ulubione'], ['want', 'Zróbmy to'], ['promo', 'Z promocją'], ['new', 'Nowe']].map(([k, n]) => `<button class="chip soft" data-act="filter" data-k="${k}" aria-pressed="${ui.filter === k}">${n}</button>`).join('');
 }
 // największa obniżka z gazetek wśród produktów używanych w aktywnych przepisach
@@ -260,14 +270,20 @@ function readyHtml() {
 }
 function askSheet() {
   const st = ui.sheet, reqs = S.recipe_requests || [];
-  return `<div class="sheet-head"><div><h2>Brakuje przepisu?</h2><div class="sub" style="margin-top:4px">Wpisz danie, na które macie ochotę. Claude kilka razy dziennie przegląda prośby, szuka sprawdzonych przepisów i dopisuje 2–3 wersje do bazy. Zwykle trwa to do kilku godzin.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
-  <form id="f-ask" class="sec" style="gap:8px" novalidate><input class="input" id="ask-q" maxlength="80" placeholder="np. burrito, kurczak tikka masala" value="${esc(st.q || '')}" autocomplete="off" aria-label="Danie">
+  return `<div class="sheet-head"><div><h2>Brakuje przepisu?</h2><div class="sub" style="margin-top:4px">Wpisz, na co macie ochotę: obiad, śniadanie, ciasto, deser albo przekąskę. Claude kilka razy dziennie przegląda prośby, szuka sprawdzonych przepisów i dopisuje 2–3 wersje do bazy. Zwykle trwa to do kilku godzin.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-ask" class="sec" style="gap:8px" novalidate><input class="input" id="ask-q" maxlength="80" placeholder="np. burrito, sernik, owsianka" value="${esc(st.q || '')}" autocomplete="off" aria-label="Czego szukasz">
    <input class="input" id="ask-url" type="url" inputmode="url" maxlength="500" placeholder="albo wklej link do przepisu ze strony" autocomplete="off" aria-label="Link do przepisu">
-   <div class="sub">Z linkiem Claude przepisze dokładnie ten przepis (na 2 porcje, do mrożenia, jeśli się da) i doda link do oryginału. Nazwa dania jest wtedy nieobowiązkowa.</div>
+   <div class="sub">Z linkiem Claude przepisze dokładnie ten przepis (dania na 2 porcje, ciasta na całą formę) i doda link do oryginału. Nazwa jest wtedy nieobowiązkowa.</div>
    <button class="btn pri" type="submit">Poproś</button></form>
   <div class="sub">Dom może mieć naraz najwyżej 3 oczekujące prośby.</div>
   <div class="sec"><h4>Wasze prośby</h4>${reqs.length ? `<div class="grp">${reqs.map(r => { const [cls, lbl] = REQ_ST[r.status] || REQ_ST.czeka, got = (r.recipe_ids || []).filter(id => S.recipes[id]);
-    return `<div class="req"><div class="nm"><b>${esc(r.query)}</b><small>${esc(r.member || '')}${r.member ? ' · ' : ''}${new Date(r.created_at).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })}${r.note ? ' · ' + esc(r.note) : ''}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">link</a>` : ''}</small>${got.length ? `<div class="req-r">${got.map(id => `<button class="chip" data-act="open" data-id="${esc(id)}">${esc(S.recipes[id].name)}</button>`).join('')}</div>` : ''}</div><div class="req-s"><span class="pill ${cls}">${lbl}</span>${r.status === 'czeka' ? `<button class="btn sm ghost" data-act="req-del" data-id="${esc(r.id)}" aria-label="Usuń prośbę">Usuń</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="sub">Na razie nic. Prośby całego domu pojawią się tutaj.</div>'}</div>`;
+    return `<div class="req"><div class="nm"><b>${esc(r.query)}</b><small>${esc(r.member || '')}${r.member ? ' · ' : ''}${new Date(r.created_at).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })}${r.note ? ' · ' + esc(r.note) : ''}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">link</a>` : ''}</small>${got.length ? `<div class="req-r">${got.map(id => `<button class="chip" data-act="open" data-id="${esc(id)}">${esc(S.recipes[id].name)}</button>`).join('')}</div>` : ''}</div><div class="req-s"><span class="pill ${cls}">${lbl}</span>${r.status === 'czeka' ? `<button class="btn sm ghost" data-act="req-del" data-id="${esc(r.id)}" aria-label="Usuń prośbę">Usuń</button>` : ''}${r.status === 'blad' && !reqs.some(x => x !== r && ['czeka', 'w_trakcie'].includes(x.status) && x.query === r.query) ? `<button class="btn sm" data-act="req-retry" data-id="${esc(r.id)}">Spróbuj ponownie</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="sub">Na razie nic. Prośby całego domu pojawią się tutaj.</div>'}</div>`;
+}
+async function retryAsk(id) {
+  const r = (S.recipe_requests || []).find(x => x.id === id); if (!r) return;
+  if ((S.recipe_requests || []).filter(x => ['czeka', 'w_trakcie'].includes(x.status)).length >= 3) { toast('Dom ma już 3 oczekujące prośby. Poczekaj, aż któraś się skończy.'); return; }
+  if (!navigator.onLine) { toast('Prośbę wyślesz, gdy wróci internet.'); return; }
+  if (await w(() => db.from('recipe_requests').insert({ query: r.query, member: ui.member || null, ...(r.url ? { url: r.url } : {}) }), `Wysłano ponownie: ${r.query}`)) { ping(['recipe_requests']); await sync(); drawSheet(); }
 }
 async function sendAsk() {
   // baza przyjmuje 2–80 znaków, bez < > { } i znaków nowej linii
@@ -288,12 +304,13 @@ async function sendAsk() {
 let rObserver = null, rKey = '', rShown = 24;
 function renderRecipes() {
   const box = $('#rlist'); const all = activeRecipes();
-  $('#rcount').textContent = all.length ? `${all.length} dań · ${all.filter(r => r.freezer !== false).length} do mrożenia` : 'Przepisy na obiady';
+  $('#rcount').textContent = all.length ? `${all.length} przepisów · ${all.filter(r => r.freezer !== false).length} do mrożenia` : 'Przepisy';
   if (!all.length) { box.innerHTML = S.loaded.recipes ? `<div class="empty"><h3>Nie ma jeszcze przepisów</h3><div>Baza przepisów jeszcze się wczytuje. Zajrzyj za kilka minut.</div></div>` : `<div class="empty"><span class="spin"></span>Wczytuję przepisy…</div>`; return; }
   const q = ui.q.trim().toLowerCase(), week = Date.now() - 7 * 864e5;
   let list = all.map(r => ({ ...r, c: costOf(r), re: reactFor(r.id), isNew: ui.justAdded.has(r.id) || (S.hh[r.id]?.activated_at && new Date(S.hh[r.id].activated_at).getTime() > week) || (r.source === 'claude' && r.added_on && new Date(r.added_on).getTime() > week) }))
     .filter(r => {
-      if (ui.cat !== 'all' && r.category !== ui.cat) return false;
+      if (ui.meal !== 'all' && mealOf(r) !== ui.meal) return false;
+      if (ui.cat !== 'all' && (mealOf(r) !== 'obiad' || r.category !== ui.cat)) return false;
       if (ui.onlyFreezer && r.freezer === false) return false;
       if (q) { const hay = (r.name + ' ' + (r.ingredients || []).map(i => S.products[i.pid]?.name || '').join(' ')).toLowerCase(); if (!hay.includes(q)) return false; }
       if (ui.filter === 'fav') return r.re.like.includes(ui.member);
@@ -310,7 +327,7 @@ function renderRecipes() {
     const best = SK.filter(s => !r.c.miss[s]).sort((a, b) => r.c.tot[a] - r.c.tot[b])[0];
     const nPromo = new Set(r.c.promos.map(x => x.pid)).size, liked = r.re.like.includes(ui.member);
     return `<div class="card" role="button" tabindex="0" data-act="open" data-id="${esc(r.id)}">
-      <span class="tape">${esc(CATN[r.category] || r.category)} · ${r.freezer === false ? 'na bieżąco' : `mroź do ${r.freeze_months || 3} mies.`}</span>
+      <span class="tape">${esc(recipeLabel(r))} · ${r.freezer === false ? 'na bieżąco' : `mroź do ${r.freeze_months || 3} mies.`}</span>
       <button class="heart ${liked ? 'on' : ''}" data-act="like" data-id="${esc(r.id)}" aria-label="Ulubione">${liked ? HEART : HEART_O}</button>
       <h3 style="padding-right:30px">${esc(r.name)}</h3>
       <div class="meta">${r.isNew ? '<span class="pill new">Nowe</span>' : ''}${nPromo ? `<span class="pill promo">${nPromo} w promocji</span>` : ''}${r.re.want.length ? `<span class="pill want">Zróbmy to ${faces(r.re.want)}</span>` : ''}${r.re.like.length ? `<span class="pill muted">♥ ${faces(r.re.like)}</span>` : ''}<span>${r.minutes || '?'} min · z: ${esc(r.sides || 'dowolne dodatki')}</span></div>
@@ -318,7 +335,7 @@ function renderRecipes() {
     </div>`;
   };
   // przy odświeżeniu danych zostaje tyle kart, ile było widać; nowy filtr lub wyszukiwanie zaczyna od 24
-  const fkey = [ui.cat, ui.filter, ui.onlyFreezer, ui.q].join('|'); if (fkey !== rKey) { rKey = fkey; rShown = 24; }
+  const fkey = [ui.meal, ui.cat, ui.filter, ui.onlyFreezer, ui.q].join('|'); if (fkey !== rKey) { rKey = fkey; rShown = 24; }
   let shown = Math.min(list.length, Math.max(24, rShown));
   const more = () => list.length > shown ? `<div class="rmore" id="rmore"><span class="spin"></span> Wczytuję kolejne przepisy…</div>` : (ui.q ? `<div class="empty" style="margin-top:12px"><div>Szukasz innej wersji? Claude dopisze kilka przepisów na „${esc(ui.q)}”.</div><button class="btn sm" data-act="ask" data-q="${esc(ui.q)}">Poproś o więcej</button></div>` : '');
   box.innerHTML = deal + '<div class="cards">' + list.slice(0, shown).map(card).join('') + '</div>' + more();
@@ -331,7 +348,7 @@ function renderRecipes() {
 
 function recipeSheet() {
   const r = S.recipes[ui.sheet.id]; if (!r) return closeSheet();
-  return `<div class="sheet-head"><div><h2>${esc(r.name)}</h2><div class="meta" style="margin-top:6px"><span>${esc(CATN[r.category] || '')}</span><span>${r.minutes || '?'} min</span><span>${r.freezer === false ? 'najlepsze na świeżo' : `mrożenie do ${r.freeze_months || 3} mies.`}</span><span>z: ${esc(r.sides || 'dowolne dodatki')}</span></div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  return `<div class="sheet-head"><div><h2>${esc(r.name)}</h2><div class="meta" style="margin-top:6px"><span>${esc(recipeLabel(r))}</span><span>${r.minutes || '?'} min</span><span>${r.freezer === false ? 'najlepsze na świeżo' : `mrożenie do ${r.freeze_months || 3} mies.`}</span><span>z: ${esc(r.sides || 'dowolne dodatki')}</span></div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   ${r.inspired_by ? `<div class="sub">Inspiracja: ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(r.inspired_by)} ↗</a>` : esc(r.inspired_by)}</div>` : ''}
   <div id="rd-react"></div>
   <div class="sec"><h4>Ile porcji robisz?</h4><div class="stepper"><div class="n"><button data-act="pdec" aria-label="Mniej">−</button><input id="rd-n" type="number" inputmode="numeric" min="1" max="40" value="${ui.portions}"><button data-act="pinc" aria-label="Więcej">+</button></div>
@@ -427,7 +444,7 @@ function renderToday() {
   if (fs.length) {
     const lim = f => (S.recipes[f.recipe_id]?.freeze_months || 3) * 30, soon = fs.filter(f => daysSince(f.frozen_on) > lim(f) - 14);
     const totalP = fs.reduce((t, f) => t + (f.portions || 0), 0);
-    out += `<div class="dcard"><h3>Zamrażarka <button class="btn sm" data-act="go" data-k="zamrazarka">Otwórz</button></h3><div class="sub">${num(totalP / 2, 0)} obiadów dla 2 osób w ${fs.length} pudełkach</div>${(soon.length ? soon : fs.slice(0, 2)).slice(0, 3).map(f => `<div class="row-i"><span>${esc(f.name)}<small>${soon.includes(f) ? 'zjedz wkrótce' : 'najstarsze'} · ${f.portions} porcji</small></span></div>`).join('')}</div>`;
+    out += `<div class="dcard"><h3>Zamrażarka <button class="btn sm" data-act="go" data-k="zamrazarka">Otwórz</button></h3><div class="sub">${num(totalP / 2, 0)} ${(n => n === 1 ? 'posiłek' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'posiłki' : 'posiłków')(Math.round(totalP / 2))} dla 2 osób w ${fs.length} pudełkach</div>${(soon.length ? soon : fs.slice(0, 2)).slice(0, 3).map(f => `<div class="row-i"><span>${esc(f.name)}<small>${soon.includes(f) ? 'zjedz wkrótce' : 'najstarsze'} · ${f.portions} porcji</small></span></div>`).join('')}</div>`;
   }
   // promocje
   const deals = weekDeals(4);
@@ -493,7 +510,7 @@ function renderTasks() {
   if (ui.tlist && ui.tlist !== '__none' && !lists.some(l => l.id === ui.tlist)) ui.tlist = null;
   const all = (S.hh_tasks || []).filter(taskOpen), t0 = today();
   const late = all.filter(t => t.due && t.due < t0).length, mine = all.filter(t => t.assignee === house?.member_id && t.due && t.due <= t0).length;
-  $('#tsub').textContent = all.length ? `${all.length} otwartych${late ? ` · ${late} zaległych` : ''}${mine ? ` · ${mine} Twoich na dziś` : ''}` : 'Obowiązki domowe całego domu';
+  $('#tsub').textContent = all.length ? `${nOpen(all.length, 'otwarte', 'otwarte', 'otwartych')}${late ? ` · ${nOpen(late, 'zaległe', 'zaległe', 'zaległych')}` : ''}${mine ? ` · ${mine} Twoich na dziś` : ''}` : 'Obowiązki domowe całego domu';
   const F = [['moje', 'Moje i wspólne'], ['wszystkie', 'Wszystkie'], ['zalegle', 'Zaległe'], ['done', 'Zrobione']];
   $('#tfilters').innerHTML = F.map(([k, n]) => `<button class="chip" data-act="tfilter" data-k="${k}" aria-pressed="${ui.tfilter === k}">${n}</button>`).join('');
   // listy: bez wybranej – kafelki list (menu); w liście – wyraźny powrót do wszystkich list
@@ -609,7 +626,7 @@ function tlistSheet() {
   const lists = S.hh_task_lists || [];
   return `<div class="sheet-head"><div><h2>Listy zadań</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   <form id="f-tlist" class="row" style="flex-wrap:nowrap"><input class="input" id="tl-name" maxlength="60" placeholder="Nowa lista, np. Ogród, Auto" autocomplete="off"><button class="btn pri" type="submit">Dodaj</button></form>
-  ${lists.length ? `<div class="sec"><h4>Wasze listy</h4><div class="grp">${lists.map(l => `<div class="item"><span></span><div class="nm"><b>${esc(l.name)}</b><small>${(S.hh_tasks || []).filter(t => t.list_id === l.id && taskOpen(t)).length} otwartych zadań</small></div><div class="pr"><button class="btn sm ghost" data-act="tlist-del" data-id="${esc(l.id)}">Usuń</button></div></div>`).join('')}</div></div>` : ''}
+  ${lists.length ? `<div class="sec"><h4>Wasze listy</h4><div class="grp">${lists.map(l => `<div class="item"><span></span><div class="nm"><b>${esc(l.name)}</b><small>${nOpen((S.hh_tasks || []).filter(t => t.list_id === l.id && taskOpen(t)).length, 'otwarte', 'otwarte', 'otwartych')}</small></div><div class="pr"><button class="btn sm ghost" data-act="tlist-del" data-id="${esc(l.id)}">Usuń</button></div></div>`).join('')}</div></div>` : ''}
   <div class="sec"><h4>Gotowe listy</h4><div class="tpl">${TEMPLATES.map((tp, i) => `<button class="btn" data-act="tpl" data-i="${i}">${esc(tp.name)} <span class="sub">· ${tp.tasks.map(x => x[0]).slice(0, 3).join(', ')}…</span></button>`).join('')}</div></div>`;
 }
 function pasteSheet() {
@@ -720,8 +737,8 @@ function renderFreezer() {
   const box = $('#flist'); const fs = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''));
   const soonN = fs.filter(f => daysSince(f.frozen_on) > (S.recipes[f.recipe_id]?.freeze_months || 3) * 30 - 14).length;
   const totalP = fs.reduce((t, f) => t + (f.portions || 0), 0);
-  $('#fstats').innerHTML = fs.length ? `<div class="tile"><b class="num">${num(totalP / 2, 0)}</b><span>obiadów</span></div><div class="tile"><b class="num">${fs.length}</b><span>${fs.length === 1 ? 'pudełko' : 'pudełek'}</span></div><div class="tile ${soonN ? 'hot' : ''}"><b class="num">${soonN}</b><span>zjeść wkrótce</span></div>` : '';
-  $('#fsub').textContent = fs.length ? `Starczy na ok. ${num(totalP / 2, 0)} ${totalP / 2 >= 5 ? 'obiadów' : 'obiady'} dla 2 osób` : 'Najstarsze pudełka na górze';
+  $('#fstats').innerHTML = fs.length ? `<div class="tile"><b class="num">${num(totalP / 2, 0)}</b><span>posiłków</span></div><div class="tile"><b class="num">${fs.length}</b><span>${fs.length === 1 ? 'pudełko' : 'pudełek'}</span></div><div class="tile ${soonN ? 'hot' : ''}"><b class="num">${soonN}</b><span>zjeść wkrótce</span></div>` : '';
+  $('#fsub').textContent = fs.length ? `Starczy na ok. ${num(totalP / 2, 0)} ${(n => n === 1 ? 'posiłek' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'posiłki' : 'posiłków')(Math.round(totalP / 2))} dla 2 osób` : 'Najstarsze pudełka na górze';
   if (!fs.length) { box.innerHTML = `<div class="empty"><h3>Zamrażarka jest pusta</h3><div>Po ugotowaniu otwórz przepis i wybierz „Ugotowane → do zamrażarki”. Zobaczysz tu, ile porcji zostało i co zjeść najpierw.</div></div>`; return; }
   const total = fs.reduce((t, f) => t + (f.portions || 0), 0);
   box.innerHTML = `<div class="sub">Najstarsze na górze · razem ${total} porcji</div>` + fs.map(f => {
@@ -752,7 +769,7 @@ function renderPlan() {
   $('#plweek').textContent = ui.planWeek ? `${dPL(days[0])} – ${dPL(days[6])}` : 'Najbliższe 7 dni';
   const toShop = ms.filter(m => days.includes(m.day) && m.recipe_id && !m.done && m.day >= t0 && !S.list_items.some(i => i.batch === 'plan-' + m.id)).length;
   const planned = ms.filter(m => days.includes(m.day)).length;
-  $('#plsub').textContent = planned ? `${planned} ${planned === 1 ? 'danie' : planned < 5 ? 'dania' : 'dań'} w planie${toShop ? ` · ${toShop} bez zakupów` : ''}` : 'Zaplanuj obiady z zamrażarki albo z przepisów';
+  $('#plsub').textContent = planned ? `${nOpen(planned, 'danie', 'dania', 'dań')} w planie${toShop ? ` · ${toShop} bez zakupów` : ''}` : 'Zaplanuj obiady z zamrażarki albo z przepisów';
   $('#pllist').innerHTML = days.map(d => {
     const dm = ms.filter(m => m.day === d).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
     return `<div class="pday ${d === t0 ? 'today' : ''} ${d < t0 ? 'past' : ''}"><h3>${esc(L.dayLabel(d, t0))}<button class="btn sm" data-act="meal-add" data-k="${d}">+ Dodaj</button></h3>${dm.map(mealRow).join('') || '<div class="sub">Nic nie zaplanowano</div>'}</div>`;
@@ -1085,6 +1102,8 @@ async function fbAnswer(id, status, reply) {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-07T13:40', ic: 'book', t: 'Przepisy nie tylko na obiad', x: 'Poproś też o śniadanie, ciasto, deser albo przekąskę. W Przepisach wybierzesz rodzaj posiłku i typ obiadu z listy.', go: 'przepisy' },
+  { d: '2026-12-07T13:40', ic: 'book', t: 'Ponów prośbę o przepis', x: 'Prośba, która się nie udała, ma teraz przycisk „Spróbuj ponownie”.', go: '@ask' },
   { d: '2026-12-06T18:55', ic: 'tasks', t: 'Zmiana nazwy i usuwanie list', x: 'W otwartej liście zadań stuknij „Edytuj”, żeby zmienić jej nazwę albo ją usunąć.', go: 'zadania' },
   { d: '2026-12-06T18:50', ic: 'tasks', t: 'Listy zadań jak w Notatkach', x: 'Zadania otwierają się kafelkami list. W liście wracasz przyciskiem „‹ Wszystkie listy” albo ponownym stuknięciem zakładki Zadania.', go: 'zadania' },
   { d: '2026-12-06T18:05', ic: 'spark', t: 'Ostatnie zmiany', x: 'Nowości z ostatniego tygodnia znajdziesz w Więcej → Ostatnie zmiany. Po każdej aktualizacji pokażę, co się zmieniło.', go: '@news' },
@@ -1358,17 +1377,17 @@ function whoSheet() {
   const st = ui.sheet;
   return `<div class="sheet-head"><div><h2>${esc(house.name)}</h2><div class="sub" style="margin-top:4px">Ustawienia domu i zaproszenia</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   ${membersHtml(st)}
-  <div class="sec"><h4>Zaproś domownika</h4><div class="box sub">Wyślij link osobie, z którą dzielisz kuchnię. Zobaczy Waszą listę zakupów, zamrażarkę i ulubione. Każdy link jest nowy i ważny 14 dni. Znajomemu z innego domu wyślij zwykły adres aplikacji, żeby założył własny dom.</div>
+  <div class="sec"><h4>Zaproś domownika</h4><div class="box sub">Wyślij link osobie, z którą dzielisz dom. Zobaczy Wasze zakupy, zadania, zapasy, plan obiadów, zamrażarkę i tablicę domu. Każdy link jest nowy i ważny 14 dni. Znajomemu z innego domu wyślij zwykły adres aplikacji, żeby założył własny dom.</div>
    <div class="row"><button class="btn pri" type="button" data-act="invite" style="flex:1">Wyślij zaproszenie</button><button class="btn" type="button" data-act="share-app">Adres dla znajomego</button></div></div>
   <form id="f-who" class="sec" style="gap:12px"><h4>Ty i Twój dom</h4>
    <div class="field"><label for="w-name">Twoje imię (widoczne dla domowników)</label><input class="input" id="w-name" value="${esc(ui.member)}" autocomplete="given-name" maxlength="40"></div>
    <div class="field"><label for="w-house">Nazwa domu</label><input class="input" id="w-house" value="${esc(house.name)}" maxlength="60"></div>
    <button class="btn pri" type="submit">Zapisz</button></form>
   ${knownHtml(house.key, 'who')}
-  <div class="sec"><h4>Dane domu</h4><div class="box sub">Kopia listy zakupów, zamrażarki, paragonów, cen i ustawień domu w pliku JSON.</div>
+  <div class="sec"><h4>Dane domu</h4><div class="box sub">Kopia zakupów, zadań, zapasów, planu obiadów, tablicy domu, zamrażarki, paragonów, cen i ustawień domu w pliku JSON.</div>
    <button class="btn ghost" type="button" data-act="export" style="align-self:flex-start">Pobierz dane domu</button></div>
   <div class="sec"><h4>Ten telefon</h4>${st.confirmLeave ? `<div class="banner">Ten telefon przestanie widzieć dane domu. Wrócisz do niego tylko z linkiem zaproszenia od domownika.${pendingOps.some(o => o.key === house.key) ? ' Uwaga: część zmian nie została jeszcze wysłana i przepadnie.' : ''}</div><div class="row"><button class="btn danger" type="button" data-act="leave">Tak, opuść dom</button><button class="btn" type="button" data-act="cancel-leave">Anuluj</button></div>` : `<button class="btn ghost danger" type="button" data-act="ask-leave">Opuść dom na tym telefonie</button>`}</div>
-  <div class="sec"><h4>Usunięcie domu</h4>${st.confirmDelete ? `<div class="banner">Z serwera znikną lista zakupów, zamrażarka, paragony, ceny, prośby i ustawienia domu, a wszyscy domownicy stracą do niego dostęp. Tego nie da się cofnąć.</div><div class="row"><button class="btn danger" type="button" data-act="delete-house">Tak, usuń dom i dane</button><button class="btn" type="button" data-act="cancel-delete">Anuluj</button></div>` : `<button class="btn ghost danger" type="button" data-act="ask-delete" style="align-self:flex-start">Usuń dom i wszystkie jego dane</button>`}</div>`;
+  <div class="sec"><h4>Usunięcie domu</h4>${st.confirmDelete ? `<div class="banner">Z serwera znikną zakupy, zadania, zapasy, plan obiadów, tablica domu, zamrażarka, paragony, ceny, prośby, powiadomienia i ustawienia domu, a wszyscy domownicy stracą do niego dostęp. Tego nie da się cofnąć.</div><div class="row"><button class="btn danger" type="button" data-act="delete-house">Tak, usuń dom i dane</button><button class="btn" type="button" data-act="cancel-delete">Anuluj</button></div>` : `<button class="btn ghost danger" type="button" data-act="ask-delete" style="align-self:flex-start">Usuń dom i wszystkie jego dane</button>`}</div>`;
 }
 /* domy zapamiętane na tym telefonie (zaproszenie do innego domu nie kasuje poprzedniego) */
 const knownHouses = () => (lsGet('houses', []) || []).filter(h => keyFrom(h?.key));
@@ -1446,6 +1465,7 @@ document.addEventListener('click', async e => {
     case 'close': closeSheet(); break;
     case 'push': openPush(); break;
     case 'news': showNews(true); break;
+    case 'req-retry': retryAsk(d.id); break;
     case 'feedback': openFb(); break;
     case 'fb-kind': ui.sheet.body = $('#fb-body')?.value; ui.sheet.diag = $('#fb-diag')?.checked; ui.sheet.kind = d.k; drawSheet(); break;
     case 'fbadmin': openFbAdmin(); break;
@@ -1454,7 +1474,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1546,7 +1566,7 @@ document.addEventListener('click', async e => {
     case 'save-receipt': saveReceipt(); break;
     case 'whoami': ui.sheet = { type: 'who' }; drawSheet(); refreshMembers(); break;
     case 'invite': busy(t, async () => { const u = await inviteUrl(); if (u) await shareLink(u, `Dołącz do domu „${house.name}” w aplikacji Domownik`); }); break;
-    case 'share-app': shareLink(appUrl(), 'Domownik: wspólna lista zakupów z cenami z gazetek'); break;
+    case 'share-app': shareLink(appUrl(), 'Domownik: zakupy z cenami z gazetek, obowiązki i kuchnia w jednym miejscu'); break;
     case 'ask-leave': ui.sheet.confirmLeave = true; drawSheet(); break;
     case 'ask-leave-lost': ui.sheet = { type: 'who', confirmLeave: true }; drawSheet(); break;
     case 'cancel-leave': ui.sheet.confirmLeave = false; drawSheet(); break;
@@ -1600,6 +1620,8 @@ document.addEventListener('submit', async e => {
   else if (id === 'f-join') joinHouse();
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'r-meal') { ui.meal = e.target.value; lsSet('meal', ui.meal); if (ui.meal !== 'all' && ui.meal !== 'obiad') { ui.cat = 'all'; lsSet('cat', 'all'); } renderCats(); renderRecipes(); return; }
+  if (e.target.id === 'r-cat') { ui.cat = e.target.value; lsSet('cat', ui.cat); renderCats(); renderRecipes(); return; }
   if (e.target.id === 'pu-hour') { pushSet({ hour: +e.target.value }); return; }
   if (e.target.classList?.contains('pu-k')) { pushSet({ [e.target.dataset.k]: e.target.checked }); return; }
  if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
