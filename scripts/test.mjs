@@ -222,5 +222,14 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(Math.round(r.items.reduce((a, i) => a + i.total, 0) * 100) / 100, r.total, 'paragon: suma pozycji = kwota');
 }
 
+// ---------- paragon: OCR bez przecinków w kwotach (tekst syntetyczny) ----------
+{
+  eq(R.fixOcrLine('Herbata czarna c 2x 459 918'), 'Herbata czarna c 2 x 4,59 9,18', 'OCR: brakujące przecinki w cenie i wartości');
+  eq(R.fixOcrLine('Banany luz C 0,850x — 5,99 5,09'), 'Banany luz C 0,850 x 5,99 5,09', 'OCR: kreska między ilością a ceną');
+  eq(R.fixOcrLine('Sok jabłkowy 2x 450 1234'), 'Sok jabłkowy 2x 450 1234', 'OCR: bez poprawki, gdy ilość × cena ≠ wartość');
+  const r = R.parseReceipt(['Herbata czarna c 2x 459 918', 'Opust -1.18', '800', 'Kasza gryczana c 1x 399 3,99', 'Suma PLN 11,99'].join('\n'), '2026-12-07');
+  eq(r.items.map(i => i.total).join(' '), '8 3.99', 'OCR: pozycje z kwotami bez przecinków i rabatem');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 

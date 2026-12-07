@@ -50,10 +50,21 @@ export function findTotal(lines) {
 // Rozbiór tekstu paragonu na pozycje. Obsługuje:
 //   „Mleko UHT 1L  2 x3,49  6,98C”, „Banany luz 0,756 x4,99 3,77C”,
 //   nazwę w jednej linii i „1 x5,99 5,99C” w następnej, rabaty „Rabat -1,00” pod pozycją.
+// OCR gubi przecinki w kwotach („2x 529 1058” zamiast „2x 5,29 10,58”) i wstawia kreski („0,130x — 9,99”).
+// Przy wzorze „ilość x cena wartość” dopisujemy przecinek przed dwiema ostatnimi cyframi, gdy ilość × cena = wartość.
+const QTY_LOOSE = /(\d{1,3}(?:[,.]\d{1,3})?)\s*(szt\.?|kg|op\.?)?\s*[x×*]\s*[—–-]?\s*(\d{1,4}(?:[,.]\d{2})?)\s+(-?\d{1,5}(?:[,.]\d{2})?)(\s*[a-gA-G]?\s*\*?\s*)$/;
+export function fixOcrLine(line) {
+  const m = line.match(QTY_LOOSE); if (!m) return line;
+  const money = v => /[,.]\d{2}$/.test(v) ? v.replace('.', ',') : v.length >= 3 ? v.slice(0, -2) + ',' + v.slice(-2) : null;
+  const price = money(m[3]), value = money(m[4]); if (!price || !value) return line;
+  const q = num(m[1]), p = num(price), v = num(value);
+  if (!(q > 0 && p > 0) || Math.abs(q * p - v) > Math.max(0.02, v * 0.01)) return line;
+  return line.slice(0, m.index) + `${m[1]}${m[2] ? ' ' + m[2] : ''} x ${price} ${value}${m[5]}`;
+}
 export function parseItems(lines) {
   const items = []; let pending = null, started = false, discNext = false;
   for (const raw of lines) {
-    let line = raw.replace(/\s+/g, ' ').trim(); if (!line) continue;
+    let line = fixOcrLine(raw.replace(/\s+/g, ' ').trim()); if (!line) continue;
     if (items.length && /^-?\d{1,4}[,.]\d{2}\s+[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}/.test(line)) line = line.replace(/^-?\d{1,4}[,.]\d{2}\s+/, '');
     const t = norm(line);
     if (started && /^(suma|razem|sprzedaz opodatk|ptu|do zaplaty|podsumowanie)/.test(t)) break;
