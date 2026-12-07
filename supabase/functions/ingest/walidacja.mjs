@@ -4,6 +4,8 @@
 // Czysty JavaScript bez zależności: działa w Node i w Deno.
 
 export const CATEGORIES = ['drob', 'mielone', 'wieprzowina', 'wolowina', 'zupy', 'wege', 'makaron'];
+// rodzaj posiłku; kategoria (główny składnik) zostaje też dla śniadań, deserów i przekąsek (np. ciasto → wege)
+export const MEALS = ['obiad', 'sniadanie', 'deser', 'przekaska'];
 export const PRODUCT_UNITS = ['kg', 'l', 'szt', 'pęczek', 'łyżka'];
 export const INGREDIENT_UNITS = ['g', 'ml', 'kg', 'l', 'szt', 'pęczek', 'łyżka', 'łyżeczka', 'ząbek'];
 export const STORES = ['b', 'l', 'k'];
@@ -58,6 +60,7 @@ export function recipeErrors(r) {
   if (typeof r.id !== 'string' || !RECIPE_ID.test(r.id)) at('id tylko z małych liter, cyfr i -');
   if (!textOk(r.name, { min: 2, max: 200, required: true })) at('nazwa: 2–200 znaków, bez < i >');
   if (!CATEGORIES.includes(r.category)) at(`kategoria musi być jedną z: ${CATEGORIES.join(', ')}`);
+  if (r.meal !== undefined && !MEALS.includes(r.meal)) at(`meal (rodzaj posiłku) musi być jednym z: ${MEALS.join(', ')}`);
   if (r.base !== undefined && num(r.base, 1, 20) === null) at('base: liczba porcji 1–20');
   if (r.minutes !== undefined && r.minutes !== null && num(r.minutes, 1, 1440) === null) at('minutes: 1–1440');
   if (r.freeze_months !== undefined && r.freeze_months !== null && num(r.freeze_months, 0, 24) === null) at('freeze_months: 0–24');
@@ -132,7 +135,7 @@ export function checkCatalog(kat) {
     if (e.length) { errors.push(...e.map(m => `przepis ${String(r?.id).slice(0, 120)}: ${m}`)); continue; }
     rids.add(r.id);
     recipes.push({
-      id: r.id, name: r.name.trim(), category: r.category, base: num(r.base, 1, 20) ?? 2, minutes: num(r.minutes, 1, 1440),
+      id: r.id, name: r.name.trim(), category: r.category, meal: MEALS.includes(r.meal) ? r.meal : 'obiad', base: num(r.base, 1, 20) ?? 2, minutes: num(r.minutes, 1, 1440),
       freeze_months: num(r.freeze_months, 0, 24) ?? 3, sides: r.sides ?? '', thaw: r.thaw ?? '',
       ingredients: r.ingredients.map(i => ({ pid: i.pid, amt: i.amt, unit: i.unit })), steps: r.steps,
       source: r.source === 'claude' ? 'claude' : 'seed', default_active: r.default_active !== false,
