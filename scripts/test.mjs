@@ -203,5 +203,14 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(L.factor('szklanka', { unit: 'kg' }), null, 'miary: bez przelicznika produktu sypkiego – brak (walidator to wyłapie)');
 }
 
+// ---------- paragon: opusty i rabaty w różnych układach (tekst syntetyczny) ----------
+{
+  const r = R.parseReceipt(['SKLEP', 'Mandarynki luz C 1,234 x6,99 8,63', 'Opust -2,47', '6,16', 'Papier toaletowy C 1 x14,99 14,99', 'Opust', '-5,00', '9,99',
+    'Makaron udon C 2 x5,99 11,98', '-3,00', 'Mleko C 1 x3,49 3,49', 'SUMA PLN 28,62'].join('\n'), '2026-12-07');
+  eq(r.items.map(i => i.total).join(' '), '6.16 9.99 8.98 3.49', 'paragon: opust w linii, w następnej linii i sama ujemna kwota');
+  eq(r.items[1].discount, 5, 'paragon: rabat zapisany przy pozycji');
+  eq(Math.round(r.items.reduce((a, i) => a + i.total, 0) * 100) / 100, r.total, 'paragon: suma pozycji po rabatach = kwota do zapłaty');
+}
+
 if (fails) { console.log(fails, 'błędów'); process.exit(1); } else console.log('Wszystkie testy przeszły.');
 

@@ -34,7 +34,7 @@ export function findDate(text, todayIso) {
 const AMOUNT = /(-?\d{1,4}[,.]\s?\d{2})\s*(?:zl|pln)?\s*[a-g]?\s*\*?\s*$/;
 const QTY = /(\d{1,3}(?:[,.]\d{1,3})?)\s*(szt\.?|kg|op\.?)?\s*[x×*]\s*(\d{1,4}[,.]\d{2})(?:\s*(?:zl|pln)?(?:\s*\/\s*(?:kg|szt\.?))?)?/;
 const JUNK = /paragon|niefiskaln|\bnip\b|kasa\b|kasjer|sprzedaz opodatk|\bptu\b|\bvat\b|reszta|gotowk|karta\b|karty|platnosc|zaplacono|nr sys|nr transakcji|terminal|\bwww\.|\btel\b|\bbdo\b|numer|transakcj|^\s*data\b|godz|\bul\.|sklep nr|kod pocztowy|podsumowanie|zaplac|wydano|kwota|\bsuma\b|razem|do zaplaty|lacznie|sprzedaz|e-paragon|faktur|dziekujemy|zapraszamy|oszczedzasz|zaoszczedz|punkty|\bpkt\b/;
-const DISCOUNT = /rabat|upust|obnizk|promocj|kupon|znizk|taniej|lidl plus|moja biedronka|kaufland card|okazj|gratis/;
+const DISCOUNT = /rabat|upust|opust|obnizk|promocj|kupon|znizk|taniej|lidl plus|moja biedronka|kaufland card|okazj|gratis/;
 const TOTAL = /\b(suma|razem|do zaplaty|lacznie|zaplacono|kwota)\b/;
 
 export function findTotal(lines) {
@@ -51,19 +51,28 @@ export function findTotal(lines) {
 //   „Mleko UHT 1L  2 x3,49  6,98C”, „Banany luz 0,756 x4,99 3,77C”,
 //   nazwę w jednej linii i „1 x5,99 5,99C” w następnej, rabaty „Rabat -1,00” pod pozycją.
 export function parseItems(lines) {
-  const items = []; let pending = null, started = false;
+  const items = []; let pending = null, started = false, discNext = false;
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, ' ').trim(); if (!line) continue;
     const t = norm(line);
     if (started && /^(suma|razem|sprzedaz opodatk|ptu|do zaplaty|podsumowanie)/.test(t)) break;
     const am = t.match(AMOUNT), q = t.match(QTY);
     const letters = (t.replace(QTY, ' ').replace(AMOUNT, ' ').match(/[a-z]{2,}/g) || []).filter(w => !/^(szt|kg|zl|pln|op|x)$/.test(w));
-    // rabat pod pozycją
+    // rabat pod pozycją: „Rabat -1,00”, „Opust -2,47”
     if (am && DISCOUNT.test(t) && items.length) {
       const v = Math.abs(num(am[1])); const last = items[items.length - 1];
-      if (v > 0 && v < last.total + 0.001 && (num(am[1]) < 0 || /-\s*\d/.test(line) || /rabat|upust|obnizk|kupon|znizk/.test(t))) { last.discount = r2(last.discount + v); last.total = r2(last.total - v); }
-      pending = null; continue;
+      if (v > 0 && v < last.total + 0.001 && (num(am[1]) < 0 || /-\s*\d/.test(line) || /rabat|upust|opust|obnizk|kupon|znizk/.test(t))) { last.discount = r2(last.discount + v); last.total = r2(last.total - v); }
+      pending = null; discNext = false; continue;
     }
+    // sam napis rabatu, kwota w następnej linii (kolumny rozdzielone przy odczycie)
+    if (!am && !q && DISCOUNT.test(t) && items.length && letters.length <= 4) { discNext = true; pending = null; continue; }
+    // sama kwota bez nazwy: ujemna albo po napisie rabatu = rabat ostatniej pozycji; dodatnia = cena po rabacie (pomijamy)
+    if (am && !q && !letters.length && items.length) {
+      const v = num(am[1]), last = items[items.length - 1];
+      if ((v < 0 || /^-\s*\d/.test(line) || discNext) && Math.abs(v) > 0 && Math.abs(v) < last.total + 0.001) { last.discount = r2(last.discount + Math.abs(v)); last.total = r2(last.total - Math.abs(v)); }
+      discNext = false; continue;
+    }
+    discNext = false;
     if (JUNK.test(t) && !q) { pending = null; continue; }
     // sama ilość i cena (nazwa była wyżej)
     if (q && !letters.length) {

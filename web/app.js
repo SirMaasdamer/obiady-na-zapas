@@ -1402,6 +1402,7 @@ function importSheet() {
   }).join('')}</div>
   <button class="btn sm ghost" data-act="ri-add" style="align-self:flex-start">+ Dodaj pozycję</button>
   <button class="btn pri" data-act="save-receipt">Zapisz paragon</button>${st.inboxId ? `<button class="btn ghost danger sm" data-act="inbox-drop" style="align-self:flex-start">Odrzuć (nie zapisuj)</button>` : ''}
+  ${st.text ? `<button class="btn ghost sm" data-act="rtext-send" style="align-self:flex-start">Źle odczytany? Wyślij odczyt autorowi aplikacji</button>` : ''}
   <details><summary class="sub">Odczytany tekst</summary><pre class="sub" style="white-space:pre-wrap;font-size:11.5px">${esc(st.text || '')}</pre></details>`;
 }
 async function saveReceipt() {
@@ -1658,6 +1659,7 @@ document.addEventListener('click', async e => {
     case 'ri-add': readForm(); ui.sheet.draft.items.push({ name: '', qty: 1, weighed: false, unit_price: null, total: 0, discount: 0, category: 'Inne' }); drawSheet(); break;
     case 'save-receipt': saveReceipt(); break;
     case 'inbox-open': openInbox(); break;
+    case 'rtext-send': { const st = ui.sheet; if (!st?.text) break; write({ t: 'feedback', kind: 'insert', rows: [{ id: newId(), author: (ui.member || '').replace(/[<>{}]/g, '').slice(0, 40) || null, kind: 'blad', body: `Źle odczytany paragon (${RC.STORE_NAMES[st.draft?.store] || 'sklep?'}, ${st.source || ''}): suma pozycji nie zgadza się albo brakuje rabatów.`, diag: { ...fbDiag(), odczyt: st.text.slice(0, 2000), kwota: st.draft?.total ?? null } }] }, 'Dziękuję! Odczyt wysłany – poprawię rozpoznawanie.'); break; }
     case 'inbox-drop': { const id = ui.sheet?.inboxId; closeSheet(); if (id) { inboxDone(id); toast('Odrzucono plik ze skrótu'); } break; }
     case 'shortcut': openShortcut(); break;
     case 'sc-new': db.rpc('create_inbox_token').then(({ data, error }) => { if (error || !data) return toast('Nie udało się utworzyć linku'); ui.sheet = { type: 'shortcut', token: data, info: { created_at: new Date().toISOString() } }; drawSheet(); }); break;
