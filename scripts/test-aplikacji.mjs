@@ -444,6 +444,22 @@ SUMA PLN                    19,74</pre>`;
   await A.page.click('[data-act="inbox-open"]');
   await A.page.click('[data-act="inbox-drop"]');
   ok(await until(() => rowsOf('receipt_inbox', keyNow).length === 0), 'A: odrzucony plik usunięty ze skrzynki');
+  // Android: „Udostępnij” → Domownik (share_target) – plik idzie przez service worker prosto do odczytu w telefonie
+  const mf = await (await fetch(new URL('manifest.webmanifest', A.page.url()))).json();
+  ok(mf.share_target?.method === 'POST' && mf.share_target.params.files[0].accept.includes('application/pdf'), 'manifest: Domownik w menu „Udostępnij” (PDF i zdjęcia)');
+  ok(await until(() => A.page.evaluate(() => !!navigator.serviceWorker?.controller), 20000), 'A: service worker steruje stroną');
+  const nRec3 = rowsOf('receipts', keyNow).length, shPdf = await mkPdf('2026-11-03', '19,74');
+  await A.page.evaluate(b64 => {
+    const f = Object.assign(document.createElement('form'), { method: 'POST', action: 'udostepnij', enctype: 'multipart/form-data' });
+    const i = Object.assign(document.createElement('input'), { type: 'file', name: 'plik' }), dt = new DataTransfer();
+    dt.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'e-paragon.pdf', { type: 'application/pdf' })); i.files = dt.files;
+    f.append(i); document.body.append(f); f.submit();
+  }, shPdf.toString('base64'));
+  ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible(), 60000, 500), 'A: udostępniony e-paragon otwiera się od razu do zapisania');
+  ok(!/udostepnione/.test(A.page.url()) && /dom=/.test(A.page.url()), 'A: po udostępnieniu adres wraca do zwykłego (bez znacznika)');
+  ok(await A.page.evaluate(async () => (await (await caches.open('domownik-udostepnione')).keys()).length) === 0, 'A: udostępniony plik nie zostaje w pamięci telefonu');
+  await A.page.click('[data-act="save-receipt"]');
+  ok(await until(() => rowsOf('receipts', keyNow).length === nRec3 + 1 && rowsOf('receipts', keyNow).some(r => r.bought_on === '2026-11-03')), 'A: udostępniony paragon zapisany');
 
   /* 13. Ceny: pochodzenie ceny regularnej, ostrzeżenie o przebiegu, HTML z nazwy oferty nie jest wykonywany */
   await A.page.click('button.tab[data-tab="wiecej"]');

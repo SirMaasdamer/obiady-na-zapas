@@ -1204,6 +1204,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-08T16:00', ic: 'receipt', t: 'Android: paragon przez „Udostępnij”', x: 'Na Androidzie, w Domowniku dodanym do ekranu z Chrome, e-paragon z aplikacji sklepu udostępniasz prosto do Domownika – bez skrótów i kluczy.', go: 'wydatki' },
   { d: '2026-12-07T23:30', ic: 'receipt', t: 'Trafniejsze kategorie z paragonów', x: 'Sok z owocami to napój, rurki i herbatniki to słodycze, słoiki i pulpy to spiżarnia. Wyszukiwarka promocji szuka całych słów: „sok” nie znajdzie już Sokołowa.', go: 'wydatki' },
   { d: '2026-12-07T20:30', ic: 'book', t: 'Ciasta jak w oryginale', x: 'Ciasta, śniadania i przekąski pokazują ilości z przepisu – w szklankach i łyżeczkach, bez przeliczania porcji.', go: 'przepisy' },
   { d: '2026-12-07T19:30', ic: 'receipt', t: 'Paragony jednym stuknięciem', x: 'Skrót „Do Domownika” na iPhonie: e-paragon z aplikacji Biedronki albo Lidla udostępniasz do skrótu, a Domownik sam go zapisze.', go: '@shortcut' },
@@ -1326,12 +1327,15 @@ function renderSpend() {
     const mx = Math.max(...wk.map(x => x.v), 1), tdy = today(), cur = tdy.startsWith(ui.month) ? +tdy.slice(8, 10) : 0;
     $('#wchart').innerHTML = recs.length ? wk.map(x => `<div class="wk ${cur >= x.a && cur <= x.b ? 'now' : ''}"><small class="num">${x.v ? Math.round(x.v) + ' zł' : ''}</small><i style="height:${Math.max(4, Math.round(x.v / mx * 64))}px"></i><span>${x.a}–${x.b}</span></div>`).join('') : '';
     $('#wsub').textContent = recs.length ? `${monthName(ui.month)} · ${zl(spent)}` : 'Z paragonów Waszego domu'; }
-  let h = inboxCard() + `<div class="sc-row"><button class="btn sm" data-act="shortcut">Skrót „Do Domownika”</button><span class="sub">e-paragony jednym stuknięciem</span></div>` + `<div class="month"><button data-act="month" data-d="-1" aria-label="Poprzedni miesiąc">‹</button><b>${monthName(ui.month)}</b><button data-act="month" data-d="1" aria-label="Następny miesiąc">›</button></div>`;
+  const scRow = isAndroid
+    ? `<div class="sc-row"><span class="sub">E-paragon z aplikacji sklepu: „Udostępnij” → <b>Domownik</b>${isStandalone() ? '' : ' (działa, gdy Domownik jest dodany do ekranu głównego z Chrome)'}</span></div>`
+    : `<div class="sc-row"><button class="btn sm" data-act="shortcut">Skrót „Do Domownika”</button><span class="sub">e-paragony jednym stuknięciem</span></div>`;
+  let h = inboxCard() + scRow + `<div class="month"><button data-act="month" data-d="-1" aria-label="Poprzedni miesiąc">‹</button><b>${monthName(ui.month)}</b><button data-act="month" data-d="1" aria-label="Następny miesiąc">›</button></div>`;
   const pct = budget ? spent / budget : 0;
   h += `<div class="budget"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="big num">${zl(spent)}</span><button class="btn sm" data-act="budget">${budget ? 'Budżet ' + zs(budget) + ' zł' : 'Ustaw budżet'}</button></div>
     ${budget ? `<div class="meter ${pct > 1 ? 'over' : pct > 0.85 ? 'warn' : ''}"><i style="width:${Math.min(100, pct * 100)}%"></i></div><div class="sub">${pct > 1 ? `Budżet przekroczony o ${zl(spent - budget)}` : `Zostało ${zl(budget - spent)}`} · ${paragonow(recs.length)}</div>` : `<div class="sub">${paragonow(recs.length)} w tym miesiącu</div>`}</div>`;
   if (!S.receipts.length) {
-    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><div>Najprościej przez skrót „Do Domownika” (przycisk wyżej): w aplikacji Biedronki albo Lidla otwórz e-paragon i udostępnij go do skrótu. Możesz też zrobić zrzut ekranu e-paragonu. Długi paragon możesz uchwycić w kilku zrzutach. Możesz też zapisać paragon jako PDF albo sfotografować papierowy.</div><label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Dodany tutaj paragon odczytuje telefon, bez wysyłania pliku. Pliki ze skrótu czekają w skrzynce Waszego domu tylko do odczytu, potem są usuwane.</div></div>`;
+    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><div>${isAndroid ? 'Najprościej z aplikacji Biedronki albo Lidla: otwórz e-paragon, stuknij „Udostępnij” i wybierz Domownika.' : 'Najprościej przez skrót „Do Domownika” (przycisk wyżej): w aplikacji Biedronki albo Lidla otwórz e-paragon i udostępnij go do skrótu.'} Możesz też zrobić zrzut ekranu e-paragonu. Długi paragon możesz uchwycić w kilku zrzutach. Możesz też zapisać paragon jako PDF albo sfotografować papierowy.</div><label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Dodany tutaj paragon odczytuje telefon, bez wysyłania pliku. Pliki ze skrótu czekają w skrzynce Waszego domu tylko do odczytu, potem są usuwane.</div></div>`;
     box.innerHTML = h; return;
   }
   if (recs.length) {
@@ -1931,6 +1935,22 @@ async function removeMember(id) {
   ui.sheet.confirmRm = null; ping(['dom']); await refreshMembers();
   toast(`${m?.name || 'Domownik'} nie ma już dostępu do domu`);
 }
+// Android: plik udostępniony do Domownika (service worker odkłada go i otwiera ?udostepnione=1)
+const SHARED_IN = new URLSearchParams(location.search).has('udostepnione'); let sharedTaken = false;
+async function takeShared() {
+  try {
+    const c = await caches.open('domownik-udostepnione'), files = [];
+    for (const k of await c.keys()) {
+      const r = await c.match(k); await c.delete(k); if (!r) continue;
+      const b = await r.blob(), name = decodeURIComponent(r.headers.get('x-name') || 'paragon');
+      files.push(new File([b], name, { type: b.type || r.headers.get('content-type') || '' }));
+    }
+    const ok = files.filter(f => /^(application\/pdf|image\/)/.test(f.type) || /\.(pdf|png|jpe?g|webp)$/i.test(f.name));
+    if (!files.length) return toast('Nie dotarł żaden plik – udostępnij paragon jeszcze raz.');
+    if (!ok.length) return toast('To nie wygląda na paragon – Domownik czyta PDF-y i zdjęcia.');
+    importReceipt(ok);
+  } catch (e) { console.warn('udostępnione', e); toast('Nie udało się wczytać udostępnionego pliku.'); }
+}
 async function start() {
   await becomeMember();
   db = clientFor(house.key); houseTag = await tagOf(house.key); remember(house);
@@ -1949,7 +1969,8 @@ async function start() {
   Object.keys(TABLES).forEach(recompute);
   renderAll(); netBanner();
   await chanTag(); subscribe(); sync(); heartbeat();
-  if (lsGet('rotated', false)) { lsDel('rotated'); ui.sheet = { type: 'who', rotated: true }; drawSheet(); }
+  if (SHARED_IN && !sharedTaken) { sharedTaken = true; takeShared(); }
+  else if (lsGet('rotated', false)) { lsDel('rotated'); ui.sheet = { type: 'who', rotated: true }; drawSheet(); }
   else if (!ui.sheet && L.unseenChanges(CHANGES, newsSeen(), newsNow()).length) showNews();
   if (toastLater) toast(toastLater);
 }
