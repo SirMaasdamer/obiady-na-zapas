@@ -1,8 +1,8 @@
 // Service worker: aplikacja otwiera się także bez internetu (dane z ostatniego wczytania są w IndexedDB).
 // Klucz domu z adresu (?dom=…) nie trafia do serwera strony: przy otwieraniu aplikacji pobieramy ją bez parametrów,
 // a w pamięci podręcznej zapisujemy tylko poprawne odpowiedzi.
-const CACHE = 'domownik-v25';
-const SHELL = ['./', 'app.js', 'dane.js', 'theme.js', 'logic.js', 'receipt.js', 'config.js', 'manifest.webmanifest',
+const CACHE = 'domownik-v26';
+const SHELL = ['./', 'app.js', 'dane.js', 'theme.js', 'logic.js', 'receipt.js', 'config.js', 'manifest.webmanifest', 'manifest-android.webmanifest',
   'vendor/supabase/supabase.mjs', 'vendor/fonts/PlusJakartaSans.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const SCOPE = new URL('./', self.location).pathname;
 // pliki udostępnione do aplikacji z menu „Udostępnij” (Android) czekają tu, aż strona je odbierze

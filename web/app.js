@@ -1943,9 +1943,12 @@ async function takeShared() {
     for (const k of await c.keys()) {
       const r = await c.match(k); await c.delete(k); if (!r) continue;
       const b = await r.blob(), name = decodeURIComponent(r.headers.get('x-name') || 'paragon');
-      files.push(new File([b], name, { type: b.type || r.headers.get('content-type') || '' }));
+      // aplikacje sklepów potrafią podać plik jako „application/octet-stream” – rodzaj poznajemy po pierwszych bajtach
+      const head = new Uint8Array(await b.slice(0, 8).arrayBuffer()), sig = String.fromCharCode(...head);
+      const type = sig.startsWith('%PDF') ? 'application/pdf' : sig.startsWith('\x89PNG') ? 'image/png' : head[0] === 0xFF && head[1] === 0xD8 ? 'image/jpeg' : sig.startsWith('RIFF') ? 'image/webp' : (b.type || r.headers.get('content-type') || '');
+      files.push(new File([b], name, { type }));
     }
-    const ok = files.filter(f => /^(application\/pdf|image\/)/.test(f.type) || /\.(pdf|png|jpe?g|webp)$/i.test(f.name));
+    const ok = files.filter(f => /^(application\/pdf|image\/(png|jpeg|webp))/.test(f.type));
     if (!files.length) return toast('Nie dotarł żaden plik – udostępnij paragon jeszcze raz.');
     if (!ok.length) return toast('To nie wygląda na paragon – Domownik czyta PDF-y i zdjęcia.');
     importReceipt(ok);

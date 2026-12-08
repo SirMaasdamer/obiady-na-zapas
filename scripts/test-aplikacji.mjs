@@ -447,12 +447,16 @@ SUMA PLN                    19,74</pre>`;
   // Android: „Udostępnij” → Domownik (share_target) – plik idzie przez service worker prosto do odczytu w telefonie
   const mf = await (await fetch(new URL('manifest.webmanifest', A.page.url()))).json();
   ok(mf.share_target?.method === 'POST' && mf.share_target.params.files[0].accept.includes('application/pdf'), 'manifest: Domownik w menu „Udostępnij” (PDF i zdjęcia)');
+  const ma = await (await fetch(new URL('manifest-android.webmanifest', A.page.url()))).json();
+  ok(ma.start_url === './' && ma.id === './' && ma.share_target?.action === mf.share_target.action && ma.share_target.params.files[0].accept.includes('application/octet-stream'), 'manifest Androida: stały adres startowy (bez klucza domu) i „Udostępnij” także dla plików bez typu');
+  { const g = await browser.newPage({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' }); await g.goto(APP);
+    ok(await g.getAttribute('link[rel="manifest"]', 'href') === 'manifest-android.webmanifest', 'Android dostaje swój manifest'); await g.close(); }
   ok(await until(() => A.page.evaluate(() => !!navigator.serviceWorker?.controller), 20000), 'A: service worker steruje stroną');
   const nRec3 = rowsOf('receipts', keyNow).length, shPdf = await mkPdf('2026-11-03', '19,74');
   await A.page.evaluate(b64 => {
     const f = Object.assign(document.createElement('form'), { method: 'POST', action: 'udostepnij', enctype: 'multipart/form-data' });
     const i = Object.assign(document.createElement('input'), { type: 'file', name: 'plik' }), dt = new DataTransfer();
-    dt.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'e-paragon.pdf', { type: 'application/pdf' })); i.files = dt.files;
+    dt.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'e-paragon', { type: 'application/octet-stream' })); i.files = dt.files;
     f.append(i); document.body.append(f); f.submit();
   }, shPdf.toString('base64'));
   ok(await until(() => A.page.locator('[data-act="save-receipt"]').isVisible(), 60000, 500), 'A: udostępniony e-paragon otwiera się od razu do zapisania');

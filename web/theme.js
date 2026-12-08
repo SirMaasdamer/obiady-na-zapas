@@ -3,6 +3,9 @@
   // Aplikacja nie działa osadzona w ramce cudzej strony (ochrona przed podstępnym klikaniem, „clickjacking”).
   // GitHub Pages nie pozwala ustawić nagłówka frame-ancestors, więc robimy to tutaj.
   if (window.top !== window.self) { document.documentElement.style.display = 'none'; if (window.stop) window.stop(); return; }
+  // Android (Chrome buduje z manifestu aplikację WebAPK): osobny manifest ze stałym adresem startowym, bez klucza domu,
+  // z którego działa też „Udostępnij” → Domownik. iPhone zostaje przy starym (ikona otwiera dom z adresu).
+  if (/Android/.test(navigator.userAgent)) { var ml = document.querySelector('link[rel="manifest"]'); if (ml) ml.setAttribute('href', 'manifest-android.webmanifest'); }
   var P = {
     niebieski: { n: 'Niebieski + fiolet', l: ['#2F5BEA', '#6D3FE0'], d: ['#7D9BFF', '#A58BFF'] },
     fiolet: { n: 'Fiolet + niebieski', l: ['#6D3FE0', '#2F5BEA'], d: ['#A58BFF', '#7D9BFF'] },
