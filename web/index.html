@@ -239,6 +239,10 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .warnbox{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px}
 .prog{height:6px;border-radius:999px;background:var(--sunk);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* dopisywanie z podpowiedziami: arkusz ma stałą wysokość, pole zostaje w miejscu, a podpowiedzi przewijają się pod nim */
+.sheet-inner.qa{height:calc(100% - env(safe-area-inset-top,0px) - 12px);max-height:none;display:flex;flex-direction:column;overflow:hidden}
+.sheet-inner.qa .sugg > *{flex-shrink:0}
+.sheet-inner.qa .sugg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:10px;align-content:start}
 @media (prefers-reduced-motion:no-preference){.sheet-inner{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 
 /* ===== nowy wygląd: granat + niebieski + fiolet ===== */

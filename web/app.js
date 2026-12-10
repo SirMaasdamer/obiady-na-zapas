@@ -1499,7 +1499,7 @@ function historyHtml(pid) {
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
   const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
-  if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
+  if (!ui.sheet) return; inn.innerHTML = html; inn.classList.toggle('qa', st.type === 'listq' || st.type === 'stockq'); el.hidden = false; document.body.style.overflow = 'hidden'; fitSheet();
   if (st.type === 'recipe') drawRecipeDyn();
   const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
 }
@@ -1533,6 +1533,15 @@ function lookSheet() {
   <div class="sec"><h4>Motyw</h4><div class="chips">${[['light', 'Jasny'], ['dark', 'Ciemny'], ['auto', 'Jak w telefonie']].map(([k, n]) => `<button class="chip" data-act="set-theme" data-k="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
 }
+/* iPhone: przy otwartej klawiaturze warstwa arkusza ma dokładnie rozmiar widocznego obszaru nad klawiaturą.
+   Bez tego Safari przewija stronę pod spodem przy każdej zmianie treści (np. podpowiedzi przy wpisywaniu) i arkusz skacze. */
+const VV = window.visualViewport;
+function fitSheet() {
+  const el = $('#sheet'); if (!el) return;
+  if (!VV) { el.style.top = el.style.height = ''; return; }
+  el.style.top = Math.max(0, VV.offsetTop) + 'px'; el.style.height = VV.height + 'px'; el.style.bottom = 'auto';
+}
+if (VV) { VV.addEventListener('resize', fitSheet); VV.addEventListener('scroll', fitSheet); }
 /* ---------- dodawanie: przycisk „+” nad zakładkami i krótkie arkusze ---------- */
 const FAB = { zadania: ['task-quick', 'Dodaj zadanie'], lista: ['list-quick', 'Dopisz do listy zakupów'], zapasy: ['stock-quick', 'Dodaj do zapasów'], tablica: ['note-new', 'Nowa karteczka'], wydatki: ['receipt-add', 'Dodaj paragon'] };
 function syncFab() {
@@ -1557,7 +1566,7 @@ function taskqSheet() {
   <button type="button" class="btn ghost" data-act="tq-more" style="align-self:flex-start">Więcej opcji: powtarzanie, lista, notatka</button></form>`;
 }
 function listqSheet() {
-  return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Wpisz i wybierz z podpowiedzi – zobaczysz, gdzie najtaniej</div></div>${closeX}</div>
+  return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Podpowiem, gdzie najtaniej</div></div>${closeX}</div>
   <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="chleb, banany, papier…" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="sugg"></div>`;
 }
 function stockqSheet() {
