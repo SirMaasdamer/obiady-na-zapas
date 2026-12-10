@@ -229,9 +229,10 @@ try {
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   await A.page.click('button.tab[data-tab="zadania"]');
   await A.page.locator('.tlcard', { hasText: 'Rachunki' }).click();
-  ok(await until(async () => (await A.page.locator('.tl-head h2').textContent().catch(() => '')) === 'Rachunki' && !(await A.page.locator('.tlcard').count())), 'A: lista „Rachunki” otwarta z kafelka');
-  await A.page.click('.tl-head .back');
-  ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: „‹ Wszystkie listy” wraca do kafelków list');
+  ok(await until(async () => (await A.page.locator('#t-h1').textContent().catch(() => '')) === 'Rachunki' && !(await A.page.locator('.tlcard').count())), 'A: lista „Rachunki” otwarta z kafelka');
+  ok(await A.page.locator('#v-zadania .vh #t-back').isVisible() && await A.page.locator('#t-edit').isVisible(), 'A: otwarta lista ma powrót i Edytuj w nagłówku ekranu');
+  await A.page.click('#t-back');
+  ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2) && await A.page.locator('#t-back').isHidden() && (await A.page.locator('#t-h1').textContent()) === 'Zadania', 'A: „‹ Listy” wraca do kafelków list');
   await A.page.locator('.tlcard', { hasText: 'Rachunki' }).click();
   await A.page.click('button.tab[data-tab="zadania"]');
   ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
@@ -241,19 +242,46 @@ try {
   await A.page.fill('#tl-name', 'Zamówienia');
   await A.page.click('#f-tlist button[type="submit"]');
   ok(await until(async () => { const t = await A.page.locator('#tlist').textContent(); return t.includes('Pusta lista') && !t.includes('Zacznij od gotowej listy'); }), 'A: nowa lista pokazuje „Pusta lista”, nie szablony');
+  ok(await A.page.locator('#fab').isVisible() && await A.page.getAttribute('#fab', 'data-act') === 'task-quick', 'A: przycisk + nad zakładkami w Zadaniach');
+  await A.page.click('#fab');
+  ok(await until(() => A.page.locator('#task-q').isVisible()) && await A.page.evaluate(() => document.activeElement?.id === 'task-q'), 'A: + otwiera szybkie dodawanie z kursorem w polu');
   await A.page.fill('#task-q', 'Odebrać paczkę');
+  await A.page.click('[data-act="tq-when"][data-k="jutro"]');
   await A.page.click('#f-task button[type="submit"]');
   const zam = () => rowsOf('hh_task_lists', keyA).find(l => l.name === 'Zamówienia' || l.name === 'Paczki');
-  ok(await until(() => rowsOf('hh_tasks', keyA).some(x => x.title === 'Odebrać paczkę' && x.list_id === zam()?.id)), 'A: szybkie zadanie dodane do otwartej listy');
+  const jutro = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
+  ok(await until(() => rowsOf('hh_tasks', keyA).some(x => x.title === 'Odebrać paczkę' && x.list_id === zam()?.id && x.due === jutro)), 'A: szybkie zadanie dodane do otwartej listy, z terminem „Jutro”');
+  ok(await A.page.locator('#task-q').isVisible() && (await A.page.inputValue('#task-q')) === '', 'A: arkusz zostaje otwarty na kolejne zadanie');
+  await A.page.click('[data-act="tq-more"]');
+  ok(await until(() => A.page.locator('#te-title').isVisible()), 'A: „Więcej opcji” otwiera pełny formularz zadania');
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  ok(await A.page.locator('#tlist [data-act="task-quick"]').count() > 0, 'A: na końcu listy jest „+ Dodaj zadanie”');
   await A.page.click('[data-act="tlist-edit"]');
   await A.page.fill('#tle-name', 'Paczki');
   await A.page.click('#f-tlistedit button[type="submit"]');
   ok(await until(() => zam()?.name === 'Paczki'), 'A: zmiana nazwy listy');
-  await A.page.click('.tl-head .back');
+  await A.page.click('#t-back');
+
+  /* 11b4. Zakupy: + → arkusz „Dopisz do listy” z podpowiedziami, Enter dopisuje i zostawia pole gotowe na kolejną rzecz */
+  await A.page.click('button.tab[data-tab="lista"]');
+  await A.page.click('#fab');
+  await A.page.fill('#manual', 'Ręczniki z bambusa');
+  await A.page.press('#manual', 'Enter');
+  ok(await until(() => rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki z bambusa')), 'A: + w Zakupach dopisuje rzecz');
+  ok(await A.page.evaluate(() => document.activeElement?.id === 'manual' && !document.querySelector('#manual').value), 'A: po dopisaniu pole puste, kursor w nim');
+  await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+  ok(await until(async () => (await A.page.locator('#llist').textContent()).includes('Ręczniki z bambusa') && await A.page.locator('#llist [data-act="list-quick"]').count() > 0), 'A: rzecz na liście, na końcu „+ Dopisz rzecz”');
+  await A.page.locator('.item', { hasText: 'Ręczniki z bambusa' }).locator('[data-act="tick-m"]').click();
+  await A.page.click('[data-act="clear-done"]');
+  ok(await until(() => !rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki z bambusa')), 'A: kupiona rzecz usunięta');
 
   /* 11c. Zapasy domowe: „kończy się” → lista zakupów, kupione → wraca na stan */
   await A.page.click('button.tab[data-tab="wiecej"]');
+  ok(await A.page.locator('#fab').isHidden(), 'A: na ekranie Więcej nie ma przycisku +');
+  await A.page.click('[data-act="go"][data-k="ceny"]');
+  ok(await A.page.locator('#v-ceny .vh > .back').isVisible(), 'A: „‹ Więcej” w ciemnym nagłówku podstrony');
+  await A.page.click('#v-ceny .vh > .back');
+  ok(await until(() => A.page.locator('#v-wiecej').isVisible()), 'A: „‹ Więcej” wraca do Więcej');
   await A.page.click('[data-act="go"][data-k="zapasy"]');
   await A.page.click('[data-act="stock-starter"]');
   ok(await until(() => rowsOf('hh_stock', keyA).length >= 15), `A: podstawowe zapasy dodane (${rowsOf('hh_stock', keyA).length})`);

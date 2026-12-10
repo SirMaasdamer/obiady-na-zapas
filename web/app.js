@@ -27,7 +27,7 @@ const S = L.S; // wspólny stan (produkty, ceny, przepisy…)
 const visible = r => !S.hh[r.id]?.removed; // wszystkie przepisy z bazy, poza usuniętymi przez dom
 const activeRecipes = () => Object.values(S.recipes).filter(visible);
 const ui = {
-  tab: 'dzis', planWeek: 0, tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), cat: lsGet('cat', 'all'), meal: lsGet('meal', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
+  tab: 'dzis', planWeek: 0, tfilter: lsGet('tfilter', 'moje'), tlist: null, listView: lsGet('listView', 'sklep'), planOpen: lsGet('planOpen', false), cat: lsGet('cat', 'all'), meal: lsGet('meal', 'all'), filter: 'all', onlyFreezer: lsGet('onlyFreezer', false), q: '', pq: '', pmode: 'offers',
   portions: lsGet('portions', 8), trip: lsGet('trip', 8), plan: null, sheet: null,
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
@@ -467,7 +467,6 @@ function renderMore() {
     ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek Biedronki, Lidla i Kauflandu'],
     ['@push', 'bell', 'Powiadomienia', lsGet(pushKey(), null) ? 'Włączone na tym telefonie' : 'Zadania na dziś i obiad, raz dziennie'],
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
-    ['@ask', 'book', 'Poproś o przepis', 'Danie albo link do przepisu ze strony'],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
     ['@news', 'spark', 'Ostatnie zmiany', (() => { const n = L.recentChanges(CHANGES, newsNow()).length; return n ? `${n} ${n === 1 ? 'nowość' : n < 5 ? 'nowości' : 'nowości'} z ostatniego tygodnia` : 'Nowości z ostatniego tygodnia'; })()],
     ['@reicon', 'share', 'Ikona na ekranie', 'Dodaj aplikację od nowa bez utraty domu'],
@@ -475,7 +474,10 @@ function renderMore() {
     ...(ui.admin ? [['@fbadmin', 'chat', 'Zgłoszenia użytkowników', 'Tylko dla autora aplikacji']] : []),
     ['@share-app', 'share', 'Poleć aplikację', 'Wyślij link znajomym'],
   ];
-  $('#mlist').innerHTML = items.map(([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('');
+  // trzy grupy zamiast jednej długiej kolumny: to, z czego korzysta się co tydzień, osobno od ustawień i pomocy
+  const G = [['Dom', ['zapasy', 'tablica', 'wydatki', 'ceny']], ['Ustawienia', ['@whoami', '@push', '@look', '@reicon']], ['Pomoc', ['@news', '@feedback', '@fbadmin', '@share-app']]];
+  const row = ([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+  $('#mlist').innerHTML = G.map(([g, ks]) => { const xs = ks.map(k => items.find(x => x[0] === k)).filter(Boolean); return xs.length ? `<section class="mgrp" aria-label="${g}"><h4>${g}</h4><div class="mbox">${xs.map(row).join('')}</div></section>` : ''; }).join('');
 }
 /* ---------- ZADANIA DOMOWE ---------- */
 const TGROUPS = [['zalegle', 'Zaległe'], ['dzis', 'Dziś'], ['jutro', 'Jutro'], ['tydzien', 'W tym tygodniu'], ['pozniej', 'Później'], ['bez', 'Bez terminu']];
@@ -505,10 +507,9 @@ function taskRow(t) {
   else if (t.due) bits.push(`<span class="${g === 'zalegle' ? 'late' : g === 'dzis' ? 'now' : ''}">${L.dueLabel(t.due)}</span>`);
   if (t.repeat) bits.push(esc(L.repeatLabel(t.repeat)) + (t.rotate ? ' · na zmianę' : ''));
   if (who) bits.push(`<span class="who"><span class="face" style="background:${colorOf(who)}">${esc(who[0].toUpperCase())}</span>${esc(who)}</span>`);
-  else bits.push('ktokolwiek');
   if (list && ui.tlist !== list.id) bits.push(esc(list.name));
   const done = !!t.done_at && !t.repeat;
-  return `<div class="task ${done ? 'done' : ''}"><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small>${bits.join(' · ')}</small></button><span></span></div>`;
+  return `<div class="task ${done ? 'done' : ''}"><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button><span></span></div>`;
 }
 function renderTasks() {
   const lists = [...(S.hh_task_lists || [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pl'));
@@ -516,13 +517,18 @@ function renderTasks() {
   const all = (S.hh_tasks || []).filter(taskOpen), t0 = today();
   const late = all.filter(t => t.due && t.due < t0).length, mine = all.filter(t => t.assignee === house?.member_id && t.due && t.due <= t0).length;
   $('#tsub').textContent = all.length ? `${nOpen(all.length, 'otwarte', 'otwarte', 'otwartych')}${late ? ` · ${nOpen(late, 'zaległe', 'zaległe', 'zaległych')}` : ''}${mine ? ` · ${mine} Twoich na dziś` : ''}` : 'Obowiązki domowe całego domu';
-  const F = [['moje', 'Moje i wspólne'], ['wszystkie', 'Wszystkie'], ['zalegle', 'Zaległe'], ['done', 'Zrobione']];
-  $('#tfilters').innerHTML = F.map(([k, n]) => `<button class="chip" data-act="tfilter" data-k="${k}" aria-pressed="${ui.tfilter === k}">${n}</button>`).join('');
+  // „Moje” = przypisane do mnie i wspólne (bez osoby)
+  const F = [['moje', 'Moje', 'Moje i wspólne'], ['wszystkie', 'Wszystkie', 'Wszystkie'], ['zalegle', 'Zaległe', 'Zaległe'], ['done', 'Zrobione', 'Zrobione']];
+  $('#tfilters').innerHTML = F.map(([k, n, l]) => `<button class="chip" data-act="tfilter" data-k="${k}" aria-pressed="${ui.tfilter === k}" aria-label="${l}">${n}</button>`).join('');
   // listy: bez wybranej – kafelki list (menu); w liście – wyraźny powrót do wszystkich list
   const cur = ui.tlist === '__none' ? { id: '__none', name: 'Bez listy' } : lists.find(l => l.id === ui.tlist);
+  // otwarta lista: nagłówek ekranu staje się nagłówkiem listy („‹ Listy”, nazwa, licznik, Edytuj)
+  $('#t-back').hidden = !cur; $('#t-h1').textContent = cur ? cur.name : 'Zadania';
+  const te = $('#t-edit'); te.hidden = !cur || cur.id === '__none'; if (cur) te.dataset.id = cur.id;
   if (cur) {
     const open = all.filter(t => cur.id === '__none' ? !t.list_id : t.list_id === cur.id), lateN = open.filter(t => t.due && t.due < t0).length;
-    $('#tlists').innerHTML = `<div class="tl-head"><button class="back" data-act="tlist" data-k="">‹ Wszystkie listy</button><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h2>${esc(cur.name)}</h2>${cur.id !== '__none' ? `<button class="btn sm ghost" data-act="tlist-edit" data-id="${esc(cur.id)}">Edytuj</button>` : ''}</div><small>${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}</small></div>`;
+    $('#tsub').textContent = `${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}`;
+    $('#tlists').innerHTML = '';
   } else {
     const card = (k, name, xs) => { const lateN = xs.filter(t => t.due && t.due < t0).length; return `<button class="tlcard" data-act="tlist" data-k="${esc(k)}"><b>${esc(name)}</b><small>${nOpen(xs.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · <span class="late">${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}</span>` : ''}</small></button>`; };
     $('#tlists').innerHTML = lists.length ? `<div class="tlcards">${lists.map(l => card(l.id, l.name, all.filter(t => t.list_id === l.id))).join('')}${all.some(t => !t.list_id) ? card('__none', 'Bez listy', all.filter(t => !t.list_id)) : ''}<button class="tlcard add" data-act="tlist-new"><b>+ Lista</b><small>nowa albo gotowa</small></button></div>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
@@ -534,7 +540,7 @@ function renderTasks() {
   }
   const xs = tasksFor(ui.tfilter, ui.tlist);
   if (ui.tlist && ui.tfilter !== 'done' && !(S.hh_tasks || []).some(t => taskOpen(t) && (ui.tlist === '__none' ? !t.list_id : t.list_id === ui.tlist))) {
-    box.innerHTML = `<div class="empty"><h3>Pusta lista</h3><div>Dopisz pierwsze zadanie w polu „Szybko dopisz zadanie” albo przyciskiem „+ Zadanie”. Możesz też wkleić notatkę z obowiązkami.</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="task-new">+ Zadanie</button><button class="btn" data-act="task-paste">Wklej notatkę</button></div></div>`;
+    box.innerHTML = `<div class="empty"><h3>Pusta lista</h3><div>Dodaj pierwsze zadanie albo wklej notatkę z obowiązkami.</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="task-quick">Dodaj zadanie</button><button class="btn" data-act="task-paste">Wklej notatkę</button></div></div>`;
     return;
   }
   let h = '';
@@ -552,8 +558,9 @@ function renderTasks() {
     const gs = xs.filter(t => L.dueGroup(t.due) === g).sort((a, b) => String(a.due).localeCompare(String(b.due)) || a.position - b.position || a.title.localeCompare(b.title, 'pl'));
     if (gs.length) h += `<div class="grp"><div class="grp-h"><h3>${name}</h3><span class="cnt">${gs.length}</span></div>${gs.map(taskRow).join('')}</div>`;
   }
-  h += `<div class="row" style="justify-content:center"><button class="btn sm ghost" data-act="task-paste">Wklej notatkę z obowiązkami</button></div>`;
-  box.innerHTML = h || `<div class="empty"><h3>Wszystko zrobione</h3><div>${ui.tfilter === 'moje' ? 'Nie masz nic na głowie. ' : ''}Dodaj zadanie przyciskiem „+ Zadanie”.</div></div>`;
+  h = (h || `<div class="empty"><h3>Wszystko zrobione</h3><div>${ui.tfilter === 'moje' ? 'Nie masz nic na głowie. ' : ''}Nowe zadanie dodasz przyciskiem + na dole ekranu.</div></div>`)
+    + `<button class="addrow solo" data-act="task-quick"><b>+</b>Dodaj zadanie</button><div class="row" style="justify-content:center"><button class="btn sm ghost" data-act="task-paste">Wklej notatkę z obowiązkami</button></div>`;
+  box.innerHTML = h;
 }
 function renderTaskBadge() {
   const t0 = today(), n = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).length;
@@ -640,7 +647,7 @@ function pasteSheet() {
   <form id="f-paste" class="sec" style="gap:12px">
     <textarea class="input" id="pa-text" placeholder="Odkurzanie&#10;Wynieść śmieci&#10;Zapłacić za prąd">${esc(st.text || '')}</textarea>
     <div class="field"><label for="pa-list">Do listy</label><select class="input" id="pa-list"><option value="__new">Nowa lista z pierwszej linii</option><option value="" ${realList() ? '' : 'selected'}>Bez listy</option>${lists.map(l => `<option value="${esc(l.id)}" ${ui.tlist === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
-    <div class="sub" id="pa-count">${items.length ? `${items.length} pozycji` : 'Wklej tekst powyżej'}</div>
+    <div class="sub" id="pa-count">${items.length ? `${nOpen(items.length, "pozycja", "pozycje", "pozycji")}` : 'Wklej tekst powyżej'}</div>
     <button class="btn pri" type="submit">Utwórz zadania</button>
   </form>`;
 }
@@ -651,7 +658,7 @@ function savePaste() {
   if (!items.length) return toast('Notatka ma tylko tytuł – dopisz pod nim obowiązki.');
   const now = new Date().toISOString();
   ops.push({ t: 'hh_tasks', kind: 'insert', rows: items.slice(0, 200).map((x, i) => ({ id: newId(), list_id: list, title: x.title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: x.done ? now : null, done_by: x.done ? ui.member || null : null, position: i, created_by: ui.member || null, updated_at: now })) });
-  write(ops, `Dodano ${items.length} zadań`); if (list && sel === '__new') ui.tlist = list; closeSheet();
+  write(ops, `Dodano ${nOpen(items.length, "zadanie", "zadania", "zadań")}`); if (list && sel === '__new') ui.tlist = list; closeSheet();
 }
 function addTemplate(i) {
   const tp = TEMPLATES[i]; if (!tp) return; const list = newId(), now = new Date().toISOString(), t0 = today();
@@ -677,9 +684,9 @@ function listByCategory(rows, manual, chosen) {
     const xs = groups[c]; if (!xs) continue;
     xs.sort((a, b) => ((a.g || a.m).done - (b.g || b.m).done) || String(a.g?.p.name || a.m.name).localeCompare(String(b.g?.p.name || b.m.name), 'pl'));
     h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="sub">${xs.filter(x => !(x.g || x.m).done).length} do kupienia</span></div>${xs.map(({ g, m }) => {
-      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
+      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
       const a = chosen.assign[g.pid], pr = a ? L.priceOf(g.pid, a.s) : null;
-      return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}</small>${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej">+</button></span>` : ''}</div><div class="pr">${a ? zs(a.c) : ''}</div></div>`;
+      return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
   }
   return h;
@@ -702,7 +709,7 @@ const viewChips = () => `<div class="chips" role="group" aria-label="Układ list
 function renderList() {
   const box = $('#llist'), { rows, pantry, manual } = L.aggList();
   renderBadge();
-  if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Otwórz przepis, ustaw liczbę porcji i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><button class="btn pri" data-tab="przepisy">Wybierz danie</button></div>`; return; }
+  if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Dopisz, czego brakuje, albo otwórz przepis i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="list-quick">Dopisz rzecz</button><button class="btn" data-tab="przepisy">Wybierz danie</button></div></div>`; return; }
   const batches = {}; S.list_items.forEach(x => { if (x.batch && !batches[x.batch]) batches[x.batch] = { name: x.recipe_name, n: x.servings }; });
   let h = '';
   if (Object.keys(batches).length) h += `<div class="sec"><h4>Na liście</h4><div class="batches">${Object.entries(batches).map(([k, v]) => `<span class="batch">${esc(v.name)} · ${v.n} porc.<button data-act="del-batch" data-k="${esc(k)}" aria-label="Usuń z listy">✕</button></span>`).join('')}</div></div>`;
@@ -710,9 +717,12 @@ function renderList() {
     const ps = L.plans(rows), { rec, chosen } = L.pickPlan(ps, ui.trip, ui.plan);
     const singles = ps.filter(p => p.st.length === 1), worst = Math.max(0, ...singles.filter(p => !p.missing).map(p => p.total));
     const shown = [rec, ...singles.sort((a, b) => a.missing - b.missing || a.total - b.total), ...ps.filter(p => p.st.length > 1 && p !== rec).sort((a, b) => a.total - b.total).slice(0, 2)].filter((p, i, a) => a.indexOf(p) === i);
-    h += `<div class="plan"><div class="sec" style="gap:4px"><h4>Gdzie kupić najtaniej</h4>
+    // porównanie sklepów domyślnie zwinięte do jednej linii: lista zakupów zaczyna się na pierwszym ekranie
+    const save = worst && !chosen.missing && worst - chosen.total > 0.5 ? worst - chosen.total : 0;
+    if (!ui.planOpen) h += `<button class="plan plan-min" data-act="plan-toggle" aria-expanded="false"><span class="pm-t"><b>Najtaniej: ${chosen.st.map(s => `<span class="store ${s}">${SN[s]}</span>`).join(' + ')} · <span class="num">${zl(chosen.total)}</span></b><small>${nOpen(chosen.todo, 'pozycja', 'pozycje', 'pozycji')}${chosen.missing ? ` · ${chosen.missing} bez ceny` : ''}${save ? ` · oszczędzasz ${zl(save)}` : ''}</small></span><span class="pm-c" aria-hidden="true">›</span></button>`;
+    else h += `<div class="plan"><div class="sec" style="gap:4px"><div class="row" style="justify-content:space-between;align-items:center"><h4>Gdzie kupić najtaniej</h4><button class="btn sm" data-act="plan-toggle" aria-expanded="true">Zwiń</button></div>
       <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big num">${zl(chosen.total)}</span><span>${chosen.st.map(s => `<span class="store ${s}">${SN[s]}</span>`).join(' + ')}</span></div>
-      <div class="sub">${chosen.todo} pozycji do kupienia${chosen.missing ? ` · ${chosen.missing} bez ceny` : ''}${worst && !chosen.missing && worst - chosen.total > 0.5 ? ` · oszczędzasz ${zl(worst - chosen.total)} wobec najdroższego sklepu` : ''}</div></div>
+      <div class="sub">${nOpen(chosen.todo, 'pozycja', 'pozycje', 'pozycji')} do kupienia${chosen.missing ? ` · ${chosen.missing} bez ceny` : ''}${worst && !chosen.missing && worst - chosen.total > 0.5 ? ` · oszczędzasz ${zl(worst - chosen.total)} wobec najdroższego sklepu` : ''}</div></div>
       <div class="opts">${shown.map(p => `<button class="opt" data-act="plan" data-k="${p.key}" aria-pressed="${p === chosen}"><span>${p.st.map(s => `<span class="store ${s}">${SN[s]}</span>`).join(' + ')}${p === rec ? ' <span class="pill want">polecam</span>' : ''}<span class="d">${p.missing ? ` · brak ${p.missing} cen` : ''}</span></span><b class="num" style="font-family:var(--f-mono)">${zs(p.total)}</b></button>`).join('')}</div>
       <div class="sub">Dodatkowy sklep polecam, gdy oszczędza co najmniej <button class="btn sm" data-act="trip" style="padding:2px 9px">${ui.trip} zł</button></div></div>`;
     if (ui.listView === 'kat') { h += viewChips() + listByCategory(rows, manual, chosen); manual.length = 0; } else h += viewChips();
@@ -722,14 +732,14 @@ function renderList() {
       const sub = gs.filter(g => !g.done).reduce((t, g) => t + (chosen.assign[g.pid]?.c || 0), 0);
       h += `<div class="grp"><div class="grp-h"><h3 class="${s !== 'none' ? 'store ' + s : ''}">${s === 'none' ? 'Bez ceny' : SN[s]}</h3>${s !== 'none' ? `<span class="num" style="font-family:var(--f-mono)">${zs(sub)} zł</span>` : ''}</div>${gs.map(g => {
         const a = chosen.assign[g.pid], pr = a ? L.priceOf(g.pid, a.s) : null;
-        return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${pr?.note ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small>${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej">+</button></span>` : ''}</div><div class="pr">${a ? zs(a.c) : ''}</div></div>`;
+        return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${pr?.note ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
       }).join('')}</div>`;
     }
   }
   if (!rows.length && manual.length) { h += viewChips(); if (ui.listView === 'kat') { h += listByCategory([], manual, { assign: {} }); manual.length = 0; } }
-  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.sort((a, b) => a.done - b.done).map(m => `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
+  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.sort((a, b) => a.done - b.done).map(m => `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
   if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
-  box.innerHTML = h;
+  box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>';
 }
 function tickGroup(pid) {
   const items = S.list_items.filter(x => x.product_id === pid && !x.manual); if (!items.length) return;
@@ -777,7 +787,8 @@ function renderPlan() {
   $('#plsub').textContent = planned ? `${nOpen(planned, 'danie', 'dania', 'dań')} w planie${toShop ? ` · ${toShop} bez zakupów` : ''}` : 'Zaplanuj obiady z zamrażarki albo z przepisów';
   $('#pllist').innerHTML = days.map(d => {
     const dm = ms.filter(m => m.day === d).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-    return `<div class="pday ${d === t0 ? 'today' : ''} ${d < t0 ? 'past' : ''}"><h3>${esc(L.dayLabel(d, t0))}<button class="btn sm" data-act="meal-add" data-k="${d}">+ Dodaj</button></h3>${dm.map(mealRow).join('') || '<div class="sub">Nic nie zaplanowano</div>'}</div>`;
+    // pusty dzień to cienki wiersz; karta tylko dla dni z obiadem
+    return `<div class="pday ${dm.length ? '' : 'slim'} ${d === t0 ? 'today' : ''} ${d < t0 ? 'past' : ''}"><h3>${esc(L.dayLabel(d, t0))}<button class="btn sm ${dm.length ? '' : 'ghost'}" data-act="meal-add" data-k="${d}">+ Dodaj</button></h3>${dm.map(mealRow).join('')}</div>`;
   }).join('');
 }
 function mealResults() {
@@ -858,12 +869,12 @@ function stockRow(s) {
 function renderStock() {
   const all = [...stock()].sort((a, b) => a.name.localeCompare(b.name, 'pl')), low = all.filter(s => s.low);
   $('#stsub').textContent = all.length ? `${all.length} ${all.length === 1 ? 'rzecz' : 'rzeczy'}${low.length ? ' · ' + low.length + ' kończy się' : ''}` : 'Rzeczy, które zawsze mają być w domu';
-  if (!all.length) { $('#stlist').innerHTML = `<div class="empty"><h3>Co zawsze ma być w domu?</h3><div>Dodaj rzeczy, których nie może zabraknąć. Gdy coś się kończy, stuknij „Kończy się”: trafi na listę zakupów, a po zakupie samo wróci na stan. Podpowiem też, kiedy jest na nie promocja.</div><button class="btn pri" data-act="stock-starter" style="margin-top:12px">Dodaj podstawowe (${STARTER.length})</button></div>`; return; }
+  if (!all.length) { $('#stlist').innerHTML = `<div class="empty"><h3>Co zawsze ma być w domu?</h3><div>Dodaj rzeczy, których nie może zabraknąć. Gdy coś się kończy, stuknij „Kończy się”: trafi na listę zakupów, a po zakupie samo wróci na stan. Podpowiem też, kiedy jest na nie promocja.</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="stock-starter">Dodaj podstawowe (${STARTER.length})</button><button class="btn" data-act="stock-quick">Dodaj własną rzecz</button></div></div>`; return; }
   const groups = {};
   for (const s of all) { const c = s.cat || catOfItem(s.name, s.product_id ? S.products[s.product_id] : null); (groups[LIST_CATS.includes(c) ? c : 'Inne'] ??= []).push(s); }
   let h = low.length ? `<div class="grp"><div class="grp-h"><h3>Kończy się</h3><span class="cnt">${low.length}</span></div>${low.map(stockRow).join('')}</div>` : '';
   for (const c of LIST_CATS) if (groups[c]) h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="cnt">${groups[c].length}</span></div>${groups[c].map(stockRow).join('')}</div>`;
-  $('#stlist').innerHTML = h;
+  $('#stlist').innerHTML = h + '<button class="addrow solo" data-act="stock-quick"><b>+</b>Dodaj do zapasów</button>';
 }
 function renderStockSugg() {
   const box = $('#stsugg'); if (!box) return;
@@ -1204,6 +1215,10 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-10T11:20', ic: 'spark', t: 'Więcej w trzech grupach', x: 'Więcej dzieli się na Dom, Ustawienia i Pomoc. Puste dni w planie obiadów to cienkie wiersze, a pusty ekran Wydatków pokazuje trzy sposoby na paragon.', go: 'wiecej' },
+  { d: '2026-12-10T11:19', ic: 'cart', t: 'Zakupy od razu od listy', x: 'Porównanie sklepów zwija się do jednej linii (stuknij, żeby rozwinąć). Znika „ktokolwiek” przy zadaniach i Twoje imię przy rzeczach, które sam(a) dopisujesz.', go: 'lista' },
+  { d: '2026-12-10T11:18', ic: 'tasks', t: 'Czytelniejsze nagłówki', x: 'Powrót „‹ Więcej” i „‹ Listy” jest teraz w nagłówku ekranu, a otwarta lista zadań ma swój tytuł i przycisk Edytuj na górze.', go: 'zadania' },
+  { d: '2026-12-10T11:17', ic: 'tasks', t: 'Dodawanie pod kciukiem', x: 'Fioletowy przycisk + nad dolnym paskiem dodaje zadania, zakupy, zapasy, karteczki i paragony. W zadaniu od razu wybierzesz termin (dziś, jutro, weekend) i osobę.', go: 'zadania' },
   { d: '2026-12-08T16:00', ic: 'receipt', t: 'Android: paragon przez „Udostępnij”', x: 'Na Androidzie, w Domowniku dodanym do ekranu z Chrome, e-paragon z aplikacji sklepu udostępniasz prosto do Domownika – bez skrótów i kluczy.', go: 'wydatki' },
   { d: '2026-12-07T23:30', ic: 'receipt', t: 'Trafniejsze kategorie z paragonów', x: 'Sok z owocami to napój, rurki i herbatniki to słodycze, słoiki i pulpy to spiżarnia. Wyszukiwarka promocji szuka całych słów: „sok” nie znajdzie już Sokołowa.', go: 'wydatki' },
   { d: '2026-12-07T20:30', ic: 'book', t: 'Ciasta jak w oryginale', x: 'Ciasta, śniadania i przekąski pokazują ilości z przepisu – w szklankach i łyżeczkach, bez przeliczania porcji.', go: 'przepisy' },
@@ -1249,11 +1264,14 @@ function showNews(all) {
 /* ---------- PRICES ---------- */
 function renderStores() {
   const runs = S.scrape_runs || [];
-  $('#pstores').innerHTML = `<div class="stores">${STORES.map(s => {
+  // stan gazetek: jedna cienka linia na sklep (kropka: zielona – aktualna, bursztynowa – poprzednia, czerwona – błąd)
+  $('#pstores').innerHTML = `<div class="stl">${STORES.map(s => {
     const ok = runs.find(r => r.store === s.k && r.status === 'ok'), last = runs.find(r => r.store === s.k);
-    // „ostrzezenie”: przebieg znalazł podejrzanie mało ofert, więc zostały poprzednie
     const err = last && last.status !== 'ok', warn = last?.status === 'ostrzezenie';
-    return `<div class="st ${err ? 'err' : ''}"><b class="store ${s.k}">${s.n}</b>${ok ? `<span>gazetka ${dPL(ok.valid_from)}–${dPL(ok.valid_to)}</span><span>${ok.matched} produktów w promocji</span>` : '<span>jeszcze nie pobrano</span>'}${warn ? `<span class="old">ostatnio mniej ofert niż zwykle, pokazuję poprzednie</span>` : err ? `<span class="old">ostatnia próba: błąd</span>` : last ? `<span>pobrano ${new Date(last.ran_at).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })}</span>` : ''}</div>`;
+    const state = warn ? 'warn' : !ok ? (err ? 'err' : 'none') : err ? 'err' : 'ok';
+    const txt = warn ? `mniej ofert niż zwykle${ok ? ` – gazetka do ${dPL(ok.valid_to)}` : ''}` : !ok ? (err ? 'nie udało się pobrać' : 'jeszcze nie pobrano')
+      : `do ${dPL(ok.valid_to)} · ${nOpen(ok.matched, 'oferta', 'oferty', 'ofert')}${err ? ' · ostatnia próba: błąd' : ''}`;
+    return `<div class="stl-r"><span class="dot ${state}" aria-hidden="true"></span><b class="store ${s.k}">${s.n}</b><span>${txt}</span></div>`;
   }).join('')}</div>`;
   $('#pm-offers').setAttribute('aria-pressed', ui.pmode === 'offers'); $('#pm-table').setAttribute('aria-pressed', ui.pmode === 'table');
 }
@@ -1335,7 +1353,11 @@ function renderSpend() {
   h += `<div class="budget"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="big num">${zl(spent)}</span><button class="btn sm" data-act="budget">${budget ? 'Budżet ' + zs(budget) + ' zł' : 'Ustaw budżet'}</button></div>
     ${budget ? `<div class="meter ${pct > 1 ? 'over' : pct > 0.85 ? 'warn' : ''}"><i style="width:${Math.min(100, pct * 100)}%"></i></div><div class="sub">${pct > 1 ? `Budżet przekroczony o ${zl(spent - budget)}` : `Zostało ${zl(budget - spent)}`} · ${paragonow(recs.length)}</div>` : `<div class="sub">${paragonow(recs.length)} w tym miesiącu</div>`}</div>`;
   if (!S.receipts.length) {
-    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><div>${isAndroid ? 'Najprościej z aplikacji Biedronki albo Lidla: otwórz e-paragon, stuknij „Udostępnij” i wybierz Domownika.' : 'Najprościej przez skrót „Do Domownika” (przycisk wyżej): w aplikacji Biedronki albo Lidla otwórz e-paragon i udostępnij go do skrótu.'} Możesz też zrobić zrzut ekranu e-paragonu. Długi paragon możesz uchwycić w kilku zrzutach. Możesz też zapisać paragon jako PDF albo sfotografować papierowy.</div><label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Dodany tutaj paragon odczytuje telefon, bez wysyłania pliku. Pliki ze skrótu czekają w skrzynce Waszego domu tylko do odczytu, potem są usuwane.</div></div>`;
+    h += `<div class="empty"><h3>Dodaj pierwszy paragon</h3><ol class="steps">
+      <li><b>E-paragon z aplikacji sklepu</b><span>${isAndroid ? 'Biedronka, Lidl: „Udostępnij” → Domownik' : 'Biedronka, Lidl: udostępnij do skrótu „Do Domownika”'}</span></li>
+      <li><b>Zrzut ekranu albo PDF</b><span>długi paragon złapiesz w kilku zrzutach</span></li>
+      <li><b>Zdjęcie papierowego paragonu</b><span>telefon sam odczyta pozycje i ceny</span></li></ol>
+      <label class="btn pri" for="rfile">+ Paragon</label><div class="sub">Paragon dodany tutaj odczytuje telefon, bez wysyłania pliku. Pliki ze skrótu czekają w skrzynce Waszego domu tylko do odczytu, potem są usuwane.</div></div>`;
     box.innerHTML = h; return;
   }
   if (recs.length) {
@@ -1476,9 +1498,10 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; el.hidden = false; document.body.style.overflow = 'hidden';
   if (st.type === 'recipe') drawRecipeDyn();
+  const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
 }
 function whoSheet() {
   const st = ui.sheet;
@@ -1510,6 +1533,37 @@ function lookSheet() {
   <div class="sec"><h4>Motyw</h4><div class="chips">${[['light', 'Jasny'], ['dark', 'Ciemny'], ['auto', 'Jak w telefonie']].map(([k, n]) => `<button class="chip" data-act="set-theme" data-k="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
 }
+/* ---------- dodawanie: przycisk „+” nad zakładkami i krótkie arkusze ---------- */
+const FAB = { zadania: ['task-quick', 'Dodaj zadanie'], lista: ['list-quick', 'Dopisz do listy zakupów'], zapasy: ['stock-quick', 'Dodaj do zapasów'], tablica: ['note-new', 'Nowa karteczka'], wydatki: ['receipt-add', 'Dodaj paragon'] };
+function syncFab() {
+  const b = $('#fab'); if (!b) return; const f = FAB[ui.tab];
+  b.hidden = !f; if (f) { b.dataset.act = f[0]; b.setAttribute('aria-label', f[1]); }
+  document.body.classList.toggle('fab-on', !!f);
+}
+// „Kiedy” w szybkim dodawaniu zadania: dziś, jutro, najbliższy weekend (sobota; w weekend – dziś)
+function whenDate(k) {
+  const t0 = today(); if (k === 'dzis') return t0; if (k === 'jutro') return L.addDays(t0, 1);
+  if (k === 'weekend') { const dow = new Date(t0 + 'T12:00').getDay(); return dow === 6 || dow === 0 ? t0 : L.addDays(t0, 6 - dow); }
+  return null;
+}
+const closeX = '<button class="x" data-act="close" aria-label="Zamknij">✕</button>';
+function taskqSheet() {
+  const st = ui.sheet, ms = S.hh_members || [], cur = (S.hh_task_lists || []).find(l => l.id === realList());
+  const W = [['dzis', 'Dziś'], ['jutro', 'Jutro'], ['weekend', 'W weekend'], ['', 'Bez terminu']];
+  return `<div class="sheet-head"><div><h2>Nowe zadanie</h2>${cur ? `<div class="sub" style="margin-top:4px">lista: ${esc(cur.name)}</div>` : ''}</div>${closeX}</div>
+  <form id="f-task" class="sec" style="gap:12px"><div class="row" style="flex-wrap:nowrap"><input class="input" id="task-q" placeholder="Co trzeba zrobić?" aria-label="Co trzeba zrobić" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></div>
+  <div class="qlab">Kiedy</div><div class="qchips">${W.map(([k, n]) => `<button type="button" class="chip" data-act="tq-when" data-k="${k}" aria-pressed="${(st.when || '') === k}">${n}</button>`).join('')}</div>
+  ${ms.length > 1 ? `<div class="qlab">Kto</div><div class="qchips"><button type="button" class="chip" data-act="tq-who" data-id="" aria-pressed="${!st.who}">Ktokolwiek</button>${ms.map(m => `<button type="button" class="chip" data-act="tq-who" data-id="${esc(m.id)}" aria-pressed="${st.who === m.id}">${esc(m.name)}${m.id === house?.member_id ? ' (Ty)' : ''}</button>`).join('')}</div>` : ''}
+  <button type="button" class="btn ghost" data-act="tq-more" style="align-self:flex-start">Więcej opcji: powtarzanie, lista, notatka</button></form>`;
+}
+function listqSheet() {
+  return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Wpisz i wybierz z podpowiedzi – zobaczysz, gdzie najtaniej</div></div>${closeX}</div>
+  <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="chleb, banany, papier…" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="sugg"></div>`;
+}
+function stockqSheet() {
+  return `<div class="sheet-head"><div><h2>Dodaj do zapasów</h2><div class="sub" style="margin-top:4px">Rzeczy, które zawsze mają być w domu</div></div>${closeX}</div>
+  <form class="row" id="f-stock" style="flex-wrap:nowrap"><input class="input" id="stock-q" placeholder="papier toaletowy, kawa…" aria-label="Co dodać do zapasów" autocomplete="off" maxlength="120" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="stsugg"></div>`;
+}
 function closeSheet() { ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
 const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'plan', 'zamrazarka', 'wiecej', 'wydatki', 'ceny', 'zapasy', 'tablica'];
 // widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
@@ -1522,7 +1576,7 @@ function setTab(t) {
   const changed = ui.tab !== t;
   ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[t] ? 'page' : 'false'));
   document.querySelectorAll('.kseg [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t));
-  TABS.forEach(v => $('#v-' + v).hidden = v !== t); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); window.scrollTo(0, 0);
+  TABS.forEach(v => $('#v-' + v).hidden = v !== t); syncFab(); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); window.scrollTo(0, 0);
   if (changed && db) renderAll();
 }
 // Rysujemy tylko widoczny widok (pozostałe przy przełączeniu zakładki) i licznik na zakładce „Lista”.
@@ -1545,7 +1599,7 @@ function renderSugg() {
     + (q.length >= 2 ? `<div class="sub" style="padding:4px 2px">Nie ma na liście? Stuknij „Dodaj”, dopiszę jako zwykłą pozycję.</div>` : '');
 }
 function addOwn(pid) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: p.pack || 1, pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}`); }
-function renderAll() { costCache = new Map();
+function renderAll() { costCache = new Map(); syncFab();
   // nowa ikona / pusta pamięć telefonu: imię domownika z listy domowników (po kluczu tego telefonu)
   if (!ui.member && house?.member_id) { const me = memberName(house.member_id); if (me) { ui.member = me.slice(0, 40); lsSet('member', ui.member); $('#who').textContent = ui.member; } }
   renderBadge();
@@ -1618,6 +1672,14 @@ document.addEventListener('click', async e => {
     case 'go': closeSheet(); setTab(d.k); break;
     case 'task-tick': tickTask(d.id); break;
     case 'task-new': ui.sheet = { type: 'task' }; drawSheet(); break;
+    case 'plan-toggle': ui.planOpen = !ui.planOpen; lsSet('planOpen', ui.planOpen); renderList(); break;
+    case 'task-quick': ui.sheet = { type: 'taskq', when: '', who: '' }; drawSheet(); break;
+    case 'tq-when': case 'tq-who': { const st = ui.sheet; if (st?.type !== 'taskq') break; if (a === 'tq-when') st.when = d.k || ''; else st.who = d.id || '';
+      t.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === t)); $('#task-q')?.focus(); break; }
+    case 'tq-more': { const st = ui.sheet || {}; ui.sheet = { type: 'task', f: { title: cleanT($('#task-q')?.value || '', 200), notes: '', list_id: realList(), assignee: st.who || '', due: whenDate(st.when) || '', repeat: '', rotate: false } }; drawSheet(); break; }
+    case 'list-quick': ui.sheet = { type: 'listq' }; drawSheet(); break;
+    case 'stock-quick': ui.sheet = { type: 'stockq' }; drawSheet(); renderStockSugg(); break;
+    case 'receipt-add': $('#rfile').click(); break;
     case 'task-edit': ui.sheet = { type: 'task', id: d.id }; drawSheet(); break;
     case 'task-del': write({ t: 'hh_tasks', kind: 'delete', match: { id: d.id } }, 'Usunięto zadanie'); closeSheet(); break;
     case 'task-paste': ui.sheet = { type: 'paste' }; drawSheet(); break;
@@ -1719,8 +1781,8 @@ document.addEventListener('submit', async e => {
   else if (id === 'f-paste') savePaste();
   else if (id === 'f-tlist') { const name = cleanT($('#tl-name').value, 60); if (!name) return; const tid = newId();
     write({ t: 'hh_task_lists', kind: 'insert', rows: [{ id: tid, name, icon: null, position: (S.hh_task_lists || []).length }] }, `Dodano listę „${name}”`); ui.tlist = tid; closeSheet(); }
-  else if (id === 'f-task') { const title = cleanT($('#task-q').value, 200); if (!title) return; $('#task-q').value = ''; $('#task-q').focus();
-    write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), list_id: realList() || null, title, notes: null, assignee: null, rotate: false, due: null, repeat: null, done_at: null, done_by: null, position: 0, created_by: ui.member || null, updated_at: new Date().toISOString() }] }, 'Dodano zadanie'); }
+  else if (id === 'f-task') { const title = cleanT($('#task-q').value, 200); if (!title) return; $('#task-q').value = ''; $('#task-q').focus(); const st = ui.sheet?.type === 'taskq' ? ui.sheet : {};
+    write({ t: 'hh_tasks', kind: 'insert', rows: [{ id: newId(), list_id: realList() || null, title, notes: null, assignee: st.who || null, rotate: false, due: whenDate(st.when), repeat: null, done_at: null, done_by: null, position: 0, created_by: ui.member || null, updated_at: new Date().toISOString() }] }, 'Dodano zadanie'); }
   else if (id === 'f-who') {
     const n = $('#w-name').value.trim().slice(0, 40), hn = $('#w-house').value.trim().slice(0, 60);
     if (n) { const changed = n !== ui.member; ui.member = n; lsSet('member', n); $('#who').textContent = n; if (changed) heartbeat(true); }

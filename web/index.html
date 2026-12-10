@@ -300,6 +300,14 @@ ol.steps li::marker{color:var(--accent)}
 .plan .store.b{color:#F2A6D2}.plan .store.l{color:#A9BCFF}.plan .store.k{color:#C9B8FF}
 .plan .opt[aria-pressed="true"] .store.b{color:var(--s-b)}.plan .opt[aria-pressed="true"] .store.l{color:var(--s-l)}.plan .opt[aria-pressed="true"] .store.k{color:var(--s-k)}
 .plan .btn{background:var(--hero-2);border-color:var(--hero-3);color:#fff}
+#pstores{flex-basis:100%}
+.stl{display:flex;flex-direction:column;gap:6px;background:var(--hero-2);border-radius:16px;padding:11px 14px;margin-top:6px}
+.stl-r{display:grid;grid-template-columns:8px auto 1fr;gap:8px;align-items:center;font-size:13.5px}.stl-r span:last-child{text-align:right;color:var(--hero-muted)}
+.stl-r .dot{width:8px;height:8px;border-radius:4px;background:var(--hero-muted)}.stl-r .dot.ok{background:#6CCB91}.stl-r .dot.warn{background:#E3A645}.stl-r .dot.err{background:#F07A7A}
+.stl .store.b{color:#F2A6D2}.stl .store.l{color:#A9BCFF}.stl .store.k{color:#C9B8FF}
+.plan-min{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;border:0;padding:13px 16px}
+.plan-min .pm-t{display:flex;flex-direction:column;gap:2px;min-width:0}.plan-min b{font-size:15.5px}.plan-min small{color:var(--hero-muted);font-size:13px}
+.plan-min .pm-c{font-size:22px;color:var(--hero-muted)}
 .plan .btn.pri{background:var(--vbtn);border-color:var(--vbtn)}
 .grp-h{background:transparent;padding:14px 16px 8px}
 .grp-h h3{font-size:16px;font-weight:800}
@@ -393,7 +401,8 @@ input,select,textarea,.input{font-size:16px!important}
 .sg small{display:block;font-size:12px;color:var(--muted)}
 .sg-p{text-align:right;font-weight:700;white-space:nowrap}
 .sg-p small{font-weight:700}
-.own{display:flex;gap:6px;margin-top:6px}
+.own{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.item .pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .round.sm{width:34px;height:34px;border-radius:10px;font-size:18px}
 .rmore{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;color:var(--muted);font-size:13px}
 .mem{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
@@ -407,6 +416,24 @@ input,select,textarea,.input{font-size:16px!important}
 .vh .seg .chip[aria-pressed="true"]{background:#fff;color:var(--hero);border-color:#fff}
 .brand{display:flex;align-items:center;gap:8px}
 .brand .logo{width:28px;height:28px;flex:none}
+/* przycisk „+” nad paskiem zakładek: dodawanie zawsze w zasięgu kciuka, w tym samym miejscu na każdej liście */
+.fab{position:fixed;right:max(18px,calc((100vw - 640px) / 2 + 18px),env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:7;width:58px;height:58px;border-radius:20px;border:0;background:var(--vbtn);color:#fff;box-shadow:0 8px 22px rgba(109,63,224,.38);display:flex;align-items:center;justify-content:center}
+.fab[hidden]{display:none}.fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.fab:active{transform:scale(.96)}
+body.fab-on main{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+body:has(#sheet:not([hidden])) .toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
+#llist > .chips{margin:10px 0 2px}
+#pllist:has(.pday.slim){gap:8px}
+body.fab-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+.addrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--accent);font:inherit;font-size:15.5px;font-weight:700;text-align:left;min-height:50px}
+.addrow b{width:28px;text-align:center;font-size:22px;line-height:1;font-weight:600}
+.addrow.solo{border:1px solid var(--line);border-radius:var(--r)}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}.qlab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qchips .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#tfilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--sunk);border-radius:999px;padding:4px;margin:0;overflow:visible}
+#tfilters .chip{border:0;background:transparent;justify-content:center;text-align:center;padding:9px 2px;font-size:13px;color:var(--muted)}
+#tfilters .chip[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(23,22,58,.14)}
+.vh > .back{flex-basis:100%;text-align:left;color:var(--hero-muted);min-height:38px;padding:2px 0;margin:0 0 -8px;font-size:15px}
 .back{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:6px 0;min-height:44px}
 .dcard{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .dcard h3{margin:0;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -415,6 +442,12 @@ input,select,textarea,.input{font-size:16px!important}
 .dcard .row-i:first-of-type{border-top:0}
 .dcard .row-i small{display:block;color:var(--muted);font-size:12px}
 .dcard .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
+#mlist{display:flex;flex-direction:column;gap:18px}
+.mgrp{display:flex;flex-direction:column;gap:7px}.mgrp h4{margin:0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mbox{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.mbox .mitem{box-shadow:none;border-radius:0;min-height:58px;padding:10px 14px;border-top:1px solid var(--line)}.mbox .mitem:first-child{border-top:0}
+.mbox .mitem .ic{width:34px;height:34px;border-radius:10px}.mbox .mitem .ic svg{width:19px;height:19px}
+.mitem > span{flex:1;min-width:0}.mitem .chev{font-style:normal;color:var(--muted);font-size:20px;opacity:.6}
 .mitem{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:var(--r);padding:14px 16px;text-align:left;min-height:64px;color:var(--ink)}
 .mitem .ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
 .mitem .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -445,7 +478,13 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
 .pweek b{font-size:14px;color:var(--muted);font-weight:700}
 .pday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .pday.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+ol.steps{list-style:none;counter-reset:st;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;align-self:stretch}
+ol.steps li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:start}
+ol.steps li::before{content:counter(st);grid-row:span 2;width:28px;height:28px;border-radius:9px;background:var(--soft);color:var(--accent);font-weight:800;display:grid;place-items:center}
+ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
 .pday.past{opacity:.6}
+.pday.slim{padding:4px 6px 4px 14px;border-color:transparent;background:color-mix(in srgb,var(--surface) 60%,transparent)}.pday.slim h3{font-weight:600;color:var(--muted)}.pday.slim.today h3{color:var(--ink)}
+.pday.slim .btn.ghost{border:0;background:none;color:var(--accent)}
 .pday h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .meal{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pday h3 + .meal,.dcard .meal:first-child{border-top:0}
@@ -539,9 +578,7 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   </section>
 
   <section class="view" id="v-zadania" hidden>
-    <div class="vh"><div><h1>Zadania</h1><div class="sub" id="tsub">Obowiązki domowe całego domu</div></div>
-      <button class="btn pri sm" data-act="task-new">+ Zadanie</button></div>
-    <form class="row" id="f-task" style="flex-wrap:nowrap"><input class="input" id="task-q" placeholder="Szybko dopisz zadanie…" autocomplete="off" maxlength="200"><button class="btn pri" type="submit">Dodaj</button></form>
+    <div class="vh"><button class="back" id="t-back" data-act="tlist" data-k="" hidden>‹ Listy</button><div><h1 id="t-h1">Zadania</h1><div class="sub" id="tsub">Obowiązki domowe całego domu</div></div><button class="btn sm" id="t-edit" data-act="tlist-edit" hidden>Edytuj</button></div>
     <div class="chips" id="tfilters"></div>
     <div class="chips" id="tlists"></div>
     <div id="tlist"></div>
@@ -564,8 +601,6 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   <section class="view" id="v-lista" hidden>
     <div class="vh"><div><h1>Lista zakupów</h1><div class="sub">Wspólna dla całego domu</div></div>
       <button class="btn sm ghost" data-act="clear-done">Usuń kupione</button></div>
-    <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="Dopisz: chleb, banany, papier…" autocomplete="off" maxlength="200"><button class="btn pri" type="submit">Dodaj</button></form>
-    <div class="sugg" id="sugg"></div>
     <div id="llist"></div>
   </section>
 
@@ -583,32 +618,24 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   </section>
 
   <section class="view" id="v-zapasy" hidden>
-    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
-    <div class="vh"><div><h1>Zapasy domowe</h1><div class="sub" id="stsub">Rzeczy, które zawsze mają być w domu</div></div></div>
-    <form class="row" id="f-stock" style="flex-wrap:nowrap"><input class="input" id="stock-q" placeholder="Dodaj: papier toaletowy, kawa…" autocomplete="off" maxlength="120"><button class="btn pri" type="submit">Dodaj</button></form>
-    <div class="sugg" id="stsugg"></div>
+    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Zapasy domowe</h1><div class="sub" id="stsub">Rzeczy, które zawsze mają być w domu</div></div></div>
     <div id="stlist"></div>
   </section>
 
   <section class="view" id="v-tablica" hidden>
-    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
-    <div class="vh"><div><h1>Tablica domu</h1><div class="sub">Wi‑Fi, telefony, kody i liczniki w jednym miejscu</div></div>
-      <button class="btn pri sm" data-act="note-new">+ Karteczka</button></div>
+    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Tablica domu</h1><div class="sub">Wi‑Fi, telefony, kody i liczniki w jednym miejscu</div></div></div>
     <div id="blist"></div>
   </section>
 
   <section class="view" id="v-ceny" hidden>
-    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
-    <div class="vh"><div><h1>Ceny</h1><div class="sub">Promocje pobierane automatycznie z gazetek</div></div></div>
-    <div id="pstores"></div>
+    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Ceny i promocje</h1><div class="sub">Z gazetek Biedronki, Lidla i Kauflandu</div></div><div id="pstores"></div></div>
     <div class="chips"><button class="chip" data-act="pmode" data-k="offers" id="pm-offers">Promocje z gazetek</button><button class="chip" data-act="pmode" data-k="table" id="pm-table">Ceny produktów</button></div>
     <input class="input" id="pq" type="search" placeholder="Szukaj produktu" autocomplete="off">
     <div id="plist"></div>
   </section>
   <section class="view" id="v-wydatki" hidden>
-    <button class="back" data-act="go" data-k="wiecej">‹ Więcej</button>
-    <div class="vh"><div><h1>Wydatki</h1><div class="sub" id="wsub">Z paragonów Waszego domu</div></div>
-      <label class="btn pri sm" for="rfile">+ Paragon</label><div class="wchart" id="wchart"></div></div>
+    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Wydatki</h1><div class="sub" id="wsub">Z paragonów Waszego domu</div></div>
+      <div class="wchart" id="wchart"></div></div>
     <input type="file" id="rfile" accept="image/*,application/pdf" multiple hidden>
     <div id="wlist"></div>
   </section>
@@ -621,6 +648,7 @@ textarea.input{min-height:120px;resize:vertical;font:inherit;padding:12px 14px}
   <button class="tab" data-tab="kuchnia"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Kuchnia</button>
   <button class="tab" data-tab="wiecej"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Więcej</button>
 </div></nav>
+<button class="fab" id="fab" type="button" hidden aria-label="Dodaj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-inner" id="sheet-in"></div></div>
