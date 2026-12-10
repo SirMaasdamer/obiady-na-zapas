@@ -269,6 +269,8 @@ try {
   ok(await until(async () => (await A.page.locator('#sugg [data-act="pick"][data-pid="cebula"] .qtag').textContent().catch(() => '')) === '0,4 kg'), 'A: „cebula 0,4” podpowiada Cebulę z ilością 0,4 kg');
   await A.page.click('#sugg [data-act="pick"][data-pid="cebula"]');
   ok(await until(() => rowsOf('list_items', keyA).some(x => x.product_id === 'cebula' && +x.qty === 0.4)), 'A: dopisana cebula 0,4 kg');
+  await A.page.fill('#manual', 'śmietanka 30% 2');
+  ok(await until(async () => (await A.page.locator('#sugg [data-act="pick"][data-pid="smietanka30"] .qtag').textContent().catch(() => '')) === '2 szt.'), 'A: „śmietanka 30% 2” też podpowiada Śmietankę 30% × 2 szt.');
   await A.page.fill('#manual', 'Śmietana 30% 2');
   ok(await until(async () => (await A.page.locator('#sugg [data-act="pick"][data-pid="smietanka30"] .qtag').textContent().catch(() => '')) === '2 szt.'), 'A: „Śmietana 30% 2” podpowiada Śmietankę 30% × 2 szt.');
   await A.page.press('#manual', 'Enter');

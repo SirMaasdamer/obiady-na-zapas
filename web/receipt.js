@@ -210,6 +210,44 @@ export function matchProduct(name, products) {
       if (i >= 0 && (i < bestAt || (i === bestAt && k.length > bestLen))) { best = p; bestAt = i; bestLen = k.length; }
     }
   }
+  return best || fuzzyProduct(name, products, head);
+}
+
+// Skróty z paragonów: „Filet pi kurczak” → „filet z piersi kurczaka”, „Podudzie ku” → „podudzia z kurczaka”.
+// Każde słowo kluczowe musi się znaleźć w nazwie, w tej samej kolejności: całe, z inną końcówką albo jako skrót
+// (początek słowa; pierwsze słowo co najmniej 3 litery, kolejne co najmniej 2). Słowa „z”, „w”, „do”… pomijamy.
+const KW_STOP = new Set(['z', 'ze', 'w', 'we', 'i', 'do', 'na', 'bez', 'o', 'dla', 'od', 'po']);
+const tokMatch = (r, k, first) => {
+  if (r === k) return true;
+  if (k.startsWith(r) && r.length >= (first ? 3 : 2) && /^[a-z]/.test(r)) return true;
+  let c = 0; while (c < r.length && c < k.length && r[c] === k[c]) c++;
+  return r.length >= 5 && c >= Math.max(5, Math.min(r.length, k.length) - 2); // odmiana: „kurczak”/„kurczaka”, „podudzie”/„podudzia” (nie „jabłka”/„jabłkowy”)
+};
+function fuzzyProduct(name, products, head) {
+  const R = kwText(name).trim().split(' ').filter(Boolean);
+  if (R.length < 2) return null;
+  let best = null, bestScore = 0, bestAt = Infinity;
+  for (const p of products) {
+    const clash = head && p.cat && CAT_OF_PRODUCT[p.cat] && CAT_OF_PRODUCT[p.cat] !== head;
+    for (const kw of p.kw || []) {
+      const K = kw.trim().split(/\s+/).filter(w => !KW_STOP.has(w));
+      if (!K.length) continue;
+      if (K.length === 1) { // jedno słowo: pierwsze słowo nazwy z inną końcówką („Mandarynka 1kg” → „mandarynki”), reszta to tylko waga, „luz” itp.
+        const r = R[0], k = K[0]; let c = 0; while (c < r.length && c < k.length && r[c] === k[c]) c++;
+        if (R.slice(1).every(w => /\d/.test(w) || w.length <= 3)
+          && r.length >= 5 && k.length >= 5 && r !== k && c >= Math.max(r.length, k.length) - 2 && !clash && k.length > bestScore) { best = p; bestScore = k.length; bestAt = 0; }
+        continue;
+      }
+      let at = -1, first = -1, score = 0;
+      for (let j = 0; j < K.length; j++) {
+        let f = -1; for (let i = at + 1; i < R.length; i++) if (tokMatch(R[i], K[j], j === 0)) { f = i; break; }
+        if (f < 0) { score = 0; break; }
+        if (j === 0) first = f; at = f; score += K[j].length;
+      }
+      if (!score || (clash && first !== 0) || first > 1) continue; // nazwa produktu stoi na początku pozycji
+      if (score > bestScore || (score === bestScore && first < bestAt)) { best = p; bestScore = score; bestAt = first; }
+    }
+  }
   return best;
 }
 

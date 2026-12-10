@@ -1215,6 +1215,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-10T19:30', ic: 'receipt', t: 'Promocje z Waszych paragonów', x: 'Cena po rabacie z paragonu (np. filet z kurczaka w promocji) przez tydzień liczy się jako promocja w tym sklepie. Paragony lepiej rozpoznają skróty typu „Filet pi kurczak”.', go: 'ceny' },
   { d: '2026-12-10T17:40', ic: 'cart', t: 'Ilość od razu przy dopisywaniu', x: 'Wpisz ilość razem z nazwą, np. „cebula czerwona 0,4” albo „śmietanka 2”. Podpowiedź pokaże 0,4 kg albo 2 szt., a lista policzy cenę dla tej ilości.', go: 'lista' },
   { d: '2026-12-10T11:20', ic: 'spark', t: 'Więcej w trzech grupach', x: 'Więcej dzieli się na Dom, Ustawienia i Pomoc. Puste dni w planie obiadów to cienkie wiersze, a pusty ekran Wydatków pokazuje trzy sposoby na paragon.', go: 'wiecej' },
   { d: '2026-12-10T11:19', ic: 'cart', t: 'Zakupy od razu od listy', x: 'Porównanie sklepów zwija się do jednej linii (stuknij, żeby rozwinąć). Znika „ktokolwiek” przy zadaniach i Twoje imię przy rzeczach, które sam(a) dopisujesz.', go: 'lista' },
@@ -1303,7 +1304,7 @@ function renderPrices() {
       return `<div class="prow"><div class="nm">${esc(p.name)}<small>${p.loose ? 'za kg' : fmtPack(p)}</small></div>${SK.map((s, i) => {
         const v = vals[i];
         const cls = !v ? 'none' : v.promo ? 'promo' : (v.p === min && have.length > 1 ? 'cheap' : '');
-        const tag = !v ? '' : v.promo ? (v.until ? 'do ' + dPL(v.until) : 'promo') : v.src === 'paragon' ? 'paragon' : v.own ? 'Wasza' : v.rsrc === 'gazetka' ? 'gazetka' : 'szac.';
+        const tag = !v ? '' : v.promo ? (v.until ? 'do ' + dPL(v.until) : v.src === 'paragon' ? 'promo z paragonu' : 'promo') : v.src === 'paragon' ? 'paragon' : v.own ? 'Wasza' : v.rsrc === 'gazetka' ? 'gazetka' : 'szac.';
         return `<button class="pc ${cls}" data-act="price" data-pid="${esc(p.id)}" data-s="${s}">${v ? zs(v.p) : '+'}<small>${tag}</small></button>`;
       }).join('')}</div>`;
     }).join('');
@@ -1462,7 +1463,9 @@ function saveDraft(d, src, member = ui.member) {
     const v = RC.packPrice({ ...i, discount: 0 }, p, avg); if (v == null) continue;
     const cur = S.hhp[p.id]?.[d.store];
     if (cur?.seen_on && cur.seen_on > d.bought_on) continue;
-    if (!prices.some(x => x.product_id === p.id)) prices.push({ product_id: p.id, store: d.store, regular: v, src: 'paragon', seen_on: d.bought_on, updated_at: new Date().toISOString() });
+    // cena po rabacie z paragonu (np. filet w promocji) – pokazujemy ją przez kilka dni jako promocję w tym sklepie
+    const pv = i.discount > 0 ? RC.packPrice(i, p, avg) : null, promo = pv != null && pv < v - 0.005 ? pv : null;
+    if (!prices.some(x => x.product_id === p.id)) prices.push({ product_id: p.id, store: d.store, regular: v, promo, promo_on: promo != null ? d.bought_on : null, src: 'paragon', seen_on: d.bought_on, updated_at: new Date().toISOString() });
   }
   // trzy zapisy w kolejności (paragon, pozycje, ceny); bez internetu czekają w telefonie
   const ops = [{ t: 'receipts', kind: 'insert', rows: [{ id, store: String(d.store).slice(0, 10), store_name: String(RC.STORE_NAMES[d.store] || d.store_name || 'Inny sklep').slice(0, 60), bought_on: d.bought_on, total: +d.total, source: src, member: member || null }] }];
@@ -1574,7 +1577,8 @@ function stockqSheet() {
   return `<div class="sheet-head"><div><h2>Dodaj do zapasów</h2><div class="sub" style="margin-top:4px">Rzeczy, które zawsze mają być w domu</div></div>${closeX}</div>
   <form class="row" id="f-stock" style="flex-wrap:nowrap"><input class="input" id="stock-q" placeholder="papier toaletowy, kawa…" aria-label="Co dodać do zapasów" autocomplete="off" maxlength="120" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="stsugg"></div>`;
 }
-function closeSheet() { ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
+function closeSheet() {
+  if (ui.reloadLater) { ui.reloadLater = false; setTimeout(() => location.reload(), 50); } ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
 const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'plan', 'zamrazarka', 'wiecej', 'wydatki', 'ceny', 'zapasy', 'tablica'];
 // widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
 const TAB_OF = { dzis: 'dzis', lista: 'lista', zadania: 'zadania', przepisy: 'kuchnia', plan: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej', zapasy: 'wiecej', tablica: 'wiecej' };
@@ -2080,7 +2084,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 window.addEventListener('pageshow', () => setTimeout(healViewport, 150));
 (async function boot() {
   if (window.top !== window.self) return; // nie działamy w ramce cudzej strony
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (TABS.includes(e.data?.go)) setTab(e.data.go); }); }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (TABS.includes(e.data?.go)) setTab(e.data.go); });
+    // nowa wersja: aplikacja z ekranu głównego wraca z tła bez przeładowania, więc sami sprawdzamy aktualizację
+    // i przeładowujemy, gdy nowa wersja przejmie stronę (zaraz, albo po zamknięciu otwartego okienka – żeby nie przerwać pisania)
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW || window.__noReload) return; if (ui.sheet || document.activeElement?.matches?.('input,textarea,select')) ui.reloadLater = true; else location.reload(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => { }); else if (ui.reloadLater) location.reload(); });
+  }
   if (!CFG.url) { document.body.innerHTML = '<div class="wrap" style="padding:40px 16px"><h2>Aplikacja jeszcze nie jest skonfigurowana</h2></div>'; return; }
   const saved = lsGet('house', null), fromUrl = inviteKey();
   // ikona z dawnym kluczem domu (sprzed własnych kluczy telefonów) albo dawny klucz tego telefonu: po cichu zostajemy w zapisanym domu

@@ -103,6 +103,18 @@ eq(R.categoryOf('Piwo Pilsner 0,5 l') + '|' + R.categoryOf('Chleb wiejski') + '|
     '0.4:0,4 kg 0.4:400 g - 0.66:2 szt. 0.5:500 ml 0.4:2 szt. 10:10 szt. 20:2 op. -', 'lista: ilość w jednostkach produktu');
   eq([['smietany', 'smietanka 30%'], ['cebuli', 'cebula czerwona'], ['sera', 'ser zolty'], ['smietana 30', 'smietana 18%'], ['makaron', 'mleko']].map(([q, c]) => L.wordsMatch(q.split(' '), c)).join(' '), 'true true true false false', 'lista: dopasowanie słów z odmianą');
 }
+{ // skróty nazw z paragonów → produkt z katalogu
+  const K = [{ id: 'kf', cat: 'mięso', kw: ['filet z piersi kurczaka', 'filet z kurczaka'] }, { id: 'ku', cat: 'mięso', kw: ['filet z uda kurczaka'] },
+    { id: 'md', cat: 'owoce', kw: ['mandarynki'] }, { id: 'pk', cat: 'mrożonki', kw: ['pierogi ruskie'] }];
+  eq(['Filet z pi kurcz 1kg', 'Filet ud kurczak kg', 'Mandarynka luz', 'Pierogi z kurczakiem', 'Kurczak filet z piersi'].map(n => R.matchProduct(n, K)?.id || '-').join(' '), 'kf ku md - -', 'paragon: skróty nazw (filet pi kurcz, mandarynka)');
+}
+{ // cena promocyjna z paragonu: ważna tydzień, niższa niż regularna
+  const t0 = L.today(), old = L.S.hhp;
+  L.S.hhp = { xx: { b: { regular: 24.9, promo: 12.99, promo_on: t0, src: 'paragon', seen_on: t0 } }, yy: { b: { regular: 10, promo: 8, promo_on: L.addDays(t0, -9), src: 'paragon' } } };
+  const a = L.priceOf('xx', 'b'), b = L.priceOf('yy', 'b');
+  eq(`${a.p} ${a.promo} ${a.regular} | ${b.p} ${b.promo}`, '12.99 true 24.9 | 10 false', 'ceny: promocja z paragonu przez tydzień, potem cena regularna');
+  L.S.hhp = old;
+}
 eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzutów');
 // --- agregator gazetki.pl ---
 {

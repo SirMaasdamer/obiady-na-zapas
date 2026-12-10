@@ -30,8 +30,11 @@ export const parsePL = v => { const n = parseFloat(String(v).replace(',', '.').r
 export function priceOf(pid, s) {
   const r = S.prices[pid]?.[s], own = S.hhp[pid]?.[s]; const t = today();
   const regular = own ? +own.regular : r?.regular != null ? +r.regular : null;
-  if (r?.promo != null && (!r.promo_from || r.promo_from <= t) && (!r.promo_to || r.promo_to >= t) && !(regular != null && own && +r.promo > regular))
-    return { p: +r.promo, promo: true, until: r.promo_to, note: r.promo_note, regular };
+  const flyer = r?.promo != null && (!r.promo_from || r.promo_from <= t) && (!r.promo_to || r.promo_to >= t) && !(regular != null && own && +r.promo > regular) ? +r.promo : null;
+  // cena promocyjna z Waszego paragonu: ważna 7 dni od zakupu (tyle zwykle trwa promocja z gazetki)
+  const mine = own?.promo != null && own.promo_on && own.promo_on <= t && daysSince(own.promo_on) <= 6 && (regular == null || +own.promo < regular) ? +own.promo : null;
+  if (mine != null && (flyer == null || mine < flyer)) return { p: mine, promo: true, until: null, note: `z paragonu ${dPL(own.promo_on)}`, regular, own: true, src: 'paragon', seen: own.promo_on };
+  if (flyer != null) return { p: flyer, promo: true, until: r.promo_to, note: r.promo_note, regular };
   // rsrc: skąd cena regularna spoza domu – „gazetka” (cena przekreślona w gazetce) albo „szacunek” (katalog)
   if (regular != null) return { p: regular, promo: false, own: !!own, src: own?.src || null, seen: own?.seen_on || null, rsrc: own ? null : r?.regular_src || null };
   return null;
