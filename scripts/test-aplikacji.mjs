@@ -265,6 +265,14 @@ try {
   /* 11b4. Zakupy: + → arkusz „Dopisz do listy” z podpowiedziami, Enter dopisuje i zostawia pole gotowe na kolejną rzecz */
   await A.page.click('button.tab[data-tab="lista"]');
   await A.page.click('#fab');
+  await A.page.fill('#manual', 'cebula 0,4');
+  ok(await until(async () => (await A.page.locator('#sugg [data-act="pick"][data-pid="cebula"] .qtag').textContent().catch(() => '')) === '0,4 kg'), 'A: „cebula 0,4” podpowiada Cebulę z ilością 0,4 kg');
+  await A.page.click('#sugg [data-act="pick"][data-pid="cebula"]');
+  ok(await until(() => rowsOf('list_items', keyA).some(x => x.product_id === 'cebula' && +x.qty === 0.4)), 'A: dopisana cebula 0,4 kg');
+  await A.page.fill('#manual', 'Śmietana 30% 2');
+  ok(await until(async () => (await A.page.locator('#sugg [data-act="pick"][data-pid="smietanka30"] .qtag').textContent().catch(() => '')) === '2 szt.'), 'A: „Śmietana 30% 2” podpowiada Śmietankę 30% × 2 szt.');
+  await A.page.press('#manual', 'Enter');
+  ok(await until(() => rowsOf('list_items', keyA).some(x => x.product_id === 'smietanka30' && Math.abs(x.qty - 0.66) < 1e-6)), 'A: Enter dopisuje Śmietankę 30% w ilości 2 szt.');
   await A.page.fill('#manual', 'Ręczniki z bambusa');
   await A.page.press('#manual', 'Enter');
   ok(await until(() => rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki z bambusa')), 'A: + w Zakupach dopisuje rzecz');
@@ -272,6 +280,7 @@ try {
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   ok(await until(async () => (await A.page.locator('#llist').textContent()).includes('Ręczniki z bambusa') && await A.page.locator('#llist [data-act="list-quick"]').count() > 0), 'A: rzecz na liście, na końcu „+ Dopisz rzecz”');
   await A.page.locator('.item', { hasText: 'Ręczniki z bambusa' }).locator('[data-act="tick-m"]').click();
+  for (const sel of ['[data-act="tick"][data-pid="cebula"]', '[data-act="tick"][data-pid="smietanka30"]']) if (await A.page.locator(sel).count()) await A.page.locator(sel).first().click();
   await A.page.click('[data-act="clear-done"]');
   ok(await until(() => !rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki z bambusa')), 'A: kupiona rzecz usunięta');
 

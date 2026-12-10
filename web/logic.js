@@ -235,3 +235,49 @@ export function recentChanges(changes, now, days = 7) {
 }
 // do komunikatu: świeże wpisy nowsze niż ostatnio widziany
 export function unseenChanges(changes, seen, now) { return recentChanges(changes, now).filter(c => !seen || c.d > seen); }
+
+/* ---------- ilość wpisana przy dopisywaniu do listy („cebula czerwona 0,4”, „śmietana 30% 2”, „mleko 2 l”, „3x jogurt”) ---------- */
+const QU = { kg: 'kg', g: 'g', gr: 'g', dag: 'dag', dkg: 'dag', l: 'l', ml: 'ml', szt: 'szt', op: 'op', x: 'szt', '×': 'szt' };
+const QNUM = '(\\d{1,3}(?:[.,]\\d{1,3})?|½|¼)', QUNIT = '(kg|g|gr|dag|dkg|ml|l|szt|sztuk[ia]?|op|opak|opakowani[ea]|x|×)';
+export function parseQty(s) {
+  const t = String(s || '').trim().replace(/\s+/g, ' ');
+  const val = v => v === '½' ? 0.5 : v === '¼' ? 0.25 : parseFloat(v.replace(',', '.'));
+  // na końcu: „cebula 0,4”, „mleko 2 l”, „jajka x10”, „jogurt 3x” (nie „mleko 3,2%”)
+  let m = t.match(new RegExp(`\\s(?:[x×] ?)?${QNUM} ?${QUNIT}?\\.?$`, 'i')), text;
+  if (m) text = t.slice(0, m.index).trim();
+  // na początku: „2 śmietany”, „0,5 kg cebuli”, „3x jogurt”
+  else if ((m = t.match(new RegExp(`^${QNUM} ?${QUNIT}?\\.? (?=\\D)`, 'i')))) text = t.slice(m[0].length).trim();
+  if (!m || !text || !/[a-ząćęłńóśźż]/i.test(text)) return { text: t, n: null, unit: null };
+  const n = val(m[1]); if (!(n > 0)) return { text: t, n: null, unit: null };
+  const uw = (m[2] || '').toLowerCase();
+  return { text, n, unit: !uw ? null : /^sztuk/.test(uw) ? 'szt' : /^opak/.test(uw) ? 'op' : QU[uw] || null };
+}
+const plN = (v, d = 3) => String(+(+v).toFixed(d)).replace('.', ',');
+// ilość w jednostkach produktu (tak jak list_items.qty) i napis do podpowiedzi; null, gdy ilość nie pasuje do produktu
+export function qtyFor(p, pq) {
+  if (!p || !pq || pq.n == null) return null;
+  const n = pq.n, u = pq.unit, pack = +p.pack || 1, whole = Math.abs(n - Math.round(n)) < 1e-9;
+  // napis w tej jednostce, w której ktoś wpisał („0,4” → 0,4 kg, „400 g” → 400 g)
+  const kgL = q => u === 'g' || u === 'dag' ? `${plN(q * 1000, 0)} g` : `${plN(q)} kg`, lL = q => u === 'ml' ? `${plN(q * 1000, 0)} ml` : `${plN(q)} l`;
+  let qty, label;
+  if (u === 'kg' || u === 'g' || u === 'dag') { if (p.unit !== 'kg') return null; qty = u === 'g' ? n / 1000 : u === 'dag' ? n / 100 : n; label = kgL(qty); }
+  else if (u === 'l' || u === 'ml') { if (p.unit !== 'l') return null; qty = u === 'ml' ? n / 1000 : n; label = lL(qty); }
+  else if (u === 'op') { if (!whole) return null; qty = n * pack; label = `${n} op.`; }
+  else if (p.loose) { if (u === 'szt') return null; qty = n; label = p.unit === 'kg' ? kgL(n) : `${plN(n)} ${p.unit}`; } // na wagę: sama liczba to kilogramy
+  else if (p.unit === 'szt') { if (!whole) return null; qty = n; label = `${n} szt.`; }
+  else if (whole) { qty = n * pack; label = `${n} szt.`; } // paczkowane (masło, śmietanka): liczba to sztuki
+  else if (p.unit === 'kg' || p.unit === 'l') { qty = n; label = p.unit === 'kg' ? kgL(n) : lL(n); }
+  else return null;
+  if (!(qty > 0) || qty > (p.unit === 'szt' ? 200 : 60)) return null;
+  return { qty: Math.round(qty * 1000) / 1000, label };
+}
+
+// dopasowanie słów z odmianą: „śmietany” ~ „śmietana”, „cebuli” ~ „cebula”, „sera” ~ „ser”
+export function wordsMatch(qWords, cand) {
+  const cw = String(cand || '').split(/[\s,/()-]+/).map(w => w.replace(/%/g, '')).filter(Boolean);
+  return qWords.every(q => cw.some(c => {
+    if (c.startsWith(q)) return true;
+    let k = 0; while (k < q.length && k < c.length && q[k] === c[k]) k++;
+    return (q.length >= 4 && k >= Math.max(4, q.length - 2)) || (c.length >= 3 && k === c.length && q.length - c.length <= 2);
+  }));
+}

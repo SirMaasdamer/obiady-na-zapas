@@ -242,6 +242,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 /* dopisywanie z podpowiedziami: arkusz ma stałą wysokość, pole zostaje w miejscu, a podpowiedzi przewijają się pod nim */
 .sheet-inner.qa{height:calc(100% - env(safe-area-inset-top,0px) - 12px);max-height:none;display:flex;flex-direction:column;overflow:hidden}
 .sheet-inner.qa .sugg > *{flex-shrink:0}
+.qtag{display:inline-block;font-style:normal;background:var(--soft);color:var(--accent);border-radius:8px;padding:1px 8px;margin-left:6px;font-size:13px;font-weight:700;vertical-align:1px}
 .sheet-inner.qa .sugg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:10px;align-content:start}
 @media (prefers-reduced-motion:no-preference){.sheet-inner{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 

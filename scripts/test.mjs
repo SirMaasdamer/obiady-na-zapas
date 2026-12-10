@@ -93,6 +93,16 @@ eq(R.categoryOf('Piwo Pilsner 0,5 l') + '|' + R.categoryOf('Chleb wiejski') + '|
   eq(String(R.matchProduct('Sok jabłkowy 1 l', kat2)?.id === 'jablka') + '|' + String(R.matchProduct('Pulpa pomidorowa 400 g', kat2)?.cat === 'warzywa'), 'false|false', 'paragon: sok i pulpa nie są świeżymi owocami/warzywami');
   eq(R.parseItems(['Rurki kokosowe 280g        C 1x 3,99   3,99 (©', 'Woda niegazowana  A 2x 1,99  3,98 (e']).map(i => i.name).join('|'), 'Rurki kokosowe 280g|Woda niegazowana', 'paragon: bez śmieci „(©” na końcu nazwy');
 }
+{ // ilość wpisana przy dopisywaniu do listy
+  const pq = x => { const r = L.parseQty(x); return `${r.text}|${r.n}|${r.unit}`; };
+  eq(['cebula czerwona 0,4', 'Śmietana 30% 2', 'mleko 3,2%', 'mleko 2 l', 'jajka x10', 'jogurt 3x', '2 śmietany', '0,5 kg cebuli', 'masło 250g', '2 opakowania śmietanki', 'banany'].map(pq).join(' / '),
+    'cebula czerwona|0.4|null / Śmietana 30%|2|null / mleko 3,2%|null|null / mleko|2|l / jajka|10|null / jogurt|3|szt / śmietany|2|null / cebuli|0.5|kg / masło|250|g / śmietanki|2|op / banany|null|null', 'lista: odczyt ilości z wpisu');
+  const P = { luz: { unit: 'kg', pack: 1, loose: true }, smt: { unit: 'l', pack: 0.33 }, mas: { unit: 'kg', pack: 0.2 }, jaj: { unit: 'szt', pack: 10 } };
+  const qf = (k, x) => { const r = L.qtyFor(P[k], L.parseQty(x)); return r ? `${r.qty}:${r.label}` : '-'; };
+  eq([qf('luz', 'cebula 0,4'), qf('luz', 'cebula 400 g'), qf('luz', 'cebula 3 szt'), qf('smt', 'śmietanka 2'), qf('smt', 'śmietanka 500 ml'), qf('mas', 'masło 2'), qf('jaj', 'jajka 10'), qf('jaj', 'jajka 2 op'), qf('mas', 'masło 2 l')].join(' '),
+    '0.4:0,4 kg 0.4:400 g - 0.66:2 szt. 0.5:500 ml 0.4:2 szt. 10:10 szt. 20:2 op. -', 'lista: ilość w jednostkach produktu');
+  eq([['smietany', 'smietanka 30%'], ['cebuli', 'cebula czerwona'], ['sera', 'ser zolty'], ['smietana 30', 'smietana 18%'], ['makaron', 'mleko']].map(([q, c]) => L.wordsMatch(q.split(' '), c)).join(' '), 'true true true false false', 'lista: dopasowanie słów z odmianą');
+}
 eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzutów');
 // --- agregator gazetki.pl ---
 {

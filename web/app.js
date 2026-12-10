@@ -1215,6 +1215,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-10T17:40', ic: 'cart', t: 'Ilość od razu przy dopisywaniu', x: 'Wpisz ilość razem z nazwą, np. „cebula czerwona 0,4” albo „śmietanka 2”. Podpowiedź pokaże 0,4 kg albo 2 szt., a lista policzy cenę dla tej ilości.', go: 'lista' },
   { d: '2026-12-10T11:20', ic: 'spark', t: 'Więcej w trzech grupach', x: 'Więcej dzieli się na Dom, Ustawienia i Pomoc. Puste dni w planie obiadów to cienkie wiersze, a pusty ekran Wydatków pokazuje trzy sposoby na paragon.', go: 'wiecej' },
   { d: '2026-12-10T11:19', ic: 'cart', t: 'Zakupy od razu od listy', x: 'Porównanie sklepów zwija się do jednej linii (stuknij, żeby rozwinąć). Znika „ktokolwiek” przy zadaniach i Twoje imię przy rzeczach, które sam(a) dopisujesz.', go: 'lista' },
   { d: '2026-12-10T11:18', ic: 'tasks', t: 'Czytelniejsze nagłówki', x: 'Powrót „‹ Więcej” i „‹ Listy” jest teraz w nagłówku ekranu, a otwarta lista zadań ma swój tytuł i przycisk Edytuj na górze.', go: 'zadania' },
@@ -1567,7 +1568,7 @@ function taskqSheet() {
 }
 function listqSheet() {
   return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Podpowiem, gdzie najtaniej</div></div>${closeX}</div>
-  <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="chleb, banany, papier…" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="sugg"></div>`;
+  <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="np. cebula 0,4 · śmietanka 2 · chleb" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="sugg"></div>`;
 }
 function stockqSheet() {
   return `<div class="sheet-head"><div><h2>Dodaj do zapasów</h2><div class="sub" style="margin-top:4px">Rzeczy, które zawsze mają być w domu</div></div>${closeX}</div>
@@ -1595,19 +1596,32 @@ const costOf = r => { let c = costCache.get(r.id); if (!c) { c = L.recipeCost(r,
 let qTimer;
 /* słownik produktów do listy zakupów: podpowiedzi przy wpisywaniu */
 const fold = t => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-function renderSugg() {
-  const box = $('#sugg'); if (!box) return; const q = fold($('#manual')?.value.trim());
-  if (q.length < 2) { box.innerHTML = ''; return; }
-  const hits = Object.values(S.products).filter(p => !p.pantry && (fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q))))
-    .map(p => ({ p, s: fold(p.name).split(/\s+/).includes(q) ? -1 : fold(p.name).startsWith(q) ? 0 : fold(p.name).split(/\s+/).some(w => w.startsWith(q)) ? 1 : 2 }))
-    .sort((a, b) => a.s - b.s || a.p.name.localeCompare(b.p.name, 'pl')).slice(0, 6);
-  box.innerHTML = hits.map(({ p }) => { const best = SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p)[0];
-    return `<button type="button" class="sg" data-act="pick" data-pid="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>${p.loose ? 'na wagę' : fmtPack(p)}</small></span>${best ? `<span class="sg-p">od ${zl(best.pr.p)}${p.loose ? '/' + (p.unit === 'kg' ? 'kg' : p.unit) : ''}<small class="store ${best.s}">${SN[best.s]}${best.pr.promo ? ' · promocja' : ''}</small></span>` : ''}</button>`; }).join('')
-    + [...receiptDict().values()].filter(r => fold(r.name).includes(q) && !hits.some(h => fold(h.p.name) === fold(r.name))).sort((a, b) => b.n - a.n).slice(0, Math.max(0, 8 - hits.length))
-      .map(r => `<button type="button" class="sg" data-act="pick-r" data-n="${esc(r.name)}"><span><b>${esc(r.name)}</b><small>z Waszych paragonów · ${esc(r.category)}</small></span><span class="sg-p">${zl(r.price)}<small class="store ${esc(r.store)}">${esc(r.storeName)} · ${dPL(r.date)}</small></span></button>`).join('')
-    + (q.length >= 2 ? `<div class="sub" style="padding:4px 2px">Nie ma na liście? Stuknij „Dodaj”, dopiszę jako zwykłą pozycję.</div>` : '');
+// produkty pasujące do wpisu: po fragmencie nazwy albo po słowach z odmianą („śmietany” → Śmietanka, „cebuli” → Cebula)
+function listHits(q) {
+  const words = q.replace(/%/g, '').split(/\s+/).filter(Boolean);
+  return Object.values(S.products).filter(p => !p.pantry && (fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q)) || [p.name, ...(p.kw || [])].some(c => L.wordsMatch(words, fold(c)))));
 }
-function addOwn(pid) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: p.pack || 1, pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}`); }
+// wpis z ilością („cebula czerwona 0,4”, „śmietana 30% 2”): ilość liczymy tylko wtedy, gdy liczba nie jest częścią nazwy („mleko 3,2”, „śmietana 30”)
+function readEntry(raw) {
+  const q = fold(raw), pq = L.parseQty(raw);
+  if (pq.n == null || Object.values(S.products).some(p => !p.pantry && (fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q))))) return { q, pq: null, text: raw };
+  return { q: fold(pq.text), pq, text: pq.text };
+}
+function renderSugg() {
+  const box = $('#sugg'); if (!box) return; const raw = $('#manual')?.value.trim() || '';
+  if (fold(raw).length < 2) { box.innerHTML = ''; return; }
+  const { q, pq } = readEntry(raw); if (q.length < 2) { box.innerHTML = ''; return; }
+  const hits = listHits(q)
+    .map(p => ({ p, s: fold(p.name).split(/\s+/).includes(q) ? -1 : fold(p.name).startsWith(q) ? 0 : fold(p.name).split(/\s+/).some(w => w.startsWith(q)) ? 1 : fold(p.name).includes(q) ? 2 : 3 }))
+    .sort((a, b) => a.s - b.s || a.p.name.localeCompare(b.p.name, 'pl')).slice(0, 6);
+  const extra = pq ? ` × ${String(pq.n).replace('.', ',')}${pq.unit ? ' ' + pq.unit : ''}` : '';
+  box.innerHTML = hits.map(({ p }) => { const best = SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p)[0], qf = pq && L.qtyFor(p, pq);
+    return `<button type="button" class="sg" data-act="pick" data-pid="${esc(p.id)}"${qf ? ` data-q="${qf.qty}" data-l="${esc(qf.label)}"` : ''}><span><b>${esc(p.name)}${qf ? ` <i class="qtag">${esc(qf.label)}</i>` : ''}</b><small>${p.loose ? 'na wagę' : fmtPack(p)}</small></span>${best ? `<span class="sg-p">od ${zl(best.pr.p)}${p.loose ? '/' + (p.unit === 'kg' ? 'kg' : p.unit) : ''}<small class="store ${best.s}">${SN[best.s]}${best.pr.promo ? ' · promocja' : ''}</small></span>` : ''}</button>`; }).join('')
+    + [...receiptDict().values()].filter(r => fold(r.name).includes(q) && !hits.some(h => fold(h.p.name) === fold(r.name))).sort((a, b) => b.n - a.n).slice(0, Math.max(0, 8 - hits.length))
+      .map(r => `<button type="button" class="sg" data-act="pick-r" data-n="${esc(r.name + extra)}"><span><b>${esc(r.name)}${pq ? ` <i class="qtag">${esc(extra.slice(3))}</i>` : ''}</b><small>z Waszych paragonów · ${esc(r.category)}</small></span><span class="sg-p">${zl(r.price)}<small class="store ${esc(r.store)}">${esc(r.storeName)} · ${dPL(r.date)}</small></span></button>`).join('')
+    + `<div class="sub" style="padding:4px 2px">${pq ? 'Ilość z wpisu dopiszę razem z produktem.' : 'Możesz od razu dopisać ilość, np. „cebula 0,4” albo „śmietanka 2”.'} Nie ma na liście? Stuknij „Dodaj”, dopiszę jako zwykłą pozycję.</div>`;
+}
+function addOwn(pid, qty, label) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: qty > 0 ? qty : (p.pack || 1), pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}${label ? ' · ' + label : ''}`); }
 function renderAll() { costCache = new Map(); syncFab();
   // nowa ikona / pusta pamięć telefonu: imię domownika z listy domowników (po kluczu tego telefonu)
   if (!ui.member && house?.member_id) { const me = memberName(house.member_id); if (me) { ui.member = me.slice(0, 40); lsSet('member', ui.member); $('#who').textContent = ui.member; } }
@@ -1724,7 +1738,7 @@ document.addEventListener('click', async e => {
     case 'mem-rm': busy(t, () => removeMember(d.id)); break;
     case 'pick-r': write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: String(d.n).slice(0, 200), member: ui.member || null }] }, `Dodano: ${d.n}`); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
     case 'list-view': ui.listView = d.k; lsSet('listView', d.k); renderList(); break;
-    case 'pick': addOwn(d.pid); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
+    case 'pick': addOwn(d.pid, +d.q || 0, d.l || ''); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
     case 'own-inc': addOwn(d.pid); break;
     case 'own-dec': { const own = S.list_items.filter(x => x.product_id === d.pid && !x.recipe_id && !x.manual); const last = own[own.length - 1]; if (last) write({ t: 'list_items', kind: 'delete', match: { id: last.id } }); break; }
     case 'del-item': write({ t: 'list_items', kind: 'delete', match: { id: d.id } }); break;
@@ -1800,7 +1814,8 @@ document.addEventListener('submit', async e => {
   }
   else if (id === 'f-ask') sendAsk();
   else if (id === 'f-manual') { const v = $('#manual').value.trim().slice(0, 200); if (!v) return; $('#manual').value = ''; renderSugg(); $('#manual').focus();
-    const exact = Object.values(S.products).find(p => !p.pantry && fold(p.name) === fold(v)); if (exact) { addOwn(exact.id); return; } write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: v, member: ui.member || null }] }); }
+    const { q: vq, pq } = readEntry(v), vq0 = vq.replace(/%/g, '').trim(), exact = Object.values(S.products).find(p => !p.pantry && (fold(p.name) === vq || fold(p.name).replace(/%/g, '').trim() === vq0 || (p.kw || []).includes(vq) || (p.kw || []).includes(vq0)));
+    if (exact) { const qf = pq && L.qtyFor(exact, pq); addOwn(exact.id, qf?.qty || 0, qf?.label || ''); return; } write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: v, member: ui.member || null }] }); }
   else if (id === 'f-freeze') { const v = $('#fz-name').value.trim().slice(0, 200), n = Math.min(200, Math.max(1, Math.round(+$('#fz-n').value) || 1)); if (!v) return; $('#fz-name').value = ''; write({ t: 'freezer', kind: 'insert', rows: [{ id: newId(), name: v, portions: n, member: ui.member || null, frozen_on: today() }] }, 'Dodano do zamrażarki'); }
   else if (id === 'f-create') createHouse();
   else if (id === 'f-budget') saveBudget();
