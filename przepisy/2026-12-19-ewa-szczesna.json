@@ -1,0 +1,662 @@
+{
+  "opis": "Przepisy inspirowane Ewą Szczęsną (@ewa.masterchef, TikTok)",
+  "products": [],
+  "recipes": [
+    {
+      "id": "kurczak-sos-grzybowo-smietankowy-ryz",
+      "category": "drob",
+      "name": "Kurczak w sosie grzybowo-śmietankowym z imbirem",
+      "minutes": 40,
+      "freeze_months": 3,
+      "sides": "ryż z cebulką i goździkami, natka pietruszki",
+      "thaw": "Rozmroź w lodówce, odgrzewaj na małym ogniu; jeśli sos zgęstnieje, dolej odrobinę wody.",
+      "ingredients": [
+        { "pid": "kurczak_udo", "amt": 300, "unit": "g" },
+        { "pid": "cebula", "amt": 50, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "pieczarki", "amt": 200, "unit": "g" },
+        { "pid": "imbir_swiezy", "amt": 10, "unit": "g" },
+        { "pid": "smietanka30", "amt": 100, "unit": "ml" },
+        { "pid": "olej", "amt": 1, "unit": "łyżka" },
+        { "pid": "pietruszka_nac", "amt": 0.25, "unit": "pęczek" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Kurczaka pokrój w kawałki, posól i opiecz na oleju z każdej strony. Zdejmij na talerz.",
+        "Na tym samym tłuszczu zeszklij posiekaną cebulę, dodaj czosnek i starty imbir.",
+        "Wrzuć pokrojone grzyby i smaż, aż odparuje z nich woda i lekko się zrumienią.",
+        "Wlej śmietankę, oddaj kurczaka i duś pod przykryciem około 10 minut. Dopraw solą i pieprzem, posyp natką.",
+        "Ryż ugotuj w wywarze z małą cebulką nabitą kilkoma goździkami."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7339505508019178784",
+      "orig": {
+        "items": [
+          "600 g kurczaka (udka lub pierś)",
+          "1 cebula",
+          "2 ząbki czosnku",
+          "400 g grzybów",
+          "4 cm imbiru świeżego",
+          "200 ml śmietanki",
+          "sól, pieprz",
+          "natka pietruszki",
+          "Ryż:",
+          "ryż, mała cebulka, kilka goździków, sól, wywar lub woda"
+        ]
+      }
+    },
+    {
+      "id": "kurczak-pomaranczowy-orange-chicken",
+      "category": "drob",
+      "name": "Pomarańczowy kurczak (orange chicken)",
+      "minutes": 35,
+      "freeze_months": 2,
+      "sides": "ryż, sezam, szczypiorek",
+      "thaw": "Mroź bez ryżu. Odgrzewaj na patelni z łyżką wody – panierka zmięknie, ale sos pozostanie lśniący.",
+      "ingredients": [
+        { "pid": "kurczak_filet", "amt": 300, "unit": "g" },
+        { "pid": "skrobia", "amt": 2, "unit": "łyżka" },
+        { "pid": "sos_sojowy", "amt": 2, "unit": "łyżka" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "pomarancze", "amt": 400, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "imbir_swiezy", "amt": 5, "unit": "g" },
+        { "pid": "cukier_trzcinowy", "amt": 1, "unit": "łyżka" },
+        { "pid": "ocet", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "olej", "amt": 3, "unit": "łyżka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" },
+        { "pid": "sezam", "amt": 1, "unit": "łyżeczka" },
+        { "pid": "szczypiorek", "amt": 0.5, "unit": "szt" }
+      ],
+      "steps": [
+        "Kurczaka pokrój w kostkę i wymieszaj z połową sosu sojowego, pieprzem, białkiem, prawie całą skrobią i odrobiną wody.",
+        "Smaż kawałki na rozgrzanym oleju partiami, aż będą chrupiące i złote. Odsącz.",
+        "Z pomarańczy zetrzyj skórkę i wyciśnij sok. Na patelni podgrzej sok ze skórką, resztą sosu sojowego, czosnkiem, startym imbirem, cukrem i octem.",
+        "Zagęść sos resztą skrobi rozmieszaną z łyżką wody, wrzuć kurczaka i obtocz go w sosie.",
+        "Podawaj z ryżem, posypane sezamem i szczypiorkiem."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7457200433979739414",
+      "orig": {
+        "items": [
+          "600 g kurczaka",
+          "3-4 łyżki skrobi kukurydzianej",
+          "2-3 łyżki sosu sojowego",
+          "pieprz",
+          "1 białko",
+          "odrobina wody",
+          "Sos:",
+          "skórka i sok z 2 pomarańczy",
+          "sos sojowy",
+          "2 ząbki czosnku",
+          "kawałek imbiru świeżego lub suszonego",
+          "2 łyżki cukru trzcinowego",
+          "łyżka octu winnego",
+          "łyżeczka skrobi kukurydzianej",
+          "Do podania:",
+          "sezam, szczypiorek, ryż"
+        ]
+      }
+    },
+    {
+      "id": "makaron-z-kurczakiem-i-szpinakiem-smietana",
+      "category": "makaron",
+      "name": "Makaron z kurczakiem i szpinakiem w śmietance",
+      "minutes": 25,
+      "freeze_months": 2,
+      "sides": "",
+      "thaw": "Najlepiej mrozić sam sos z kurczakiem i szpinakiem; makaron ugotuj świeży.",
+      "ingredients": [
+        { "pid": "kurczak_filet", "amt": 250, "unit": "g" },
+        { "pid": "maslo", "amt": 1, "unit": "łyżka" },
+        { "pid": "szpinak", "amt": 250, "unit": "g" },
+        { "pid": "smietanka30", "amt": 125, "unit": "ml" },
+        { "pid": "chili_platki", "amt": 0.25, "unit": "łyżeczka" },
+        { "pid": "makaron", "amt": 200, "unit": "g" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Makaron ugotuj al dente w osolonej wodzie, odlej trochę wody z gotowania.",
+        "Kurczaka pokrój w paski, dopraw i usmaż na maśle.",
+        "Dodaj szpinak i mieszaj, aż zwiędnie. Wlej śmietankę, dodaj chili i chwilę gotuj.",
+        "Wymieszaj z makaronem, w razie potrzeby rozluźnij sos wodą z makaronu."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7399211185205300513",
+      "orig": {
+        "items": [
+          "500 g piersi z kurczaka",
+          "2 łyżki masła",
+          "500 g szpinaku",
+          "250 ml śmietanki 30%",
+          "sól, pieprz",
+          "papryczka chili",
+          "400 g makaronu"
+        ]
+      }
+    },
+    {
+      "id": "kotlety-mielone-wolowe-z-galka",
+      "category": "mielone",
+      "name": "Kotlety mielone wołowe z gałką muszkatołową",
+      "minutes": 35,
+      "freeze_months": 3,
+      "sides": "ziemniaki, mizeria albo surówka",
+      "thaw": "Rozmroź w lodówce, odgrzewaj na patelni pod przykryciem z łyżką wody albo w piekarniku.",
+      "ingredients": [
+        { "pid": "mielone_wol", "amt": 300, "unit": "g" },
+        { "pid": "bulka_tarta", "amt": 3, "unit": "łyżka" },
+        { "pid": "mleko", "amt": 50, "unit": "ml" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "cebula", "amt": 50, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "galka", "amt": 1, "unit": "szczypta" },
+        { "pid": "oliwa", "amt": 15, "unit": "ml" },
+        { "pid": "maslo", "amt": 1, "unit": "łyżka" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Bułkę tartą zalej mlekiem i odstaw na kilka minut.",
+        "Cebulę i czosnek drobno posiekaj. Wymieszaj z mięsem, namoczoną bułką, jajkiem, solą, pieprzem i gałką.",
+        "Uformuj kotlety i smaż na oliwie z masłem po kilka minut z każdej strony, aż będą upieczone w środku."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7212255413025262854",
+      "orig": {
+        "items": [
+          "600 g mięsa mielonego wołowego",
+          "60 g bułki tartej",
+          "100 g mleka",
+          "sól, pieprz",
+          "gałka muszkatołowa",
+          "jajko",
+          "1 cebula",
+          "1 ząbek czosnku",
+          "oliwa, masło"
+        ]
+      }
+    },
+    {
+      "id": "pulpety-w-sosie-pieczarkowym-z-imbirem",
+      "category": "mielone",
+      "name": "Pulpety z dwóch mięs w sosie pieczarkowym",
+      "minutes": 50,
+      "freeze_months": 3,
+      "sides": "ziemniaki, kasza albo makaron",
+      "thaw": "Rozmroź w lodówce, odgrzewaj w garnku na małym ogniu, mieszając delikatnie.",
+      "ingredients": [
+        { "pid": "mielone_wp", "amt": 175, "unit": "g" },
+        { "pid": "mielone_wol", "amt": 175, "unit": "g" },
+        { "pid": "cebula", "amt": 120, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "bulki", "amt": 0.5, "unit": "szt" },
+        { "pid": "mleko", "amt": 125, "unit": "ml" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "parmezan", "amt": 10, "unit": "g" },
+        { "pid": "pieczarki", "amt": 250, "unit": "g" },
+        { "pid": "imbir_swiezy", "amt": 5, "unit": "g" },
+        { "pid": "smietanka30", "amt": 125, "unit": "ml" },
+        { "pid": "maslo", "amt": 1, "unit": "łyżka" },
+        { "pid": "oliwa", "amt": 15, "unit": "ml" },
+        { "pid": "pietruszka_nac", "amt": 0.25, "unit": "pęczek" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Czerstwą bułkę namocz w mleku i odciśnij.",
+        "Wymieszaj oba mięsa z połową cebuli startej lub drobno posiekanej, czosnkiem, bułką, jajkiem, parmezanem, solą i pieprzem. Uformuj pulpety.",
+        "Obsmaż pulpety na oliwie ze wszystkich stron i zdejmij.",
+        "Na maśle zeszklij resztę cebuli, dodaj pokrojone pieczarki i starty imbir, smaż do odparowania.",
+        "Wlej śmietankę i trochę wody, włóż pulpety i duś pod przykryciem 15–20 minut. Dopraw i posyp natką."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7402303637956922656",
+      "orig": {
+        "items": [
+          "350 g mielonego wieprzowego",
+          "350 g mielonego wołowego",
+          "1 cebula",
+          "ząbek czosnku",
+          "czerstwy chleb (lub jeden ugotowany ziemniak)",
+          "250 ml mleka",
+          "2 jajka",
+          "sól, pieprz",
+          "2-3 łyżki sera typu parmigiano",
+          "Sos:",
+          "1 cebula",
+          "500 g pieczarek",
+          "sól, pieprz, imbir",
+          "250 ml śmietanki 30%",
+          "pietruszka",
+          "masło, oliwa"
+        ]
+      }
+    },
+    {
+      "id": "spaghetti-z-pulpetami-pomidorowe",
+      "category": "makaron",
+      "name": "Spaghetti z pulpetami w sosie pomidorowym",
+      "minutes": 45,
+      "freeze_months": 3,
+      "sides": "",
+      "thaw": "Mroź pulpety w sosie bez makaronu. Odgrzewaj w garnku, makaron ugotuj świeży.",
+      "ingredients": [
+        { "pid": "mielone_wp", "amt": 125, "unit": "g" },
+        { "pid": "mielone_wol", "amt": 125, "unit": "g" },
+        { "pid": "bulka_tarta", "amt": 1, "unit": "łyżka" },
+        { "pid": "mleko", "amt": 30, "unit": "ml" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "parmezan", "amt": 25, "unit": "g" },
+        { "pid": "pietruszka_nac", "amt": 0.25, "unit": "pęczek" },
+        { "pid": "czosnek", "amt": 2, "unit": "ząbek" },
+        { "pid": "oliwa", "amt": 20, "unit": "ml" },
+        { "pid": "passata", "amt": 350, "unit": "ml" },
+        { "pid": "makaron_spaghetti", "amt": 180, "unit": "g" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Bułkę tartą zwilż mlekiem. Wymieszaj z mięsem, jajkiem, połową parmezanu, posiekaną natką, jednym ząbkiem czosnku, solą i pieprzem.",
+        "Uformuj małe pulpety i obsmaż je na oliwie.",
+        "Dodaj drugi ząbek czosnku, wlej przecier pomidorowy i duś pulpety w sosie około 20 minut.",
+        "Ugotuj spaghetti al dente, wymieszaj z sosem i posyp resztą sera."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7467225161922678018",
+      "orig": {
+        "items": [
+          "500 g mieszanego mięsa mielonego",
+          "2 łyżki bułki tartej",
+          "mleko",
+          "1-2 jajka",
+          "ser typu parmigiano",
+          "łyżka natki pietruszki",
+          "ząbek czosnku",
+          "sól, pieprz",
+          "Sos i reszta:",
+          "1 ząbek czosnku lub mała cebulka",
+          "oliwa",
+          "przecier pomidorowy",
+          "ser",
+          "makaron"
+        ]
+      }
+    },
+    {
+      "id": "krupnik-na-zeberkach",
+      "category": "zupy",
+      "name": "Krupnik na żeberkach z kaszą jęczmienną",
+      "minutes": 90,
+      "freeze_months": 3,
+      "sides": "pieczywo",
+      "thaw": "Rozmroź w lodówce, zagotuj; kasza zgęstnieje, więc dolej trochę wody.",
+      "ingredients": [
+        { "pid": "zeberka", "amt": 300, "unit": "g" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "ziele", "amt": 2, "unit": "szt" },
+        { "pid": "marchew", "amt": 100, "unit": "g" },
+        { "pid": "pietruszka", "amt": 50, "unit": "g" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "ziemniaki", "amt": 200, "unit": "g" },
+        { "pid": "kasza_jeczmienna", "amt": 40, "unit": "g" },
+        { "pid": "pietruszka_nac", "amt": 0.25, "unit": "pęczek" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Żeberka zalej około 1,2 l zimnej wody, dodaj liść laurowy, ziele i szczyptę soli. Gotuj na małym ogniu około godziny, zbierając szumowiny.",
+        "Wyjmij mięso, oddziel od kości i pokrój. Do wywaru wsyp przepłukaną kaszę.",
+        "Dodaj pokrojone marchew, pietruszkę i por, a po 10 minutach ziemniaki w kostce.",
+        "Gotuj do miękkości, oddaj mięso, dopraw solą i pieprzem, posyp natką."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7317679379415420193",
+      "orig": {
+        "items": [
+          "ok. 800 g mięsa (może być mieszane: żeberka, kurczak, indyk)",
+          "2-3 liście laurowe",
+          "ziele angielskie",
+          "szczypta soli",
+          "2 marchewki",
+          "pietruszka",
+          "por",
+          "2-3 ziemniaki",
+          "6-7 łyżek kaszy jęczmiennej",
+          "sól, pieprz",
+          "natka pietruszki"
+        ]
+      }
+    },
+    {
+      "id": "zupa-chrzanowa-kremowa-z-boczkiem",
+      "category": "zupy",
+      "name": "Kremowa zupa chrzanowa z jajkiem i boczkiem",
+      "minutes": 45,
+      "freeze_months": 2,
+      "sides": "jajko na twardo, chrupiący boczek, koperek",
+      "thaw": "Mroź sam krem bez jajek. Odgrzewaj bez zagotowania, żeby chrzan nie zgorzkniał.",
+      "ingredients": [
+        { "pid": "cebula", "amt": 50, "unit": "g" },
+        { "pid": "szalotka", "amt": 1, "unit": "szt" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "seler", "amt": 40, "unit": "g" },
+        { "pid": "pietruszka", "amt": 40, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "ziemniaki", "amt": 250, "unit": "g" },
+        { "pid": "kostka_rosolowa", "amt": 1, "unit": "szt" },
+        { "pid": "chrzan", "amt": 25, "unit": "g" },
+        { "pid": "smietanka30", "amt": 100, "unit": "ml" },
+        { "pid": "jajka", "amt": 2, "unit": "szt" },
+        { "pid": "boczek", "amt": 60, "unit": "g" },
+        { "pid": "koperek", "amt": 0.25, "unit": "pęczek" },
+        { "pid": "olej", "amt": 1, "unit": "łyżka" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Na oleju zeszklij posiekane cebulę, szalotkę, białą część pora i czosnek.",
+        "Dodaj pokrojone seler, pietruszkę i ziemniaki, zalej około 800 ml wywaru (albo wody z kostką) i gotuj do miękkości.",
+        "Zmiksuj na gładki krem, wmieszaj śmietankę i chrzan, podgrzej bez gotowania. Dopraw solą.",
+        "Boczek pokrój w kostkę i wysmaż na chrupko. Jajka ugotuj na twardo.",
+        "Podawaj z połówkami jajek, boczkiem i koperkiem."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7480954962638425366",
+      "orig": {
+        "items": [
+          "1 cebula",
+          "2 szalotki",
+          "biała część pora",
+          "seler",
+          "pietruszka",
+          "2-3 ząbki czosnku",
+          "3-4 ziemniaki",
+          "2 l wywaru, najlepiej mięsnego",
+          "2-3 łyżki chrzanu",
+          "250 ml śmietanki 30%",
+          "ugotowane jajka",
+          "boczek",
+          "pietruszka lub koperek"
+        ]
+      }
+    },
+    {
+      "id": "krem-porowo-ziemniaczany",
+      "category": "zupy",
+      "name": "Francuski krem porowo-ziemniaczany",
+      "minutes": 35,
+      "freeze_months": 3,
+      "sides": "grzanki, szczypiorek, tymianek",
+      "thaw": "Rozmroź w lodówce i podgrzej, mieszając; po rozmrożeniu dobrze go krótko zmiksować.",
+      "ingredients": [
+        { "pid": "maslo", "amt": 1, "unit": "łyżka" },
+        { "pid": "por", "amt": 2, "unit": "szt" },
+        { "pid": "ziemniaki", "amt": 200, "unit": "g" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "kostka_rosolowa", "amt": 1, "unit": "szt" },
+        { "pid": "smietanka30", "amt": 125, "unit": "ml" },
+        { "pid": "szczypiorek", "amt": 0.5, "unit": "szt" },
+        { "pid": "bulki", "amt": 1, "unit": "szt" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Białą część porów pokrój w półplasterki i duś na maśle pod przykryciem, aż zmięknie, ale się nie zrumieni.",
+        "Dodaj ziemniaki w kostce i liść laurowy, zalej 500 ml rosołu drobiowego (albo wody z kostką) i gotuj około 20 minut.",
+        "Wyjmij liść, zmiksuj na gładko, wlej śmietankę i podgrzej. Dopraw solą.",
+        "Z bułki zrób grzanki na suchej patelni. Podawaj z grzankami i szczypiorkiem."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7536498568551566614",
+      "orig": {
+        "items": [
+          "2 łyżki masła",
+          "4 pory (biała część)",
+          "2 średniej wielkości ziemniaki",
+          "2 liście laurowe",
+          "1 litr rosołu drobiowego",
+          "250 ml śmietanki 30-35%",
+          "grzanki",
+          "do dekoracji: pietruszka, szczypiorek, tymianek"
+        ]
+      }
+    },
+    {
+      "id": "kartoflanka-kremowa-z-kiszona-kapusta",
+      "category": "zupy",
+      "name": "Kremowa kartoflanka z nutą kiszonej kapusty",
+      "minutes": 45,
+      "freeze_months": 3,
+      "sides": "pieczywo, skwarki",
+      "thaw": "Rozmroź w lodówce, podgrzej na małym ogniu, mieszając.",
+      "ingredients": [
+        { "pid": "boczek", "amt": 30, "unit": "g" },
+        { "pid": "maslo", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "cebula", "amt": 120, "unit": "g" },
+        { "pid": "marchew", "amt": 60, "unit": "g" },
+        { "pid": "seler", "amt": 40, "unit": "g" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "ziemniaki", "amt": 300, "unit": "g" },
+        { "pid": "kostka_rosolowa", "amt": 1, "unit": "szt" },
+        { "pid": "kapusta_kiszona", "amt": 50, "unit": "g" },
+        { "pid": "smietanka30", "amt": 50, "unit": "ml" },
+        { "pid": "ziele", "amt": 2, "unit": "szt" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "majeranek", "amt": 1, "unit": "łyżeczka" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Na boczku (słoninie) z masłem zeszklij posiekaną cebulę.",
+        "Dodaj pokrojone marchew, seler i por, chwilę podsmaż.",
+        "Wrzuć ziemniaki w kostce, ziele i liść, zalej 750 ml wywaru (albo wody z kostką) i gotuj do miękkości.",
+        "Wlej około 50 ml soku odciśniętego z kiszonej kapusty i śmietankę. Część zupy zmiksuj dla kremowości.",
+        "Dopraw solą, pieprzem i roztartym majerankiem."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7289482161680403744",
+      "orig": {
+        "items": [
+          "tłuszcz, np. słoninka, masło, olej",
+          "2 średniej wielkości cebule",
+          "marchewka",
+          "kawałek selera",
+          "por",
+          "600 g ziemniaków",
+          "1,5 l wywaru",
+          "100 ml soku z kiszonej kapusty",
+          "100 ml śmietanki",
+          "ziele angielskie, liście laurowe",
+          "pieprz, sól, majeranek"
+        ]
+      }
+    },
+    {
+      "id": "pomorska-zupa-klopsikowa",
+      "category": "zupy",
+      "name": "Pomorska zupa klopsikowa z koperkiem",
+      "minutes": 50,
+      "freeze_months": 3,
+      "sides": "pieczywo",
+      "thaw": "Mroź przed dodaniem śmietany; po odgrzaniu zahartuj śmietanę i wlej do zupy.",
+      "ingredients": [
+        { "pid": "cebula", "amt": 70, "unit": "g" },
+        { "pid": "marchew", "amt": 80, "unit": "g" },
+        { "pid": "seler", "amt": 40, "unit": "g" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "ziele", "amt": 2, "unit": "szt" },
+        { "pid": "smietana18", "amt": 60, "unit": "ml" },
+        { "pid": "mielone_wp", "amt": 200, "unit": "g" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "koperek", "amt": 0.5, "unit": "pęczek" },
+        { "pid": "maka", "amt": 1, "unit": "łyżka" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Włoszczyznę pokrój w kostkę, zalej 800 ml wody lub wywaru, dodaj liść, ziele i kilka ziaren pieprzu. Gotuj 15 minut.",
+        "Mięso wymieszaj z kawałkiem startej cebuli, czosnkiem, jajkiem, solą, pieprzem i częścią koperku.",
+        "Uformuj małe klopsiki, obtocz w mące i wrzucaj do gotującej się zupy. Gotuj około 10 minut, aż wypłyną.",
+        "Zahartuj śmietanę wywarem, wlej do zupy, dopraw i posyp koperkiem."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7279816372962495777",
+      "orig": {
+        "items": [
+          "włoszczyzna (cebula, marchewka, seler, por)",
+          "liście laurowe, ziele angielskie i pieprz w ziarnach",
+          "śmietana 18%",
+          "sól",
+          "2 l wywaru lub wody",
+          "Klopsiki:",
+          "500 g mielonego mięsa wieprzowego, najlepiej z łopatki",
+          "1-2 ząbki czosnku",
+          "kawałek cebuli",
+          "1 jajko",
+          "sól, pieprz",
+          "koperek",
+          "mąka do obsypania"
+        ]
+      }
+    },
+    {
+      "id": "kurczak-pieczony-ziemniaki-miodowo-sojowy",
+      "category": "drob",
+      "name": "Kurczak pieczony z ziemniakami w glazurze miodowo-sojowej",
+      "minutes": 75,
+      "freeze_months": 3,
+      "sides": "surówka",
+      "thaw": "Mroź mięso bez ziemniaków. Odgrzewaj w piekarniku w 180°C pod folią około 20 minut.",
+      "ingredients": [
+        { "pid": "udka_kurczak", "amt": 500, "unit": "g" },
+        { "pid": "ziemniaki", "amt": 400, "unit": "g" },
+        { "pid": "maslo", "amt": 2, "unit": "łyżka" },
+        { "pid": "sos_sojowy", "amt": 1.5, "unit": "łyżka" },
+        { "pid": "miod", "amt": 1.5, "unit": "łyżka" },
+        { "pid": "musztarda", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "ketchup", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Kurczaka posól i popieprz. Ziemniaki pokrój w ćwiartki i ułóż w naczyniu, na nich kurczaka. Dodaj kawałki masła i rozmaryn, jeśli masz.",
+        "Piecz około 50 minut w 200°C.",
+        "Wymieszaj sos sojowy, miód, musztardę i ketchup. Posmaruj kurczaka i piecz jeszcze około 10 minut, aż skórka się skarmelizuje."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7288689106547248417",
+      "orig": {
+        "items": [
+          "kurczak ok. 1 kg",
+          "ziemniaki",
+          "sól, pieprz",
+          "70 g masła",
+          "rozmaryn",
+          "Smarowidło:",
+          "50 ml sosu sojowego",
+          "50 ml miodu",
+          "łyżka musztardy",
+          "łyżka keczupu"
+        ]
+      }
+    },
+    {
+      "id": "kurczak-musztardowo-miodowy-w-piwie",
+      "category": "drob",
+      "name": "Kurczak musztardowo-miodowy duszony w piwie",
+      "minutes": 50,
+      "freeze_months": 3,
+      "sides": "surówka z czerwonej kapusty, ziemniaki",
+      "thaw": "Rozmroź w lodówce, odgrzewaj w garnku z odrobiną wody.",
+      "ingredients": [
+        { "pid": "kurczak_udo", "amt": 400, "unit": "g" },
+        { "pid": "musztarda", "amt": 1, "unit": "łyżka" },
+        { "pid": "oliwa", "amt": 15, "unit": "ml" },
+        { "pid": "czosnek", "amt": 1, "unit": "ząbek" },
+        { "pid": "miod", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "cytryna", "amt": 0.25, "unit": "szt" },
+        { "pid": "piwo", "amt": 0.5, "unit": "szt" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Wymieszaj musztardę, oliwę, przeciśnięty czosnek, miód, sok z cytryny, sól, pieprz i rozmaryn. Natrzyj kurczaka i odstaw na 20 minut.",
+        "Obsmaż kurczaka w garnku z obu stron.",
+        "Podlej piwem (albo wywarem) i duś pod przykryciem około 30 minut, aż mięso będzie miękkie, a sos się zredukuje."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7430039980627479830",
+      "orig": {
+        "items": [
+          "2 łyżki musztardy",
+          "2 łyżki oliwy",
+          "2-3 ząbki czosnku",
+          "rozmaryn",
+          "sól, pieprz",
+          "1 łyżka miodu",
+          "sok z połowy cytryny",
+          "piwo lub wywar"
+        ]
+      }
+    },
+    {
+      "id": "golabki-jak-od-mamy",
+      "category": "mielone",
+      "name": "Gołąbki jak od mamy w sosie warzywnym ze śmietanką",
+      "minutes": 120,
+      "freeze_months": 3,
+      "sides": "ziemniaki albo pieczywo",
+      "thaw": "Rozmroź w lodówce, odgrzewaj w garnku w sosie pod przykryciem albo w piekarniku.",
+      "ingredients": [
+        { "pid": "kapusta", "amt": 700, "unit": "g" },
+        { "pid": "mielone_wp", "amt": 200, "unit": "g" },
+        { "pid": "ryz", "amt": 70, "unit": "g" },
+        { "pid": "cebula", "amt": 120, "unit": "g" },
+        { "pid": "olej", "amt": 1, "unit": "łyżka" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "seler", "amt": 40, "unit": "g" },
+        { "pid": "marchew", "amt": 100, "unit": "g" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "ziele", "amt": 2, "unit": "szt" },
+        { "pid": "kostka_rosolowa", "amt": 1, "unit": "szt" },
+        { "pid": "maka", "amt": 0.5, "unit": "łyżka" },
+        { "pid": "smietanka30", "amt": 50, "unit": "ml" },
+        { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 0.25, "unit": "łyżeczka" }
+      ],
+      "steps": [
+        "Kapustę sparz we wrzątku i oddziel liście, ścinając grube nerwy.",
+        "Ryż ugotuj na pół miękko. Połowę cebuli posiekaj i zeszklij na oleju. Wymieszaj mięso z ryżem, cebulą, solą i pieprzem.",
+        "Nakładaj farsz na liście i zawijaj gołąbki.",
+        "Na dno garnka połóż kawałki kapusty, resztę cebuli, por, seler i marchew, przyprawy. Ułóż gołąbki i zalej 350 ml wywaru (albo wody z kostką).",
+        "Duś pod przykryciem około godziny. Wyjmij gołąbki, sos zagęść mąką rozmieszaną z wodą i śmietanką, zmiksuj lub przetrzyj i polej gołąbki."
+      ],
+      "inspired_by": "Ewa Szczęsna",
+      "source_url": "https://www.tiktok.com/@ewa.masterchef/video/7270178896761376032",
+      "orig": {
+        "items": [
+          "ok. 2 kg kapusty",
+          "600 g mięsa wieprzowego mielonego",
+          "200 g ryżu",
+          "sól, pieprz",
+          "cebula",
+          "olej",
+          "Sos:",
+          "cebula, por, seler",
+          "2 marchewki",
+          "kawałek kapusty",
+          "3 liście laurowe",
+          "ziele angielskie",
+          "pieprz w ziarnach",
+          "1 l wywaru",
+          "łyżka mąki",
+          "woda",
+          "śmietanka 30%"
+        ]
+      }
+    }
+  ]
+}

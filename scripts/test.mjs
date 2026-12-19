@@ -220,6 +220,32 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(L.unseenChanges(ch, '', now).length, 2, 'zmiany: pierwszy raz wszystkie świeże');
 }
 
+// ---------- „Jak w oryginale”: ilości z linijek i dopasowanie do składników ----------
+{
+  const q = t => L.origQty(t).map(x => x.n + ' ' + x.u).join(', ');
+  eq(q('1 duża pierś z kurczaka - około 700 g'), '1 szt, 700 g', 'oryginał: sztuki i gramy z jednej linijki');
+  eq(q('1 i 1/2 szklanki mleka'), '1.5 szklanka', 'oryginał: „1 i 1/2 szklanki”');
+  eq(q('80 dag kapusty kiszonej'), '800 g', 'oryginał: dekagramy');
+  eq(q('1,5L bulionu'), '1500 ml', 'oryginał: litry bez spacji');
+  eq(q('½ łyżeczki soli'), '0.5 łyżeczka', 'oryginał: ułamek ½');
+  const keep = L.S.products;
+  L.S.products = { ...keep,
+    t_udka: { id: 't_udka', name: 'Podudzia z kurczaka', unit: 'kg', kw: ['podudzia'] },
+    t_oliwa: { id: 't_oliwa', name: 'Oliwa z oliwek', unit: 'l', kw: ['oliwa z oliwek'] },
+    t_oliwki: { id: 't_oliwki', name: 'Oliwki', unit: 'szt', kw: ['oliwki'] },
+    t_feta: { id: 't_feta', name: 'Feta', unit: 'kg', kw: ['feta'] },
+    t_sol: { id: 't_sol', name: 'Sól', unit: 'łyżka', pantry: true } };
+  const r = { base: 2, orig: { yield: '4 porcje', items: ['1 kg podudzi', '200 g fety', '100 g oliwek', '4 łyżki oliwy z oliwek', 'Do podania:', 'sól, sos'] },
+    ingredients: [{ pid: 't_udka', amt: 500, unit: 'g' }, { pid: 't_feta', amt: 100, unit: 'g' }, { pid: 't_oliwki', amt: 1, unit: 'szt' }, { pid: 't_oliwa', amt: 30, unit: 'ml' }, { pid: 't_sol', amt: 1, unit: 'łyżeczka' }] };
+  const pl = L.origPlan(r), pid = k => pl.lines[k].i >= 0 ? r.ingredients[pl.lines[k].i].pid : '-';
+  eq([0, 1, 2, 3, 4, 5].map(pid).join(), 't_udka,t_feta,t_oliwki,t_oliwa,-,t_sol', 'oryginał: linijki dopasowane do składników (oliwki ≠ oliwa, nagłówek pominięty)');
+  eq(pl.lines[4].head, true, 'oryginał: „Do podania:” to nagłówek');
+  eq(+pl.scale.toFixed(2), 2, 'oryginał: skala z ilości (1 kg / 500 g, 200 g / 100 g)');
+  eq(+L.origPlan({ ...r, orig: { yield: '6 porcji', items: ['oliwki', 'feta'] } }).scale.toFixed(2), 3, 'oryginał: bez ilości skala z liczby porcji');
+  eq(L.origPlan({ ...r, orig: { items: ['feta', 'oliwki'] } }).scale, null, 'oryginał: bez ilości i porcji brak skali');
+  L.S.products = keep;
+}
+
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------
 {
   const P = await import('../supabase/functions/paragon/plik.mjs');

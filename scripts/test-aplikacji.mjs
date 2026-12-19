@@ -187,7 +187,7 @@ try {
   /* 8c. Ciasto: bez porcjowania, miary z oryginału (szklanki, łyżeczki) */
   await A.page.selectOption('#r-meal', 'deser');
   ok(await until(async () => (await A.page.locator('#rlist .card .tape').allTextContents()).every(x => x.startsWith('Deser')) && !(await A.page.locator('#r-cat').count())), 'A: posiłek „Desery i ciasta” bez wyboru typu obiadu');
-  await A.page.locator('#rlist .card[data-act="open"]').first().click();
+  await A.page.locator('#rlist .card[data-act="open"][data-id="ciasto-maslankowe-z-owocami-i-kruszonka"]').click();
   ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('Przepis na 12 kawałków')), 'A: ciasto bez wyboru porcji');
   ok(!(await A.page.locator('#rd-n').count()), 'A: brak licznika porcji przy cieście');
   const cake = await A.page.locator('#sheet-in .ing').textContent();
@@ -202,9 +202,17 @@ try {
   ok(await until(() => A.page.locator('[data-act="ing-mode"][data-k="orig"]').isVisible()), 'A: przełącznik „Jak w oryginale” przy przepisie ze strony');
   await A.page.click('[data-act="ing-mode"][data-k="orig"]');
   ok(await until(async () => { const t = await A.page.locator('#sheet-in .ing').textContent(); return t.includes('1 kg podudzi z kurczaka') && t.includes('250 g śmietany 18%'); }) && (await A.page.locator('#rd-dyn').textContent()).includes('3–4 osoby'), 'A: składniki jak w oryginale (bez przeliczania na porcje)');
+  ok((await A.page.locator('#sheet-in .ing').textContent()).includes('→ '), 'A: linijki oryginału dopasowane do produktów');
+  ok((await A.page.locator('[data-act="to-list"]').textContent()).includes('z oryginału'), 'A: przycisk dodaje składniki z oryginału');
   await A.page.click('[data-act="ing-mode"][data-k=""]');
   ok(await until(async () => !(await A.page.locator('#sheet-in .ing').textContent()).includes('1 kg podudzi')), 'A: powrót do ilości na wybrane porcje');
-  await A.page.click('[data-act="close"]');
+  ok(!(await A.page.locator('[data-act="to-list"]').textContent()).includes('z oryginału'), 'A: przycisk znów dodaje wybrane porcje');
+  await A.page.click('[data-act="ing-mode"][data-k="orig"]');
+  await A.page.click('[data-act="to-list"]');
+  const podudzia = () => rowsOf('list_items', keyA).filter(r => r.recipe_id === 'podudzia-duszone-na-pieczarkach-smietana');
+  ok(await until(() => podudzia().length > 0) && Math.abs(podudzia().find(r => r.product_id === 'podudzia').qty - 1) < 0.01
+    && Math.abs(podudzia().find(r => r.product_id === 'pieczarki').qty - 0.4) < 0.01, 'A: na listę trafiają ilości z oryginału (1 kg podudzi, 400 g pieczarek)');
+  await A.page.evaluate(() => localStorage.removeItem('onz_ingOrig'));
   await A.page.fill('#q', '');
 
   /* 9. Eksport danych domu */

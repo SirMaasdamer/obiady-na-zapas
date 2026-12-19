@@ -1,0 +1,2307 @@
+{
+  "opis": "Ania Gotuje: sałatki, pasty, śniadania i przekąski (ilości jak w oryginale)",
+  "products": [
+    {
+      "id": "jogurt_naturalny_g",
+      "name": "Jogurt naturalny (kubek 400 g)",
+      "unit": "kg",
+      "pack": 0.4,
+      "cat": "nabiał",
+      "conv": {
+        "łyżka": 0.02,
+        "szklanka": 0.25
+      },
+      "kw": [
+        "jogurt naturalny"
+      ],
+      "regular": {
+        "b": 2.79,
+        "l": 2.69,
+        "k": 2.99
+      }
+    },
+    {
+      "id": "tahini",
+      "name": "Pasta tahini",
+      "unit": "kg",
+      "pack": 0.3,
+      "cat": "puszki i sosy",
+      "conv": {
+        "łyżka": 0.025
+      },
+      "kw": [
+        "tahini",
+        "pasta sezamowa"
+      ],
+      "regular": {
+        "b": 12.99,
+        "l": 11.99,
+        "k": 13.49
+      }
+    },
+    {
+      "id": "kolendra_swieza",
+      "name": "Kolendra świeża",
+      "unit": "pęczek",
+      "pack": 1,
+      "cat": "warzywa",
+      "kw": [
+        "kolendra swieza",
+        "kolendra doniczka"
+      ],
+      "regular": {
+        "b": 4.49,
+        "l": 4.29,
+        "k": 4.79
+      }
+    },
+    {
+      "id": "salata_rzymska",
+      "name": "Sałata rzymska",
+      "unit": "szt",
+      "pack": 1,
+      "cat": "warzywa",
+      "kw": [
+        "salata rzymska"
+      ],
+      "regular": {
+        "b": 4.99,
+        "l": 4.79,
+        "k": 5.29
+      }
+    },
+    {
+      "id": "soda_oczyszczona",
+      "name": "Soda oczyszczona",
+      "unit": "łyżka",
+      "pantry": true
+    },
+    {
+      "id": "rozmaryn",
+      "name": "Rozmaryn",
+      "unit": "łyżka",
+      "pantry": true
+    }
+  ],
+  "recipes": [
+    {
+      "id": "salatka-grecka-z-feta",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Sałatka grecka z fetą i oliwkami",
+      "base": 4,
+      "minutes": 15,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "feta",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "pomidory",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "cebula_czerwona",
+          "amt": 30,
+          "unit": "g"
+        },
+        {
+          "pid": "oliwki",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "ogorki",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "papryka",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 40,
+          "unit": "ml"
+        },
+        {
+          "pid": "oregano",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Pomidory, ogórka i paprykę pokrój w duże kawałki, cebulę w cienkie piórka.",
+        "Wymieszaj warzywa z oliwkami, polej oliwą i dopraw oregano oraz pieprzem.",
+        "Na wierzch połóż fetę w kostce lub w całym plastrze i posyp jeszcze odrobiną oregano."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-grecka",
+      "orig": {
+        "yield": "4 porcje po około 250 g",
+        "items": [
+          "200 g prawdziwej fety greckiej",
+          "300 g świeżych, mięsistych pomidorów",
+          "30 g czerwonej cebuli - lub trochę więcej",
+          "100 g oliwek ciemnych np. Kalamata - waga bez pestek",
+          "150 g świeżych ogórków gruntowych lub szklarniowych",
+          "pół niedużej zielonej papryki - około 100 g (można pominąć)",
+          "4 łyżki oliwy z oliwek extra vergine - 40 g",
+          "przyprawy: łyżeczka suszonego oregano, odrobina świeżo mielonego pieprzu i ewentualnie sól",
+          "ewentualne dodatki: sałata lodowa lub rukola; kapary lub anchois"
+        ]
+      }
+    },
+    {
+      "id": "salatka-cezar-z-kurczakiem",
+      "meal": "przekaska",
+      "category": "drob",
+      "name": "Sałatka cezar z kurczakiem i grzankami",
+      "base": 6,
+      "minutes": 35,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "salata_rzymska",
+          "amt": 2,
+          "unit": "szt"
+        },
+        {
+          "pid": "bagietka",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "kurczak_filet",
+          "amt": 600,
+          "unit": "g"
+        },
+        {
+          "pid": "olej",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "parmezan",
+          "amt": 85,
+          "unit": "g"
+        },
+        {
+          "pid": "majonez",
+          "amt": 7,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "musztarda",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 1,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Sos: wymieszaj majonez z musztardą, przeciśniętym czosnkiem, sokiem z cytryny, sosem worcestershire (jeśli masz) i częścią startego parmezanu. Odstaw do lodówki.",
+        "Kurczaka pokrój na płaskie kawałki, dopraw i usmaż na oleju na złoto. Pokrój w paski.",
+        "Bagietkę pokrój w kostkę i zrumień na suchej patelni lub w piekarniku.",
+        "Porwij sałatę, wymieszaj z sosem, ułóż kurczaka i grzanki, posyp resztą parmezanu."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-cezar",
+      "orig": {
+        "yield": "6 sporych porcji",
+        "items": [
+          "Składniki na sałatkę cezar:",
+          "2 średnie sałaty rzymskie",
+          "pół długiej bagietki pszennej",
+          "1 podwójna pierś z kurczaka - do 600 g",
+          "2 łyżki oleju do smażenia lub oliwy",
+          "50 g drobno tartego parmezanu",
+          "Składniki na sos cezar:",
+          "7 łyżek dobrej jakości majonezu - około 160 g",
+          "1 płaska łyżka ostrej musztardy - około 15 g",
+          "1 spory ząbek czosnku - około 7 g",
+          "2 łyżki soku z cytryny",
+          "1 łyżka sosu worcestershire lub 1 filet anchois z sardeli",
+          "4 łyżki drobno tartego parmezanu - około 35 g",
+          "ewentualne dodatki: szczypta pieprzu oraz czerwony ocet winny"
+        ]
+      }
+    },
+    {
+      "id": "salatka-jarzynowa-klasyczna",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Sałatka jarzynowa klasyczna",
+      "base": 8,
+      "minutes": 60,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "ziemniaki",
+          "amt": 350,
+          "unit": "g"
+        },
+        {
+          "pid": "marchew",
+          "amt": 450,
+          "unit": "g"
+        },
+        {
+          "pid": "pietruszka",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "seler",
+          "amt": 60,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki_kiszone",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "cebula",
+          "amt": 50,
+          "unit": "g"
+        },
+        {
+          "pid": "jablka",
+          "amt": 120,
+          "unit": "g"
+        },
+        {
+          "pid": "groszek",
+          "amt": 400,
+          "unit": "g"
+        },
+        {
+          "pid": "jajka",
+          "amt": 4,
+          "unit": "szt"
+        },
+        {
+          "pid": "majonez",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "jogurt_naturalny_g",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Ziemniaki, marchew, pietruszkę i seler ugotuj w mundurkach do miękkości, ostudź i obierz. Jajka ugotuj na twardo.",
+        "Wszystkie warzywa, ogórki, jajka, cebulę i jabłko pokrój w drobną, równą kostkę. Groszek odsącz.",
+        "Wymieszaj z majonezem i jogurtem, dopraw solą i pieprzem. Najlepsza po kilku godzinach w lodówce."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-jarzynowa",
+      "orig": {
+        "yield": "1400 g sałatki",
+        "items": [
+          "ziemniaki 3 średnie sztuki - 350 g",
+          "marchewki 4 duże lub więcej mniejszych sztuk - 450 g",
+          "korzenie pietruszki 2 cieńsze sztuki - 200 g",
+          "korzeń selera kawałek wielkości jajka",
+          "ogórki kiszone 4 duże sztuki - 200 g",
+          "malutka cebulka lub kawałek pora 50 g",
+          "jabłko 1 mała sztuka",
+          "groszek konserwowy 1 puszka - 400 g",
+          "jajka 4 średnie sztuki",
+          "dobry majonez 4 łyżki",
+          "jogurt naturalny 4 łyżki",
+          "przyprawy pół płaskiej łyżeczki soli i 1/4 płaskiej łyżeczki pieprzu"
+        ]
+      }
+    },
+    {
+      "id": "salatka-gyros-warstwowa",
+      "meal": "przekaska",
+      "category": "drob",
+      "name": "Sałatka gyros warstwowa",
+      "base": 10,
+      "minutes": 40,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "kurczak_filet",
+          "amt": 800,
+          "unit": "g"
+        },
+        {
+          "pid": "olej",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "przyprawa_gyros",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "majonez",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "jogurt_naturalny_g",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "koperek",
+          "amt": 0.25,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "kukurydza",
+          "amt": 400,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki_konserwowe",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "cebula_czerwona",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "salata_lodowa",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "pomidorki_koktajlowe",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "papryka",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "ketchup",
+          "amt": 4,
+          "unit": "łyżka"
+        }
+      ],
+      "steps": [
+        "Kurczaka pokrój w paski, obtocz w przyprawie gyros i usmaż na oleju. Ostudź.",
+        "Sos: wymieszaj majonez, jogurt, przeciśnięty czosnek, sok z cytryny i posiekany koperek.",
+        "W szklanym naczyniu układaj warstwy: kurczak, ketchup, kukurydza, ogórki konserwowe, cebula, sałata, papryka, ogórek świeży i pomidorki, przekładając sosem.",
+        "Wierzch posmaruj resztą sosu i schłodź przed podaniem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-gyros",
+      "orig": {
+        "yield": "2 kg sałatki - naczynie 2,5 l",
+        "items": [
+          "Składniki na kurczaka Gyros:",
+          "piersi z kurczaka 2 średnie sztuki / około 800 g",
+          "olej roślinny do smażenia 2 łyżki",
+          "przyprawa Gyros* 30 g",
+          "Składniki na sos czosnkowy:",
+          "majonez 2 łyżki",
+          "jogurt naturalny 4 łyżki",
+          "czosnek 2 małe ząbki",
+          "sok z cytryny 3 łyżki",
+          "koperek 1 łyżka posiekanego",
+          "Pozostałe składniki na sałatkę Gyros:",
+          "kukurydza konserwowa 1 duża puszka / 400 g",
+          "ogórki konserwowe 150 g",
+          "cebula czerwona 1 mała sztuka / około 100 g",
+          "sałata lodowa lub pekińska 150 g",
+          "pomidory koktajlowe 150 g",
+          "ogórek świeży 150 g",
+          "papryka 1 duża sztuka / około 300 g",
+          "ketchup 4 łyżki (można pominąć)"
+        ]
+      }
+    },
+    {
+      "id": "salatka-z-kurczakiem-i-parmezanem",
+      "meal": "przekaska",
+      "category": "drob",
+      "name": "Sałatka z kurczakiem, szpinakiem i parmezanem",
+      "base": 4,
+      "minutes": 25,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "kurczak_filet",
+          "amt": 500,
+          "unit": "g"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "papryka_slodka",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 70,
+          "unit": "ml"
+        },
+        {
+          "pid": "szpinak",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "mix_salat",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "rukola",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "cebula",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "pomidorki_koktajlowe",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "parmezan",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 1,
+          "unit": "szt"
+        }
+      ],
+      "steps": [
+        "Kurczaka natrzyj solą, pieprzem i papryką, usmaż na łyżce oliwy i pokrój w plastry.",
+        "Na półmisku rozłóż szpinak, sałaty i rukolę, dodaj pokrojone pomidorki i cebulę w piórkach.",
+        "Ułóż kurczaka, posyp płatkami parmezanu, polej resztą oliwy i sokiem z cytryny."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-z-kurczakiem",
+      "orig": {
+        "yield": "1200 gramów sałatki",
+        "items": [
+          "Składniki na smażone piersi z kurczka:",
+          "pierś z kurczaka 500 g - 1 większa",
+          "sól i pieprz po pół płaksie łyżeczki",
+          "słodka papryka 1 płaska łyżeczka",
+          "delikatna oliwa 1 łyżka",
+          "Składniki na sałatkę z piersią z kurczaka:",
+          "świeży szpinak baby 100 g",
+          "ulubiona mieszanka sałat 100 g",
+          "sałata rukola 50 g",
+          "cebula cukrowa 80 g",
+          "pomidorki cherry 300 g",
+          "twardy ser typu parmezan 100 g",
+          "ulubiona oliwa 6 łyżek",
+          "mała cytryna lub limonka sok z 1 sztuki",
+          "świeżo mielony pieprz i sól do dekoracji",
+          "kiełki jarmużu - można pominąć do dekoracji"
+        ]
+      }
+    },
+    {
+      "id": "salatka-makaronowa-z-oliwkami",
+      "meal": "przekaska",
+      "category": "makaron",
+      "name": "Sałatka makaronowa z oliwkami i kukurydzą",
+      "base": 6,
+      "minutes": 25,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "makaron_swiderki",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "pomidorki_koktajlowe",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "oliwki",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "kukurydza",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "ser_zolty",
+          "amt": 160,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 40,
+          "unit": "ml"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Makaron ugotuj al dente, przelej zimną wodą i odsącz.",
+        "Pomidorki przekrój, ser i ogórka pokrój w kostkę, oliwki w plasterki, szczypiorek posiekaj.",
+        "Wymieszaj wszystko z kukurydzą, oliwą i sokiem z cytryny, dopraw solą i pieprzem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-makaronowa",
+      "orig": {
+        "yield": "1250 gramów sałatki",
+        "items": [
+          "200 g makaronu świderki Lubella - 2 szklanki suchego makaronu",
+          "200 g pomidorów - dwie garście pomidorków truskawkowych",
+          "100 g czarnych oliwek - 2 garście",
+          "200 g kukurydzy konserwowej - 1 szklanka kukurydzy (niecała puszka 340 g)",
+          "160 g żółtego sera - pół małej kostki",
+          "100 g świeżego ogórka - pół ogórka węża",
+          "4 łyżki delikatnej oliwy z oliwek",
+          "garść szczypiorku",
+          "3 łyżki soku z cytryny",
+          "po sporej szczypcie soli i pieprzu",
+          "ewentualne dodatki: tuńczyk z puszki, szynka lub podsmażona pierś z kurczaka"
+        ]
+      }
+    },
+    {
+      "id": "salatka-z-tunczykiem-i-ryzem",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Sałatka z tuńczykiem, ryżem i jajkiem",
+      "base": 4,
+      "minutes": 25,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "ryz",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "tunczyk",
+          "amt": 170,
+          "unit": "g"
+        },
+        {
+          "pid": "kukurydza",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "jajka",
+          "amt": 3,
+          "unit": "szt"
+        },
+        {
+          "pid": "ogorki_kiszone",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "jogurt_naturalny_g",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "majonez",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Ryż ugotuj na sypko i ostudź. Jajka ugotuj na twardo.",
+        "Tuńczyka i kukurydzę odsącz. Jajka i ogórki pokrój w kostkę, szczypiorek posiekaj.",
+        "Wymieszaj wszystko z jogurtem i majonezem, dopraw solą i pieprzem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-z-tunczykiem-i-ryzem",
+      "orig": {
+        "yield": "około 830 g sałatki",
+        "items": [
+          "1 torebka ryżu o wadze 100 g - waga przed ugotowaniem (lub do 300 g ugotowanego)",
+          "1 mała puszka tuńczyka z zalewy lub z oleju - około 170 g (waga z zalewą)",
+          "pół puszki kukurydzy konserwowej - 150 g już po odsączeniu",
+          "3 średnie lub duże jajka - ugotować na twardo",
+          "200 g ogórków kiszonych - 2 średnie (może być pół na pół z konserwowymi)",
+          "3 łyżki kremowego jogurtu naturalnego - do 50 g",
+          "1 czubata łyżka majonezu - około 30 g",
+          "spora garść siekanego szczypiorku",
+          "przyprawy: po 1/4 łyżeczki soli i pieprzu"
+        ]
+      }
+    },
+    {
+      "id": "mizeria-ze-smietana",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Mizeria ze śmietaną i koperkiem",
+      "base": 4,
+      "minutes": 10,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "ogorki",
+          "amt": 500,
+          "unit": "g"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "koperek",
+          "amt": 0.25,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "cukier_puder",
+          "amt": 1,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Ogórki pokrój w cienkie plasterki, posól i odstaw na kilka minut, potem odlej sok.",
+        "Wymieszaj ze śmietaną, sokiem z cytryny, szczyptą cukru pudru i posiekanym koperkiem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/mizeria",
+      "orig": {
+        "yield": "500 g sałatki",
+        "items": [
+          "500 g ogórków świeżych - 2 ogórki węże",
+          "4 łyżki śmietany 18 %",
+          "3 łyżki soku z cytryny",
+          "łyżeczka soli",
+          "mała garść koperku",
+          "szczypta cukru pudru"
+        ]
+      }
+    },
+    {
+      "id": "salatka-z-brokulem-i-jajkiem",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Sałatka z brokułem i jajkiem w sosie koperkowym",
+      "base": 4,
+      "minutes": 25,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "jajka",
+          "amt": 4,
+          "unit": "szt"
+        },
+        {
+          "pid": "brokul",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "ogorki",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "kukurydza",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "salata_rzymska",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 70,
+          "unit": "ml"
+        },
+        {
+          "pid": "majonez",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "koperek",
+          "amt": 0.25,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.25,
+          "unit": "szt"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Brokuł podziel na różyczki i ugotuj na parze lub w osolonej wodzie, by był jędrny. Jajka ugotuj na twardo.",
+        "Sos: wymieszaj śmietanę, majonez, posiekany koperek, sok z cytryny i pieprz.",
+        "Na sałacie ułóż brokuł, ćwiartki jajek, ogórka i kukurydzę, polej sosem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/salatka-z-brokulem-i-jajkiem",
+      "orig": {
+        "yield": "4 porcje",
+        "items": [
+          "Składniki sałatki:",
+          "duże jajka - ugotowane na twardo 4 sztuki",
+          "świeży brokuł 1 sztuka - około 500 g",
+          "ogórek świeży 80 g",
+          "kukurydza konserwowa 80 g",
+          "sałata rzymska 1 sztuka - około 300 g",
+          "Składniki na sos koperkowy:",
+          "śmietana kwaśna 10-12 % 70 g",
+          "majonez 20 g",
+          "świeży koperek - posiekany 2 łyżki",
+          "sok z cytryny - świeżo wyciśnięty 1 łyżka",
+          "pieprz 1/4 płaskiej łyżeczki"
+        ]
+      }
+    },
+    {
+      "id": "surowka-z-marchewki-i-jablka",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Surówka z marchewki i jabłka",
+      "base": 4,
+      "minutes": 10,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "marchew",
+          "amt": 500,
+          "unit": "g"
+        },
+        {
+          "pid": "jablka",
+          "amt": 240,
+          "unit": "g"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Marchew i jabłka zetrzyj na tarce o grubych oczkach i od razu skrop sokiem z cytryny.",
+        "Dodaj śmietanę i posiekany szczypiorek, dopraw solą i pieprzem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/surowka-z-marchewki-i-jablka",
+      "orig": {
+        "yield": "660 gramów surówki",
+        "items": [
+          "4 średnie marchewki - 500 g",
+          "2 średnie jabłka - 240 g",
+          "3 łyżki kwaśnej śmietany 18 %",
+          "2 łyżki soku z cytryny",
+          "garść siekanego szczypiorku",
+          "przyprawy: po pół płaskiej łyżeczki soli i pieprzu"
+        ]
+      }
+    },
+    {
+      "id": "surowka-coleslaw",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Surówka coleslaw",
+      "base": 8,
+      "minutes": 15,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "kapusta",
+          "amt": 1000,
+          "unit": "g"
+        },
+        {
+          "pid": "marchew",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "cebula",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "majonez",
+          "amt": 9,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "cukier_puder",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Kapustę bardzo cienko poszatkuj, marchew zetrzyj, cebulę drobno posiekaj.",
+        "Wymieszaj majonez z sokiem z cytryny, cukrem pudrem, solą i pieprzem.",
+        "Połącz sos z warzywami i odstaw na godzinę do lodówki, żeby kapusta zmiękła."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/surowka-coleslaw",
+      "orig": {
+        "yield": "1500 g surówki",
+        "items": [
+          "1 kg kapusty świeżej - pół średniej główki",
+          "2 marchewki - 300 g",
+          "1 cebula - 200 g",
+          "3/4 szklanki dobrego majonezu - 200 g",
+          "sok z jednej cytryny",
+          "2 łyżki cukru pudru",
+          "po pół łyżeczki soli i pieprzu"
+        ]
+      }
+    },
+    {
+      "id": "pasta-jajeczna-z-serem-i-ogorkiem",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Pasta jajeczna z serem i ogórkiem kiszonym",
+      "base": 4,
+      "minutes": 20,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "jajka",
+          "amt": 4,
+          "unit": "szt"
+        },
+        {
+          "pid": "ser_zolty",
+          "amt": 70,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki_kiszone",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "majonez",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "musztarda",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        }
+      ],
+      "steps": [
+        "Jajka ugotuj na twardo, ostudź i obierz.",
+        "Jajka, ser i ogórka zetrzyj na tarce lub drobno posiekaj, szczypiorek pokrój.",
+        "Wymieszaj z majonezem, śmietaną i musztardą, dopraw solą i pieprzem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/pasta-jajeczna",
+      "orig": {
+        "yield": "420 gramów pasty",
+        "items": [
+          "4 średnie jajka ugotowane na twardo",
+          "70 g żółtego sera",
+          "1 większy ogórek kiszony",
+          "3 płaskie łyżki majonezu",
+          "1 łyżka śmietany kwaśnej 18 %",
+          "łyżeczka musztardy delikatesowej",
+          "pół łyżeczki soli",
+          "szczypta pieprzu",
+          "mały pęczek szczypiorku"
+        ]
+      }
+    },
+    {
+      "id": "pasta-z-tunczyka-czosnkowa",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Pasta z tuńczyka z czosnkiem i szczypiorkiem",
+      "base": 4,
+      "minutes": 10,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "tunczyk",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "majonez",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        }
+      ],
+      "steps": [
+        "Tuńczyka dokładnie odsącz i rozdrobnij widelcem.",
+        "Dodaj majonez, śmietanę, przeciśnięty czosnek, sok z cytryny i posiekany szczypiorek, wymieszaj i dopraw."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/pasta-z-tunczyka",
+      "orig": {
+        "yield": "380 g pasty",
+        "items": [
+          "300 g tuńczyka z puszki - 2 puszki",
+          "2 łyżki majonezu",
+          "1 łyżka śmietany kwaśnej 18 %",
+          "2-3 średnie ząbki czosnku",
+          "2 łyżki soku z cytryny lub limonki",
+          "po szczypcie soli i pieprzu",
+          "garść szczypiorku"
+        ]
+      }
+    },
+    {
+      "id": "guacamole-z-pomidorkami",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Guacamole z pomidorkami i kolendrą",
+      "base": 6,
+      "minutes": 15,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "awokado",
+          "amt": 3,
+          "unit": "szt"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 40,
+          "unit": "ml"
+        },
+        {
+          "pid": "limonka",
+          "amt": 2,
+          "unit": "szt"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "cebula_czerwona",
+          "amt": 60,
+          "unit": "g"
+        },
+        {
+          "pid": "pomidorki_koktajlowe",
+          "amt": 90,
+          "unit": "g"
+        },
+        {
+          "pid": "kolendra_swieza",
+          "amt": 0.5,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Awokado rozgnieć widelcem z sokiem z limonki i oliwą.",
+        "Dodaj przeciśnięty czosnek, drobno posiekane cebulę, pomidorki i kolendrę.",
+        "Dopraw solą i pieprzem. Podawaj od razu albo przykryj folią przyłożoną do powierzchni."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/guacamole",
+      "orig": {
+        "yield": "około 610 g pasty",
+        "items": [
+          "3 większe dojrzałe awokado - 650 g",
+          "4 łyżki dobrej jakości oliwy",
+          "6 łyżek soku z limonki lub cytryny",
+          "2 średnie ząbki czosnku",
+          "pół mniejszej cebuli czerwonej - 60 g",
+          "6 pomidorków koktajlowych - 90 g",
+          "spora garść świeżej kolendry",
+          "przyprawy: pół łyżeczki soli i spora szczypta świeżo mielonego pieprzu"
+        ]
+      }
+    },
+    {
+      "id": "hummus-z-ciecierzycy-z-puszki",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Hummus z ciecierzycy z puszki",
+      "base": 6,
+      "minutes": 15,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "ciecierzyca",
+          "amt": 400,
+          "unit": "g"
+        },
+        {
+          "pid": "tahini",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 1,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 50,
+          "unit": "ml"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.33,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pietruszka_nac",
+          "amt": 0.25,
+          "unit": "pęczek"
+        }
+      ],
+      "steps": [
+        "Ciecierzycę odsącz i opłucz (zalewę możesz zachować).",
+        "Zmiksuj z tahini, czosnkiem, oliwą i sokiem z cytryny, dolewając po łyżce zimnej wody, aż pasta będzie gładka i puszysta.",
+        "Dopraw solą i pieprzem. Podawaj z oliwą i posiekaną natką."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/hummus-z-ciecierzycy-z-puszki",
+      "orig": {
+        "yield": "około 500 g pasty",
+        "items": [
+          "400 g ugotowanej ciecierzycy*",
+          "4 łyżki pasty tahini - 100 g",
+          "1 ząbek czosnku - 7 g (lub więcej)",
+          "5 łyżek oliwy - 50 g",
+          "sok z jednej cytryny - lub więcej",
+          "8 łyżek zimnej wody - lub więcej",
+          "przyprawy: płaska łyżeczka soli, 1/3 łyżeczki pieprzu",
+          "do podania: natka pietruszki lub kolendra; oliwa; za'atar"
+        ]
+      }
+    },
+    {
+      "id": "twarozek-z-rzodkiewka-i-szczypiorkiem",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Twarożek z rzodkiewką i szczypiorkiem",
+      "base": 4,
+      "minutes": 10,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "twarog",
+          "amt": 400,
+          "unit": "g"
+        },
+        {
+          "pid": "smietana18",
+          "amt": 100,
+          "unit": "ml"
+        },
+        {
+          "pid": "rzodkiewka",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Twaróg rozgnieć widelcem ze śmietaną.",
+        "Dodaj pokrojone w drobną kostkę rzodkiewki i posiekany szczypiorek, dopraw solą, pieprzem i ewentualnie szczyptą cukru."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/twarozek",
+      "orig": {
+        "yield": "około 550 g twarożku",
+        "items": [
+          "400 g twarogu półtłustego - ser twarogowy",
+          "100 g śmietany kwaśnej 18 % - 3 czubate łyżki",
+          "3 większe rzodkiewki - około 60 g",
+          "garść siekanego szczypiorku*",
+          "przyprawy: 1/4 płaskiej łyżeczki soli, szczypta pieprzu, ewentualnie szczypta cukru"
+        ]
+      }
+    },
+    {
+      "id": "dip-z-pieczonego-czosnku",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Dip z pieczonego czosnku i sezamu",
+      "base": 6,
+      "minutes": 50,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "szt"
+        },
+        {
+          "pid": "sezam",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 50,
+          "unit": "ml"
+        },
+        {
+          "pid": "serek_kanapkowy",
+          "amt": 2,
+          "unit": "szt"
+        },
+        {
+          "pid": "pietruszka_nac",
+          "amt": 0.25,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.33,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.33,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "chili_platki",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Ząbki czosnku obierz, zalej oliwą w małym naczyniu i piecz w 180°C około 30 minut, aż zmiękną. Ostudź.",
+        "Sezam upraż na suchej patelni.",
+        "Zmiksuj czosnek z oliwą i serkiem, wmieszaj sezam i posiekaną natkę, dopraw solą, pieprzem i chili."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/dip-czosnkowy",
+      "orig": {
+        "yield": "ponad 450 g pasty",
+        "items": [
+          "duże główki czosnku 2 sztuki - 145 g ząbków",
+          "sezam jasny 30 g",
+          "delikatna oliwa 50 ml",
+          "serek kremowy typu Philadelphia 250 g",
+          "świeża natka pietruszki 3 łyżki siekanej",
+          "sól i pieprz po 1/3 płaskiej łyżeczki",
+          "płatki chilli spora szczypta"
+        ]
+      }
+    },
+    {
+      "id": "szakszuka-klasyczna",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Szakszuka ze świeżych pomidorów",
+      "base": 3,
+      "minutes": 30,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "pomidory",
+          "amt": 500,
+          "unit": "g"
+        },
+        {
+          "pid": "jajka",
+          "amt": 3,
+          "unit": "szt"
+        },
+        {
+          "pid": "maslo",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 10,
+          "unit": "ml"
+        },
+        {
+          "pid": "cebula",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 0.25,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Na maśle z oliwą zeszklij posiekaną cebulę, dodaj czosnek.",
+        "Wrzuć pokrojone pomidory i duś, aż sos zgęstnieje. Dopraw solą i pieprzem.",
+        "Zrób w sosie wgłębienia, wbij jajka i gotuj pod przykryciem, aż białka się zetną, a żółtka zostaną płynne."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/szakszuka",
+      "orig": {
+        "yield": "3 porcje",
+        "items": [
+          "500 g świeżych pomidorów - 5 mniejszych sztuk",
+          "3 średnie lub duże jajka - około 150 g bez skorupek",
+          "po łyżce masła klarowanego i oliwy lub 2 łyżki oliwy",
+          "1 mała cebula lub kawałek większej - do 80 g",
+          "2 ząbki czosnku - do 10 g"
+        ]
+      }
+    },
+    {
+      "id": "omlet-z-papryka-i-szczypiorkiem",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Omlet z papryką, cebulą i szczypiorkiem",
+      "base": 2,
+      "minutes": 20,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "jajka",
+          "amt": 3,
+          "unit": "szt"
+        },
+        {
+          "pid": "maka_pszenna",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "papryka",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "cebula",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "olej",
+          "amt": 2,
+          "unit": "łyżka"
+        }
+      ],
+      "steps": [
+        "Paprykę i cebulę pokrój w kostkę i podsmaż na łyżce tłuszczu do miękkości.",
+        "Jajka roztrzep z mąką, solą, pieprzem i posiekanym szczypiorkiem, dodaj warzywa.",
+        "Na rozgrzanej patelni z resztą tłuszczu smaż dwa omlety pod przykryciem na małym ogniu, aż się zetną."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/omlet-z-warzywami",
+      "orig": {
+        "yield": "2 omlety",
+        "items": [
+          "3 duże jajka",
+          "1 pełna łyżka mąki pszennej - około 25 g",
+          "1 mała papryka - około 150 g",
+          "1 mała cebula - około 80 g",
+          "garść szczypiorku",
+          "po sporej szczypcie soli i pieprzu",
+          "2 łyżki masła klarowanego lub leju do smażenia"
+        ]
+      }
+    },
+    {
+      "id": "pancakes-jogurtowe",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Pancakes jogurtowe",
+      "base": 4,
+      "minutes": 30,
+      "freezer": true,
+      "freeze_months": 2,
+      "thaw": "Mroź przełożone papierem; odgrzewaj w tosterze lub na suchej patelni.",
+      "ingredients": [
+        {
+          "pid": "maka_tortowa",
+          "amt": 220,
+          "unit": "g"
+        },
+        {
+          "pid": "jogurt_naturalny_g",
+          "amt": 300,
+          "unit": "g"
+        },
+        {
+          "pid": "jajka",
+          "amt": 3,
+          "unit": "szt"
+        },
+        {
+          "pid": "cukier_wanilinowy",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "soda_oczyszczona",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "maslo",
+          "amt": 1,
+          "unit": "łyżka"
+        }
+      ],
+      "steps": [
+        "Jajka wymieszaj z jogurtem i cukrem wanilinowym.",
+        "Dodaj mąkę przesianą z sodą i wymieszaj tylko do połączenia – grudki są w porządku.",
+        "Smaż niewielkie placki na lekko natłuszczonej patelni na średnim ogniu, aż na wierzchu pojawią się pęcherzyki, potem przewróć."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/pancakes-jogurtowe",
+      "orig": {
+        "yield": "10-12 pancakes",
+        "items": [
+          "mąka pszenna tortowa 220 g",
+          "jogurt naturalny 300 g",
+          "duże jajka 3 sztuki - 180 g po rozbiciu",
+          "cukier wanilinowy 1 saszetka XXL - 43 g",
+          "soda oczyszczona pół łyżeczki",
+          "masło klarowane - do smażenia do 20 g"
+        ]
+      }
+    },
+    {
+      "id": "owsianka-na-mleku",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Owsianka na mleku",
+      "base": 2,
+      "minutes": 10,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "platki_owsiane",
+          "amt": 85,
+          "unit": "g"
+        },
+        {
+          "pid": "mleko",
+          "amt": 360,
+          "unit": "ml"
+        },
+        {
+          "pid": "miod",
+          "amt": 1,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Płatki zalej mlekiem i gotuj na małym ogniu 3–5 minut, mieszając.",
+        "Osłodź miodem i podawaj z ulubionymi dodatkami: owocami, orzechami, cynamonem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/owsianka-na-mleku",
+      "orig": {
+        "yield": "2 porcje - łącznie 400 g",
+        "items": [
+          "trochę ponad pół szklanki płatków owsianych np. pełnoziarnistych - około 85 g",
+          "niecałe 1,5 szklanki dowolnego mleka - około 360 ml",
+          "1 łyżeczka ulubionego miodu lub cukru",
+          "ewentualne dodatki: owoce, orzechy, dżem, cynamon"
+        ]
+      }
+    },
+    {
+      "id": "placuszki-bananowe",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Placuszki bananowe",
+      "base": 3,
+      "minutes": 25,
+      "freezer": true,
+      "freeze_months": 2,
+      "thaw": "Odgrzewaj na suchej patelni albo w tosterze.",
+      "ingredients": [
+        {
+          "pid": "maka_tortowa",
+          "amt": 160,
+          "unit": "g"
+        },
+        {
+          "pid": "banany",
+          "amt": 190,
+          "unit": "g"
+        },
+        {
+          "pid": "mleko",
+          "amt": 150,
+          "unit": "ml"
+        },
+        {
+          "pid": "jajka",
+          "amt": 2,
+          "unit": "szt"
+        },
+        {
+          "pid": "cukier_wanilinowy",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "proszek_do_pieczenia",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "olej",
+          "amt": 4,
+          "unit": "łyżka"
+        }
+      ],
+      "steps": [
+        "Banany rozgnieć na gładko, dodaj jajka, mleko i cukier wanilinowy.",
+        "Wsyp mąkę z proszkiem do pieczenia i wymieszaj na gęste ciasto.",
+        "Smaż placuszki na rozgrzanym oleju z obu stron na złoto."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/placuszki-bananowe",
+      "orig": {
+        "yield": "10 placków o średnicy min. 10 cm",
+        "items": [
+          "1 szklanka mąki pszennej tortowej - 160 g",
+          "1 duży lub 2 małe banany - około 190 g miąższu",
+          "150 ml mleka - około 3/5 szklanki",
+          "2 średniej wielkości jajka - około 110 g po rozbiciu",
+          "1 saszetka cukru wanilinowego - 16 g",
+          "1 płaska łyżeczka proszku do pieczenia",
+          "4 łyżki oleju roślinnego do smażenia"
+        ]
+      }
+    },
+    {
+      "id": "tosty-francuskie",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Tosty francuskie na słodko i na słono",
+      "base": 4,
+      "minutes": 20,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "chalka",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "chleb_tostowy",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "jajka",
+          "amt": 4,
+          "unit": "szt"
+        },
+        {
+          "pid": "mleko",
+          "amt": 160,
+          "unit": "ml"
+        },
+        {
+          "pid": "cukier_wanilinowy",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "maslo",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "pietruszka_nac",
+          "amt": 0.25,
+          "unit": "pęczek"
+        },
+        {
+          "pid": "ziola_prowansalskie",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Wersja słodka: roztrzep 2 jajka z połową mleka i cukrem wanilinowym. Kromki chałki namocz z obu stron i usmaż na maśle na złoto. Podawaj z cynamonem i owocami.",
+        "Wersja słona: roztrzep 2 jajka z resztą mleka, natką, ziołami, solą i pieprzem. Kromki chleba tostowego namocz i usmaż tak samo.",
+        "Słone tosty podawaj z jajkiem sadzonym, bekonem albo warzywami."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/tosty-francuskie",
+      "orig": {
+        "yield": "po 7 tostów w obu wersjach",
+        "items": [
+          "Składniki na tosty francuskie na słodko:",
+          "pół klasycznej bułki paryskiej lub chałki",
+          "2 średnie jajka",
+          "1/3 szklanki mleka",
+          "łyżeczka cukru wanilowego",
+          "2 łyżki masła klarowanego lub oleju kokosowego do smażenia",
+          "dodatki: cynamon, owoce, słodki syrop",
+          "Składniki na tosty francuskie na słono:",
+          "pół klasycznej bułki paryskiej lub 7 kromek chleba tostowego",
+          "2 średnie jajka",
+          "1/3 szklanki mleka",
+          "2 łyżki masła klarowanego lub oleju roślinnego do smażenia",
+          "łyżka siekanej natki pietruszki",
+          "przyprawy: płaska łyżeczka ziół włoskich, po szczypcie soli i pieprzu",
+          "dodatki: jajko sadzone, bekon, świeże warzywa, plasterek żółtego sera"
+        ]
+      }
+    },
+    {
+      "id": "frittata-ze-szpinakiem-i-feta",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Frittata ze szpinakiem, suszonymi pomidorami i fetą",
+      "base": 4,
+      "minutes": 30,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "jajka",
+          "amt": 8,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 0.33,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "mleko",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "maslo",
+          "amt": 0.33,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "olej",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "cebula",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 2,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "szpinak",
+          "amt": 50,
+          "unit": "g"
+        },
+        {
+          "pid": "pomidory_suszone",
+          "amt": 40,
+          "unit": "g"
+        },
+        {
+          "pid": "feta",
+          "amt": 80,
+          "unit": "g"
+        },
+        {
+          "pid": "ser_zolty",
+          "amt": 70,
+          "unit": "g"
+        },
+        {
+          "pid": "rozmaryn",
+          "amt": 1,
+          "unit": "łyżeczka"
+        }
+      ],
+      "steps": [
+        "Jajka roztrzep z mlekiem, solą i pieprzem.",
+        "Na patelni nadającej się do piekarnika zeszklij na oleju z masłem cebulę i czosnek, dodaj szpinak i pokrojone suszone pomidory.",
+        "Wlej jajka, posyp pokruszoną fetą, startym serem, szczypiorkiem i rozmarynem.",
+        "Smaż chwilę na małym ogniu, a potem zapiecz w 180°C około 15 minut, aż środek się zetnie."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/frittata",
+      "orig": {
+        "yield": "600 gramów dania",
+        "items": [
+          "8 średnich lub 6 dużych jajek",
+          "1/3 płaskiej łyżeczki soli + spora szczypta pieprzu",
+          "2 łyżki mleka lub śmietanki kremówki 30 %",
+          "łyżeczka masła klarowanego",
+          "2 łyżki oleju np. ze słoika suszonych pomidorów",
+          "1 mała cebula + szczypiorek - około 100 g",
+          "2 ząbki czosnku - około 10 g",
+          "garść liści szpinaku - około 50 g",
+          "3 kawałki suszonego pomidora z oleju - około 40 g",
+          "150 g serów - np. 80 g fety i 70 g sera cheddar",
+          "dwie gałązki rozmarynu"
+        ]
+      }
+    },
+    {
+      "id": "muffiny-jajeczne-ze-szpinakiem-i-feta",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Muffiny jajeczne ze szpinakiem i fetą",
+      "base": 12,
+      "minutes": 35,
+      "freezer": true,
+      "freeze_months": 2,
+      "thaw": "Rozmroź w lodówce, podgrzej w mikrofalówce lub piekarniku.",
+      "ingredients": [
+        {
+          "pid": "jajka",
+          "amt": 15,
+          "unit": "szt"
+        },
+        {
+          "pid": "szpinak",
+          "amt": 50,
+          "unit": "g"
+        },
+        {
+          "pid": "papryka",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "feta",
+          "amt": 100,
+          "unit": "g"
+        },
+        {
+          "pid": "szczypiorek",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "sol",
+          "amt": 1.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "pieprz",
+          "amt": 1.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "olej",
+          "amt": 1,
+          "unit": "łyżka"
+        }
+      ],
+      "steps": [
+        "Formę na muffiny posmaruj olejem. Piekarnik nagrzej do 180°C.",
+        "Do foremek rozłóż posiekany szpinak, paprykę w kostce, pokruszoną fetę i szczypiorek.",
+        "Jajka roztrzep z solą i pieprzem, zalej warzywa do trzech czwartych wysokości.",
+        "Piecz około 20 minut, aż muffiny wyrosną i się zetną."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/muffiny-jajeczne-ze-szpinakiem-i-feta",
+      "orig": {
+        "yield": "12 muffinek",
+        "items": [
+          "15 średnich jajek",
+          "garść świeżego szpianku baby - 50 g",
+          "pół czerwonej papryki - 100 g",
+          "100 g sera feta",
+          "mały pęczek szczypiorku",
+          "po 1,5 płaskiej łyżeczki soli i pieprzu",
+          "łyżka oleju do posmarowania foremek"
+        ]
+      }
+    },
+    {
+      "id": "granola-domowa-z-jablkiem",
+      "meal": "sniadanie",
+      "category": "wege",
+      "name": "Domowa granola z jabłkiem i orzechami",
+      "base": 12,
+      "minutes": 45,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "platki_owsiane",
+          "amt": 230,
+          "unit": "g"
+        },
+        {
+          "pid": "jablka",
+          "amt": 200,
+          "unit": "g"
+        },
+        {
+          "pid": "cynamon",
+          "amt": 1,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "olej",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "orzechy_wloskie",
+          "amt": 50,
+          "unit": "g"
+        },
+        {
+          "pid": "orzechy_laskowe",
+          "amt": 50,
+          "unit": "g"
+        },
+        {
+          "pid": "migdaly",
+          "amt": 30,
+          "unit": "g"
+        },
+        {
+          "pid": "sezam",
+          "amt": 4,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "slonecznik",
+          "amt": 30,
+          "unit": "g"
+        },
+        {
+          "pid": "miod",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "cukier_trzcinowy",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "rodzynki",
+          "amt": 0.5,
+          "unit": "szt"
+        },
+        {
+          "pid": "zurawina_suszona",
+          "amt": 0.5,
+          "unit": "szt"
+        }
+      ],
+      "steps": [
+        "Jabłko zetrzyj i wymieszaj z olejem, miodem, cukrem, cynamonem i solą.",
+        "Dodaj płatki, posiekane orzechy, migdały, sezam i słonecznik, dokładnie wymieszaj.",
+        "Rozłóż cienko na blasze i piecz w 160°C 25–30 minut, mieszając co 10 minut.",
+        "Po ostudzeniu dodaj rodzynki i żurawinę. Przechowuj w szczelnym słoiku."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/granola",
+      "orig": {
+        "yield": "600 gramów granoli",
+        "items": [
+          "2 szklanki płatków owsianych - 230 g",
+          "1 małe jabłko - do 200 g",
+          "łyżka cynamonu",
+          "3 łyżki delikatnego oleju",
+          "2 garście orzechów włoskich - 50 g",
+          "2 garście orzechów laskowych - 50 g",
+          "garść migdałów - 30 g",
+          "4 łyżki jasnego sezamu - 40 g",
+          "3 łyżki pestek słonecznika - 30 g",
+          "2 łyżki miodu",
+          "2 łyżki cukru trzcinowego",
+          "płaska łyżeczka soli - lub mniej",
+          "garść rodzynek drobnych - 50 g",
+          "garść suszonej żurawiny - 50 g"
+        ]
+      }
+    },
+    {
+      "id": "chlebek-bananowy-klasyczny",
+      "meal": "deser",
+      "category": "wege",
+      "name": "Chlebek bananowy",
+      "base": 10,
+      "minutes": 70,
+      "freezer": true,
+      "freeze_months": 3,
+      "thaw": "Mroź w kromkach; rozmrażaj w temperaturze pokojowej albo w tosterze.",
+      "ingredients": [
+        {
+          "pid": "banany",
+          "amt": 350,
+          "unit": "g"
+        },
+        {
+          "pid": "maka_pszenna",
+          "amt": 1.5,
+          "unit": "szklanka"
+        },
+        {
+          "pid": "maslo",
+          "amt": 70,
+          "unit": "g"
+        },
+        {
+          "pid": "cukier_kg",
+          "amt": 0.5,
+          "unit": "szklanka"
+        },
+        {
+          "pid": "jajka",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "soda_oczyszczona",
+          "amt": 1,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "sol",
+          "amt": 1,
+          "unit": "szczypta"
+        }
+      ],
+      "steps": [
+        "Piekarnik nagrzej do 175°C, keksówkę wyłóż papierem.",
+        "Banany rozgnieć, wmieszaj roztopione masło, cukier i jajko.",
+        "Dodaj mąkę z sodą i solą, wymieszaj tylko do połączenia.",
+        "Przełóż do formy i piecz około 55–60 minut, do suchego patyczka. Ostudź przed krojeniem."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/chlebek-bananowy",
+      "orig": {
+        "yield": "820 g ciasta - średnia keksówka",
+        "items": [
+          "3 duże banany - 1,5 szklanki pulpy (rozgnieciony banan) - 350 g",
+          "1,5 szklanki mąki pszennej uniwersalnej - 240 g",
+          "1/3 kostki masła - około 70 g (lub tyle samo oleju)",
+          "0,5 szklanki cukru - około 130 g",
+          "1 bardzo duże jajko lub dwa małe",
+          "łyżeczka sody oczyszczonej",
+          "szczypta soli"
+        ]
+      }
+    },
+    {
+      "id": "tortilla-z-kurczakiem-i-sosem-czosnkowym",
+      "meal": "przekaska",
+      "category": "drob",
+      "name": "Tortilla z kurczakiem i sosem czosnkowym",
+      "base": 4,
+      "minutes": 30,
+      "freezer": false,
+      "ingredients": [
+        {
+          "pid": "kurczak_filet",
+          "amt": 400,
+          "unit": "g"
+        },
+        {
+          "pid": "sos_sojowy",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "oliwa",
+          "amt": 10,
+          "unit": "ml"
+        },
+        {
+          "pid": "papryka_slodka",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "oregano",
+          "amt": 0.5,
+          "unit": "łyżeczka"
+        },
+        {
+          "pid": "chili",
+          "amt": 1,
+          "unit": "szczypta"
+        },
+        {
+          "pid": "tortilla",
+          "amt": 4,
+          "unit": "szt"
+        },
+        {
+          "pid": "salata",
+          "amt": 1,
+          "unit": "szt"
+        },
+        {
+          "pid": "papryka",
+          "amt": 150,
+          "unit": "g"
+        },
+        {
+          "pid": "ser_plastry",
+          "amt": 140,
+          "unit": "g"
+        },
+        {
+          "pid": "ogorki",
+          "amt": 120,
+          "unit": "g"
+        },
+        {
+          "pid": "jogurt_naturalny_g",
+          "amt": 3,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "majonez",
+          "amt": 2,
+          "unit": "łyżka"
+        },
+        {
+          "pid": "czosnek",
+          "amt": 1,
+          "unit": "ząbek"
+        },
+        {
+          "pid": "cytryna",
+          "amt": 0.25,
+          "unit": "szt"
+        }
+      ],
+      "steps": [
+        "Kurczaka pokrój w paski i zamarynuj w sosie sojowym, oliwie i przyprawach na co najmniej 15 minut.",
+        "Usmaż mięso na rozgrzanej patelni.",
+        "Sos: wymieszaj jogurt, majonez, przeciśnięty czosnek, sok z cytryny, sól i pieprz.",
+        "Tortille podgrzej, posmaruj sosem, ułóż sałatę, ser, paprykę, ogórka i kurczaka, zwiń."
+      ],
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/tortilla-z-kurczakiem",
+      "orig": {
+        "yield": "4 duże tortille",
+        "items": [
+          "Składniki na kurczaka w marynacie:",
+          "mała pierś z kurczaka - 400 g",
+          "2 łyżki sosu sojowego",
+          "łyżka oliwy",
+          "przyprawy: po pół łyżeczki słodkiej papryki i oregano; po sporej szczypcie pieprzu i chili",
+          "Pozostałe składniki tortilli:",
+          "4 większe placki tortilli pszennej",
+          "16 listków sałaty np. batawskiej",
+          "1 mała papryka - 150 g",
+          "8 plasterków żółtego sera - 140 g",
+          "2 średnie ogórki gruntowe - 120 g",
+          "Składniki na sos czosnkowy:",
+          "3 łyżki jogurtu naturalnego",
+          "2 łyżki majonezu",
+          "1 ząbek czosnku",
+          "łyżka soku z cytryny",
+          "szczypta soli i pieprzu"
+        ]
+      }
+    }
+  ]
+}

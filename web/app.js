@@ -361,42 +361,65 @@ function recipeSheet() {
   <div id="rd-dyn" class="sec" style="gap:16px"></div>`;
 }
 // składniki: przeliczone na porcje albo – gdy przepis pochodzi ze strony i ma zapisany oryginał – dokładnie jak na stronie
-function ingSection(r, label, ing) {
-  const orig = r.orig?.items?.length ? r.orig : null, showOrig = orig && (ui.sheet?.ingOrig ?? lsGet('ingOrig', false));
+// tryb „Jak w oryginale”: linijki oryginału dopasowane do składników, ilości do kupienia i koszt w skali oryginału
+function recipeMode(r) {
+  const plan = r.orig?.items?.length ? L.origPlan(r) : null;
+  const showOrig = !!plan && !!(ui.sheet?.ingOrig ?? lsGet('ingOrig', false));
+  const origOk = showOrig && plan.scale != null;
+  const n = origOk ? plan.scale * (r.base || 2) : portionsFor(r);
+  return { plan, showOrig, origOk, n, m: n / (r.base || 2) };
+}
+const origPortions = n => { const v = Math.round(n * 2) / 2; return `≈ ${String(v).replace('.', ',')} ${v === 1 ? 'porcja' : v > 1 && v < 5 ? 'porcje' : 'porcji'} w aplikacji`; };
+function ingSection(r, label, ing, md, info) {
+  const orig = md.plan ? r.orig : null, showOrig = md.showOrig;
   const seg = orig ? `<div class="seg2" role="group" aria-label="Ilości składników"><button class="chip" data-act="ing-mode" data-k="" aria-pressed="${!showOrig}">${scalable(r) ? 'Na porcje' : 'W aplikacji'}</button><button class="chip" data-act="ing-mode" data-k="orig" aria-pressed="${!!showOrig}">Jak w oryginale</button></div>` : '';
   const host = (() => { try { return new URL(r.source_url).hostname.replace(/^www\./, ''); } catch { return 'strona'; } })();
+  let lines = ing, rest = '';
+  if (showOrig) {
+    const seen = new Set();
+    lines = md.plan.lines.map(l => {
+      if (l.head) return `<li class="hd"><b>${esc(l.text)}</b></li>`;
+      const x = l.i >= 0 ? info[l.i] : null; if (!x) return `<li><span class="nm">${esc(l.text)}</span></li>`;
+      const first = !seen.has(l.i); seen.add(l.i);
+      return `<li><span class="nm">${esc(l.text)}<small>→ ${esc(x.name)}${x.tag ? ' · ' + x.tag : ''}</small></span>${first && md.origOk ? `<span class="q">${x.buy}</span>` : ''}</li>`;
+    }).join('');
+    const extra = info.filter((x, k) => x && !seen.has(k) && !x.pantry);
+    if (extra.length) rest = `<div class="sub">Na listę trafią też: ${extra.map(x => esc(x.name) + (md.origOk && x.buy ? ` (${x.buy})` : '')).join(', ')}.</div>`;
+  }
   return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h4>Składniki · ${showOrig ? esc(orig.yield || 'oryginał') : label}</h4>${seg}</div>
-    <div class="box" style="padding-block:4px"><ul class="ing">${showOrig ? orig.items.map(t => `<li><span class="nm">${esc(t)}</span></li>`).join('') : ing}</ul></div>
-    ${showOrig ? `<div class="sub">Tak jak na <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(host)} ↗</a>${orig.yield ? `, przepis na ${esc(orig.yield)}` : ''}. Koszt i lista zakupów liczą się dla porcji wybranych wyżej.</div>` : ''}</div>`;
+    <div class="box" style="padding-block:4px"><ul class="ing">${lines}</ul></div>${rest}
+    ${showOrig ? `<div class="sub">Tak jak na <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(host)} ↗</a>${orig.yield ? `, przepis na ${esc(orig.yield)}` : ''}. ${md.origOk ? `Koszt i lista zakupów liczą się dla ilości z oryginału (${origPortions(md.n)}).` : 'Tych ilości nie da się przeliczyć – koszt i lista zakupów liczą się dla porcji wybranych wyżej.'}</div>` : ''}</div>`;
 }
 function drawRecipeDyn() {
   const r = S.recipes[ui.sheet?.id]; if (!r || !$('#rd-dyn')) return;
-  const n = portionsFor(r), m = n / (r.base || 2), c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
+  const md = recipeMode(r), n = md.n, m = md.m, c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
   const liked = re.like.includes(ui.member), wanted = re.want.includes(ui.member);
   $('#rd-react').innerHTML = `<div class="row"><button class="btn sm ${liked ? 'pri' : ''}" data-act="like" data-id="${esc(r.id)}">${liked ? '♥ W ulubionych' : '♡ Do ulubionych'}</button><button class="btn sm ${wanted ? 'pri' : ''}" data-act="want" data-id="${esc(r.id)}">${wanted ? '✓ Chcę to zrobić' : 'Zróbmy to'}</button>${re.like.length ? `<span class="sub">lubi: ${faces(re.like)}</span>` : ''}${re.want.length ? `<span class="sub">chce: ${faces(re.want)}</span>` : ''}</div>`;
   const cols = [...SK.map(s => ({ k: s, n: SN[s], v: c.tot[s], miss: c.miss[s] })), { k: 'mix', n: 'Mix', v: c.mix, miss: c.mixMiss }];
   const bestK = cols.filter(x => !x.miss && x.k !== 'mix').sort((a, b) => a.v - b.v)[0]?.k;
   const promoSet = new Set(c.promos.map(x => x.pid + '|' + x.s));
-  const ing = (r.ingredients || []).map(i => {
+  const info = (r.ingredients || []).map(i => {
     const p = S.products[i.pid] || { name: i.pid, unit: i.unit };
     const pr = SK.filter(s => promoSet.has(i.pid + '|' + s)).map(s => { const v = L.priceOf(i.pid, s); return `<span class="store ${s}">${SN[s]} ${zs(v.p)}${v.until ? ' do ' + dPL(v.until) : ''}</span>`; });
     const q = L.needOf(i, m, p);
-    return `<li><span class="nm">${esc(p.name)}${p.pantry ? '<small>z zapasów</small>' : pr.length ? `<small>promocja: ${pr.join(', ')}</small>` : ''}</span><span class="q">${fmtAmt(i.amt * m, i.unit)}${!p.pantry && q != null && p.pack ? `<small>${buyText(p, q)}</small>` : ''}</span></li>`;
-  }).join('');
+    return { name: p.name, pantry: !!p.pantry, tag: p.pantry ? 'z zapasów' : pr.length ? 'promocja: ' + pr.join(', ') : '', buy: !p.pantry && q != null && p.pack ? buyText(p, q) : '', amt: fmtAmt(i.amt * m, i.unit) };
+  });
+  const ing = info.map(x => `<li><span class="nm">${esc(x.name)}${x.tag ? `<small>${x.tag}</small>` : ''}</span><span class="q">${x.amt}${x.buy ? `<small>${x.buy}</small>` : ''}</span></li>`).join('');
   $('#rd-dyn').innerHTML = `
-  <div class="sec"><h4>${whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
+  <div class="sec"><h4>${md.origOk ? `Koszt jak w oryginale (${esc(r.orig.yield || origPortions(n))})` : whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
    <div class="sub">„Mix” to każdy składnik w najtańszym sklepie. Liczone proporcjonalnie, bez przypraw.</div></div>
-  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
-  ${ingSection(r, whole ? yieldText(r) : n + ' porcji', ing)}
+  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${md.origOk ? 'Dodaj składniki z oryginału do listy' : whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
+  ${ingSection(r, whole ? yieldText(r) : n + ' porcji', ing, md, info)}
   <div class="sec"><h4>Przygotowanie</h4><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${r.thaw ? `<div class="sec"><h4>${r.freezer === false ? 'Przechowywanie' : 'Mrożenie i odgrzewanie'}</h4><div class="box">${esc(r.thaw)}</div></div>` : ''}
   <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">Usunąć to danie z Waszych przepisów?</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
 }
 function addRecipeToList() {
-  const r = S.recipes[ui.sheet.id], n = portionsFor(r), m = n / (r.base || 2), batch = r.id + '-' + Date.now();
-  const rows = (r.ingredients || []).map(i => { const p = S.products[i.pid]; if (!p) return null; return { id: newId(), product_id: i.pid, qty: L.needOf(i, m, p) ?? 0, pantry: !!p.pantry, recipe_id: r.id, recipe_name: r.name, servings: n, batch, member: ui.member || null }; }).filter(Boolean);
+  const r = S.recipes[ui.sheet.id], md = recipeMode(r), n = md.n, m = md.m, batch = r.id + '-' + Date.now();
+  const sv = Math.min(100, Math.max(1, Math.round(n)));
+  const rows = (r.ingredients || []).map(i => { const p = S.products[i.pid]; if (!p) return null; return { id: newId(), product_id: i.pid, qty: L.needOf(i, m, p) ?? 0, pantry: !!p.pantry, recipe_id: r.id, recipe_name: r.name, servings: sv, batch, member: ui.member || null }; }).filter(Boolean);
   closeSheet();
-  write({ t: 'list_items', kind: 'insert', rows }, `Dodano ${r.name}${scalable(r) ? ` (${n} porcji)` : ''} do listy`);
+  write({ t: 'list_items', kind: 'insert', rows }, `Dodano ${r.name}${md.origOk ? ' (jak w oryginale)' : scalable(r) ? ` (${n} porcji)` : ''} do listy`);
 }
 
 /* ---------- LIST ---------- */
@@ -1224,6 +1247,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-19T12:00', ic: 'book', t: 'Ponad 40 nowych przepisów', x: 'Dania Ewy Szczęsnej oraz sałatki, pasty, śniadania i przekąski od Ani Gotuje. „Jak w oryginale” ma teraz prawie 190 przepisów, a lista zakupów bierze z niego ilości.', go: 'przepisy' },
   { d: '2026-12-19T11:00', ic: 'book', t: 'Składniki jak w oryginale', x: 'W przepisach ze strony z linku przełącz „Jak w oryginale”, żeby zobaczyć ilości dokładnie tak, jak podaje autor – bez przeliczania na porcje.', go: 'przepisy' },
 ];
 // testy podstawiają własną listę (window.__changes), żeby nie zależeć od bieżących wpisów

@@ -82,6 +82,88 @@ export const fmtPack = p => fmtQ(p, p.pack || 1);
 export const buyText = (p, q) => p.loose ? 'ok. ' + fmtQ(p, q) : (packsFor(p, q) > 1 ? packsFor(p, q) + ' × ' : '') + fmtPack(p);
 
 /* koszt przepisu dla n porcji w każdym sklepie i w wariancie „mix” */
+/* ---------- „Jak w oryginale”: dopasowanie linijek oryginału do składników i skala ilości ---------- */
+const ofold = t => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const OSTOP = new Set(['swieze', 'swiezy', 'swiezej', 'mielony', 'mielona', 'mielone', 'krojone', 'puszka', 'opakowanie', 'naturalny', 'pszenna', 'drobny', 'duzy', 'duze', 'kostka', 'plastry', 'premium', 'butelka', 'sloik']);
+const OUNIT = [[/^(kg|kilo\w*)$/, 'g', 1000], [/^(g|gr|gram\w*)$/, 'g', 1], [/^(dag|dkg)$/, 'g', 10], [/^(l|litr\w*|L)$/, 'ml', 1000], [/^ml$/, 'ml', 1],
+  [/^(lyzk\w*|lyzek)$/, 'łyżka', 1], [/^lyzecz\w*$/, 'łyżeczka', 1], [/^szklan\w*$/, 'szklanka', 1], [/^(zab\w*)$/, 'ząbek', 1], [/^(szt\w*|sztuk\w*)$/, 'szt', 1]];
+const ONUM = { 'pol': 0.5, 'polowa': 0.5, 'polowy': 0.5, 'polowe': 0.5, 'jedna': 1, 'jeden': 1, 'jedno': 1, 'dwa': 2, 'dwie': 2, 'trzy': 3, 'cztery': 4, 'piec': 5, 'szesc': 6, 'poltorej': 1.5, 'poltora': 1.5 };
+function oNum(t) {
+  t = t.replace(/[½¼¾⅓⅔]/g, c => ({ '½': '.5', '¼': '.25', '¾': '.75', '⅓': '.333', '⅔': '.667' })[c]);
+  const fr = t.match(/^(\d+)\/(\d+)$/); if (fr) return +fr[1] / +fr[2];
+  const rg = t.match(/^(\d+(?:[.,]\d+)?)[-–](\d+(?:[.,]\d+)?)$/); if (rg) return (+rg[1].replace(',', '.') + +rg[2].replace(',', '.')) / 2;
+  const n = +t.replace(',', '.').replace(/^\./, '0.'); return Number.isFinite(n) && n > 0 ? n : ONUM[t] ?? null;
+}
+// pary (ilość, jednostka) z linijki oryginału, np. „1 duża pierś - około 700 g” → [{1 szt}, {700 g}]
+export function origQty(line) {
+  const t = ofold(line).replace(/(\d),(\d)/g, '$1.$2').replace(/(\d+)\s+i\s+(pol|½|1\/2)\b/g, (_, a) => String(+a + 0.5)).replace(/(\d+)\s+i\s+(\d+)\/(\d+)/g, (_, a, b, c) => String(+a + b / c))
+    .replace(/(\d)\s*(kg|g|dag|dkg|ml|l)\b/g, '$1 $2').replace(/(\d)\s*x\b/g, '$1');
+  const w = t.split(/[\s(),;:]+/).filter(Boolean), out = [];
+  for (let i = 0; i < w.length; i++) {
+    const n = oNum(w[i]); if (n == null) continue;
+    let j = i + 1; if (/^(duz\w*|mal\w*|sred\w*|sporej?|wiekszy|plask\w*|czubat\w*|pelna|okolo|ok)$/.test(w[j] || '')) j++;
+    const u = OUNIT.find(([re]) => re.test(w[j] || ''));
+    out.push(u ? { n: n * u[2], u: u[1] } : { n, u: 'szt' });
+  }
+  return out;
+}
+const OFAM = { g: 'g', kg: 'g', ml: 'v', l: 'v', 'łyżka': 'v', 'łyżeczka': 'v', szklanka: 'v' };
+const OBASE = { g: 1, kg: 1000, ml: 1, l: 1000, 'łyżka': 15, 'łyżeczka': 5, szklanka: 250 };
+const sameFam = (a, b) => a === b || (OFAM[a] && OFAM[a] === OFAM[b]);
+const toBase = (n, u) => n * (OBASE[u] || 1);
+const OCOLOR = /^(zielon|czerwon|bial|czarn|ciemn|jasn|slodk|ostr)/;
+const OGENERIC = new Set(['ser', 'sos', 'mieso', 'maka', 'olej', 'przyprawa', 'mix', 'pasta']);
+// słowa produktu z wagą: pierwsze słowo nazwy i słów kluczowych (rzeczownik) liczy się bardziej niż przymiotniki
+function prodWords(p) {
+  const m = new Map();
+  for (const phrase of [p.name, ...(p.kw || [])]) {
+    const ws = String(phrase || '').replace(/\(.*?\)/g, ' ').split(/\s+/).map(ofold).map(w => w.replace(/[^a-z]/g, ''));
+    const end = ws.findIndex((w, k) => k > 0 && /^(z|ze|do|w|na|od|dla)$/.test(w)); // „oliwa z oliwek”: liczy się „oliwa”
+    ws.slice(0, end > 0 ? end : undefined).forEach((w, k) => {
+      if (w.length < 3 || OSTOP.has(w) || OCOLOR.test(w)) return;
+      m.set(w, Math.max(m.get(w) || 0, k === 0 && !OGENERIC.has(w) ? 10 : 3));
+    });
+  }
+  return m;
+}
+const stemHit = (w, lw) => {
+  const st = w.length <= 3 ? w : w.slice(0, w.length > 5 ? w.length - 2 : w.length - 1);
+  return lw.findIndex(x => x.startsWith(st) || (x.length >= 4 && w.startsWith(x)));
+};
+/** Dopasowuje linijki oryginału do składników przepisu i wylicza skalę ilości oryginału względem przepisu (m dla base).
+ *  Zwraca { lines: [{ text, head, i }], scale } — i to indeks składnika w r.ingredients albo -1. */
+export function origPlan(r) {
+  const items = r.orig?.items || [], ings = r.ingredients || [];
+  const used = new Set(), ratios = [];
+  const lines = items.map(text => {
+    const head = /:\s*$/.test(text) && text.length < 60;
+    if (head) return { text, head, i: -1 };
+    const lw = ofold(text).split(/[^a-z]+/).filter(Boolean);
+    let best = -1, bestScore = 0;
+    ings.forEach((ing, k) => {
+      const p = S.products[ing.pid]; if (!p) return;
+      let sc = 0;
+      for (const [w, wt] of prodWords(p)) { const at = stemHit(w, lw); if (at >= 0) sc += wt - Math.min(at, 6) * 0.5 + (lw[at] === w ? 1 : 0); }
+      if (sc <= 0) return;
+      sc -= (used.has(k) ? 4 : 0);
+      if (sc > bestScore) { bestScore = sc; best = k; }
+    });
+    if (best >= 0) {
+      const ing = ings[best], q = origQty(text).find(x => sameFam(x.u, ing.unit) || (x.u === ing.unit));
+      if (!used.has(best) && q && ing.amt > 0 && !S.products[ing.pid]?.pantry) ratios.push(toBase(q.n, q.u) / toBase(ing.amt, ing.unit));
+      used.add(best);
+    }
+    return { text, head, i: best };
+  });
+  ratios.sort((a, b) => a - b);
+  const y = String(r.orig?.yield || '').match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*(porc|os[oó]b|osoby)/i);
+  const byYield = y ? (y[2] ? (+y[1] + +y[2]) / 2 : +y[1]) / (r.base || 2) : null;
+  // mediana proporcji ilości; przy mniej niż 3 porównaniach pewniejsza jest liczba porcji z oryginału
+  let scale = ratios.length >= 3 || (ratios.length && byYield == null) ? ratios[Math.floor(ratios.length / 2)] : byYield;
+  if (scale != null) scale = Math.min(20, Math.max(0.2, scale));
+  return { lines, scale };
+}
+
 export function recipeCost(r, n) {
   const m = n / (r.base || 2), res = { tot: { b: 0, l: 0, k: 0 }, miss: { b: 0, l: 0, k: 0 }, mix: 0, mixMiss: 0, promos: [] };
   for (const ing of r.ingredients || []) {
