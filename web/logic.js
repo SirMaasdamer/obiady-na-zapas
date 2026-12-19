@@ -5,9 +5,16 @@ export const SN = Object.fromEntries(STORES.map(s => [s.k, s.n]));
 
 export const S = { products: {}, prices: {}, recipes: {}, hh: {}, hhp: {}, receipts: [], receipt_items: [], settings: {}, reactions: [], list_items: [], freezer: [], offers: [], scrape_runs: [], loaded: {} };
 
+// przepisy wspólne + własne przepisy domu (wpisane ręcznie) w jednym słowniku
+function mergeRecipes() {
+  S.recipes = { ...(S.catalog || {}) };
+  for (const r of S.own || []) S.recipes[r.id] = { ...r, own: true, source: 'wlasny', default_active: true, inspired_by: null, sides: r.sides || '', thaw: r.thaw || '' };
+}
 export function setTable(t, data) {
   data = data || [];
-  if (t === 'products' || t === 'recipes') S[t] = Object.fromEntries(data.map(r => [r.id, r]));
+  if (t === 'products') S.products = Object.fromEntries(data.map(r => [r.id, r]));
+  else if (t === 'recipes') { S.catalog = Object.fromEntries(data.map(r => [r.id, r])); mergeRecipes(); }
+  else if (t === 'hh_own_recipes') { S.own = data; mergeRecipes(); }
   else if (t === 'prices') { const o = {}; for (const r of data) (o[r.product_id] ??= {})[r.store] = r; S.prices = o; }
   else if (t === 'hh_recipes') S.hh = Object.fromEntries(data.map(r => [r.recipe_id, r]));        // przepisy odblokowane/usunięte w tym domu
   else if (t === 'hh_settings') S.settings = data[0] || {};
@@ -84,7 +91,7 @@ export const buyText = (p, q) => p.loose ? 'ok. ' + fmtQ(p, q) : (packsFor(p, q)
 /* koszt przepisu dla n porcji w każdym sklepie i w wariancie „mix” */
 /* ---------- „Jak w oryginale”: dopasowanie linijek oryginału do składników i skala ilości ---------- */
 const ofold = t => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const OSTOP = new Set(['swieze', 'swiezy', 'swiezej', 'mielony', 'mielona', 'mielone', 'krojone', 'puszka', 'opakowanie', 'naturalny', 'pszenna', 'drobny', 'duzy', 'duze', 'kostka', 'plastry', 'premium', 'butelka', 'sloik']);
+const OSTOP = new Set(['swieze', 'swiezy', 'swiezej', 'puszka', 'opakowanie', 'naturalny', 'drobny', 'duzy', 'duze', 'kostka', 'plastry', 'premium', 'butelka', 'sloik']);
 const OUNIT = [[/^(kg|kilo\w*)$/, 'g', 1000], [/^(g|gr|gram\w*)$/, 'g', 1], [/^(dag|dkg)$/, 'g', 10], [/^(l|litr\w*|L)$/, 'ml', 1000], [/^ml$/, 'ml', 1],
   [/^(lyzk\w*|lyzek)$/, 'łyżka', 1], [/^lyzecz\w*$/, 'łyżeczka', 1], [/^szklan\w*$/, 'szklanka', 1], [/^(zab\w*)$/, 'ząbek', 1], [/^(szt\w*|sztuk\w*)$/, 'szt', 1]];
 const ONUM = { 'pol': 0.5, 'polowa': 0.5, 'polowy': 0.5, 'polowe': 0.5, 'jedna': 1, 'jeden': 1, 'jedno': 1, 'dwa': 2, 'dwie': 2, 'trzy': 3, 'cztery': 4, 'piec': 5, 'szesc': 6, 'poltorej': 1.5, 'poltora': 1.5 };
@@ -113,6 +120,7 @@ const sameFam = (a, b) => a === b || (OFAM[a] && OFAM[a] === OFAM[b]);
 const toBase = (n, u) => n * (OBASE[u] || 1);
 const OCOLOR = /^(zielon|czerwon|bial|czarn|ciemn|jasn|slodk|ostr)/;
 const OGENERIC = new Set(['ser', 'sos', 'mieso', 'maka', 'olej', 'przyprawa', 'mix', 'pasta']);
+const OWEAK = new Set(['mielony', 'mielona', 'mielone', 'krojone']);
 // słowa produktu z wagą: pierwsze słowo nazwy i słów kluczowych (rzeczownik) liczy się bardziej niż przymiotniki
 function prodWords(p) {
   const m = new Map();
@@ -121,7 +129,7 @@ function prodWords(p) {
     const end = ws.findIndex((w, k) => k > 0 && /^(z|ze|do|w|na|od|dla)$/.test(w)); // „oliwa z oliwek”: liczy się „oliwa”
     ws.slice(0, end > 0 ? end : undefined).forEach((w, k) => {
       if (w.length < 3 || OSTOP.has(w) || OCOLOR.test(w)) return;
-      m.set(w, Math.max(m.get(w) || 0, k === 0 && !OGENERIC.has(w) ? 10 : 3));
+      m.set(w, Math.max(m.get(w) || 0, OWEAK.has(w) ? 2 : k > 0 ? 3 : OGENERIC.has(w) || w.length <= 3 ? 6 : 10));
     });
   }
   return m;
@@ -162,6 +170,47 @@ export function origPlan(r) {
   let scale = ratios.length >= 3 || (ratios.length && byYield == null) ? ratios[Math.floor(ratios.length / 2)] : byYield;
   if (scale != null) scale = Math.min(20, Math.max(0.2, scale));
   return { lines, scale };
+}
+
+/* ---------- własne przepisy: linijka składnika → produkt z katalogu i ilość ---------- */
+const NOT_FOOD = new Set(['chemia', 'higiena', 'zwierzęta', 'dom', 'dziecko', 'napoje']);
+let popN = -1, POP = {};
+function popularity() {
+  const n = Object.keys(S.recipes).length; if (n === popN) return POP;
+  POP = {}; for (const r of Object.values(S.recipes)) for (const i of r.ingredients || []) POP[i.pid] = (POP[i.pid] || 0) + 1;
+  popN = n; return POP;
+}
+/** Najlepiej pasujący produkt dla linijki typu „500 g piersi z kurczaka” albo null. */
+const QWORD = /^(\d.*|g|gr|kg|dag|dkg|ml|l|lyz\w*|szklan\w*|szt\w*|sztuk\w*|zab\w*|pol|polowa|polowy|garsc\w*|szczypt\w*|puszk\w*|opakowan\w*|kostk\w*|duz\w*|mal\w*|nieduz\w*|sredni\w*|okolo|ok|kilka|troche|odrobin\w*|spor\w*|pelna|plask\w*|czubat\w*|np|lub|albo|i|z|ze|do|na|w|x|po|oraz)$/;
+const OALIAS = { cukru: 'cukier', cukrem: 'cukier', jajek: 'jajka', jaj: 'jajka', jajkiem: 'jajka', jajko: 'jajka', jajkami: 'jajka' };
+export function productForLine(text) {
+  const lw = ofold(String(text).replace(/\(.*?\)/g, ' ')).split(/[^a-z0-9]+/).filter(w => w && !QWORD.test(w)).map(w => OALIAS[w] || w); if (!lw.length) return null;
+  const pop = popularity(); let best = null, bs = 0;
+  const pct = String(text).match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1]?.replace(',', '.');
+  for (const p of Object.values(S.products)) {
+    if (NOT_FOOD.has(p.cat)) continue;
+    const per = new Map(); // każde słowo linijki liczy się raz (najlepsze dopasowanie)
+    for (const [w, wt] of prodWords(p)) { const at = stemHit(w, lw); if (at >= 0) per.set(at, Math.max(per.get(at) || 0, wt - Math.min(at, 6) * 0.5 + (lw[at] === w ? 1 : 0))); }
+    let sc = [...per.values()].reduce((a, b) => a + b, 0);
+    if (sc < 6) continue;
+    const np = String(p.name).match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1]?.replace(',', '.');
+    if (np && pct) sc += np === pct ? 4 : -4;                       // „śmietanka 30%” → Śmietanka 30%, nie 18%
+    const nameW = String(p.name).replace(/\(.*?\)/g, ' ').split(/\s+/).map(ofold).map(w => w.replace(/[^a-z]/g, '')).filter(w => w.length >= 3 && !OSTOP.has(w));
+    sc -= nameW.filter(w => stemHit(w, lw) < 0).length * 1.5;      // „Mleko owsiane” przegrywa z „Mleko” przy linijce „mleko”
+    sc += Math.min(2, Math.log1p(pop[p.id] || 0) / 2);              // produkty z przepisów są pewniejsze niż rzadkie warianty
+    if (sc > bs) { bs = sc; best = p; }
+  }
+  return bs >= 6 ? best : null;
+}
+/** Składnik przepisu z linijki: { pid, amt, unit } albo null, gdy produkt nie pasuje. */
+export function ingredientFromLine(text) {
+  const p = productForLine(text); if (!p) return null;
+  const qs = origQty(text), ok = q => q.n > 0 && q.n <= 100000;
+  const conv = qs.find(q => ok(q) && (p.pantry || factor(q.u, p) != null));
+  if (conv) return { pid: p.id, amt: +conv.n.toFixed(4), unit: conv.u };
+  if (p.pantry) return { pid: p.id, amt: 1, unit: 'szczypta' };
+  const any = qs.find(ok);
+  return { pid: p.id, amt: any ? +any.n.toFixed(4) : 1, unit: any ? any.u : 'szt' };
 }
 
 export function recipeCost(r, n) {

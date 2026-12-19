@@ -215,6 +215,31 @@ try {
   await A.page.evaluate(() => localStorage.removeItem('onz_ingOrig'));
   await A.page.fill('#q', '');
 
+  /* 8e. Własny przepis wpisany ręcznie */
+  await A.page.click('#fab');
+  ok(await until(() => A.page.locator('#f-own').isVisible()), 'A: przycisk + w przepisach otwiera własny przepis');
+  await A.page.fill('#own-name', 'Kurczak babci');
+  await A.page.fill('#own-base', '4');
+  await A.page.fill('#own-ing', '500 g piersi z kurczaka\n2 ząbki czosnku\n200 ml śmietanki 30%\nsól, pieprz\nszczypta miłości');
+  ok(await until(async () => { const t = await A.page.locator('#own-prev').textContent(); return t.includes('Filet z piersi kurczaka') && t.includes('nie rozpoznano') && t.includes('4 z 5'); }), 'A: podgląd rozpoznanych składników');
+  await A.page.fill('#own-steps', 'Pokrój kurczaka.\nDuś ze śmietanką.');
+  await A.page.click('#f-own [type="submit"]');
+  const own = () => rowsOf('hh_own_recipes', keyA)[0];
+  ok(await until(() => !!own()) && own().ingredients.some(i => i.pid === 'kurczak_filet' && i.amt === 500 && i.unit === 'g') && own().orig.items.length === 5 && own().steps.length === 2 && own().base === 4, 'A: własny przepis zapisany w bazie (składniki, kroki, porcje)');
+  ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('Wasz przepis') && (await A.page.locator('#sheet-in .ing').textContent()).includes('szczypta miłości')), 'A: własny przepis otwiera się z linijkami jak wpisano');
+  await A.page.click('[data-act="to-list"]');
+  ok(await until(() => rowsOf('list_items', keyA).some(r => r.recipe_id === own().id && r.product_id === 'kurczak_filet' && Math.abs(r.qty - 0.5) < 0.001)), 'A: składniki własnego przepisu na liście zakupów');
+  await A.page.click('.view:not([hidden]) [data-act="filter"][data-k="own"]');
+  ok(await until(() => A.page.locator('#rlist .card[data-act="open"]').count().then(n => n === 1)), 'A: filtr „Wasze przepisy”');
+  await A.page.click('#rlist .card[data-act="open"]');
+  await A.page.click('[data-act="own-edit"]');
+  await A.page.fill('#own-name', 'Kurczak babci Heli');
+  await A.page.click('#f-own [type="submit"]');
+  ok(await until(() => own()?.name === 'Kurczak babci Heli'), 'A: edycja własnego przepisu');
+  await A.page.click('[data-act="ask-del"]'); await A.page.click('[data-act="del-recipe"]');
+  ok(await until(() => !own()), 'A: usunięcie własnego przepisu');
+  await A.page.click('.view:not([hidden]) [data-act="filter"][data-k="all"]');
+
   /* 9. Eksport danych domu */
   await A.page.click('#who');
   const [dl] = await Promise.all([A.page.waitForEvent('download'), A.page.click('[data-act="export"]')]);

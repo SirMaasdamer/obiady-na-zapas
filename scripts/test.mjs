@@ -246,6 +246,19 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   L.S.products = keep;
 }
 
+// ---------- własne przepisy: linijka składnika → produkt i ilość ----------
+{
+  const f = t => { const i = L.ingredientFromLine(t); return i ? `${i.pid} ${i.amt} ${i.unit}` : '-'; };
+  eq(f('500 g piersi z kurczaka'), 'kurczak_filet 500 g', 'własny: pierś z kurczaka w gramach');
+  eq(f('2 ząbki czosnku'), 'czosnek 2 ząbek', 'własny: ząbki czosnku');
+  eq(f('200 ml śmietanki 30%'), 'smietanka30 200 ml', 'własny: procent tłuszczu wybiera właściwą śmietankę');
+  eq(f('500 g mięsa mielonego wieprzowego'), 'mielone_wp 500 g', 'własny: mielone wieprzowe');
+  eq(f('1 łyżeczka cukru'), 'cukier 1 łyżeczka', 'własny: odmiana „cukru”');
+  eq(f('sól'), 'sol 1 szczypta', 'własny: przyprawa bez ilości → szczypta');
+  eq(f('szczypta miłości'), '-', 'własny: nieznana linijka bez produktu');
+  eq(f('woda'), '-', 'własny: woda nie trafia na listę');
+}
+
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------
 {
   const P = await import('../supabase/functions/paragon/plik.mjs');

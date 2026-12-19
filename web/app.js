@@ -32,11 +32,11 @@ const ui = {
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -135,6 +135,7 @@ const TABLES = {
   prices: q => q.select('*').order('product_id').order('store'),
   recipes: q => q.select('*').order('name').order('id'),
   hh_recipes: q => q.select('*').order('recipe_id'),
+  hh_own_recipes: q => q.select('*').order('created_at').order('id'),
   hh_prices: q => q.select('*').order('product_id').order('store'),
   reactions: q => q.select('*').order('recipe_id').order('member'),
   list_items: q => q.select('*').order('created_at').order('id'),
@@ -242,7 +243,7 @@ function renderCats() {
   const opt = ([k, n, c], cur) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}${c ? ` (${c})` : ''}</option>`;
   $('#rcats').innerHTML = `<label class="rsel"><span>Posiłek</span><select class="input" id="r-meal">${mealOpts.map(o => opt(o, ui.meal)).join('')}</select></label>`
     + (showCat ? `<label class="rsel"><span>Typ obiadu</span><select class="input" id="r-cat">${catOpts.map(o => opt(o, ui.cat)).join('')}</select></label>` : '');
-  $('#rfilters').innerHTML = `<button class="chip soft" data-act="only-freezer" aria-pressed="${ui.onlyFreezer}">❄ Do mrożenia</button>` + [['all', 'Wszystkie dania'], ['fav', '♥ Moje ulubione'], ['want', 'Zróbmy to'], ['promo', 'Z promocją'], ['new', 'Nowe']].map(([k, n]) => `<button class="chip soft" data-act="filter" data-k="${k}" aria-pressed="${ui.filter === k}">${n}</button>`).join('');
+  $('#rfilters').innerHTML = `<button class="chip soft" data-act="only-freezer" aria-pressed="${ui.onlyFreezer}">❄ Do mrożenia</button>` + [['all', 'Wszystkie dania'], ['fav', '♥ Moje ulubione'], ['want', 'Zróbmy to'], ['promo', 'Z promocją'], ['new', 'Nowe'], ...((S.own || []).length ? [['own', 'Wasze przepisy']] : [])].map(([k, n]) => `<button class="chip soft" data-act="filter" data-k="${k}" aria-pressed="${ui.filter === k}">${n}</button>`).join('');
 }
 // największa obniżka z gazetek wśród produktów używanych w aktywnych przepisach
 function bestDeal(all) {
@@ -273,6 +274,70 @@ function readyHtml() {
   return fresh.slice(0, 2).map(r => { const n = r.recipe_ids.filter(id => S.recipes[id]).length;
     return `<button class="deal ready" data-act="req-show" data-id="${esc(r.id)}"><span class="deal-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="deal-t"><b>Gotowe: ${esc(r.query)}</b><span>${n} ${n === 1 ? 'nowy przepis' : n < 5 ? 'nowe przepisy' : 'nowych przepisów'} w bazie · stuknij, żeby zobaczyć</span></span><svg class="deal-go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`; }).join('');
 }
+/* ---------- własne przepisy: wpisane ręcznie, widoczne tylko w tym domu ---------- */
+let ownT;
+const OWN_CATS = [['drob', 'Drób'], ['mielone', 'Mielone'], ['wieprzowina', 'Wieprzowina'], ['wolowina', 'Wołowina'], ['zupy', 'Zupy'], ['wege', 'Wege'], ['makaron', 'Makaron']];
+const OWN_MEALS = [['obiad', 'Obiad'], ['sniadanie', 'Śniadanie'], ['deser', 'Deser lub ciasto'], ['przekaska', 'Przekąska lub sałatka']];
+const ownLines = v => String(v || '').split('\n').map(t => t.replace(/[<>{}]/g, ' ').replace(/^\s*[-•*–]\s*/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+// „sól, pieprz” albo „sól i pieprz” bez ilości: każdy produkt osobno
+const ownParts = t => !/\d/.test(t) && /,| i /.test(t) && t.length < 60 ? t.split(/,| i /).map(x => x.trim()).filter(Boolean) : [t];
+function ownIngredients(lines) {
+  const out = [], seen = new Map();
+  for (const line of lines) for (const part of ownParts(line)) {
+    const ing = L.ingredientFromLine(part); if (!ing) continue;
+    const k = ing.pid + '|' + ing.unit;
+    if (seen.has(k)) { seen.get(k).amt = Math.min(100000, +(seen.get(k).amt + ing.amt).toFixed(4)); continue; }
+    if (out.length >= 40) break; seen.set(k, ing); out.push(ing);
+  }
+  return out;
+}
+function ownSheet() {
+  const r = ui.sheet.id ? S.recipes[ui.sheet.id] : null, meal = r?.meal || 'obiad';
+  const sel = (id, opts, v) => `<select class="input" id="${id}">${opts.map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  return `<div class="sheet-head"><div><h2>${r ? 'Edytuj przepis' : 'Własny przepis'}</h2><div class="sub" style="margin-top:4px">Widoczny tylko w Waszym domu. Składniki wpisz tak jak w zeszycie – aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-own" class="sec" style="gap:12px" novalidate>
+   <div class="field"><label for="own-name">Nazwa dania</label><input class="input" id="own-name" maxlength="200" required value="${esc(r?.name || '')}" placeholder="np. Gulasz babci Heli" autocomplete="off"></div>
+   <div class="row" style="gap:8px"><div class="field" style="flex:1"><label for="own-meal">Rodzaj</label>${sel('own-meal', OWN_MEALS, meal)}</div><div class="field" style="flex:1"><label for="own-cat">Główny składnik</label>${sel('own-cat', OWN_CATS, r?.category || 'drob')}</div></div>
+   <div class="row" style="gap:8px"><div class="field" style="flex:1"><label for="own-base">Na ile porcji</label><input class="input" id="own-base" type="number" inputmode="numeric" min="1" max="20" value="${r?.base || 4}"></div><div class="field" style="flex:1"><label for="own-min">Czas (minuty)</label><input class="input" id="own-min" type="number" inputmode="numeric" min="1" max="1440" value="${r?.minutes || ''}" placeholder="np. 45"></div></div>
+   <div class="field"><label for="own-ing">Składniki – każdy w osobnej linii</label><textarea class="input" id="own-ing" rows="7" placeholder="500 g piersi z kurczaka&#10;2 ząbki czosnku&#10;200 ml śmietanki 30%&#10;sól, pieprz">${esc((r?.orig?.items || []).join('\n'))}</textarea></div>
+   <div id="own-prev"></div>
+   <div class="field"><label for="own-steps">Przygotowanie – każdy krok w osobnej linii</label><textarea class="input" id="own-steps" rows="6" placeholder="Kurczaka pokrój w kostkę i podsmaż.&#10;Dodaj czosnek i śmietankę, duś 10 minut.">${esc((r?.steps || []).join('\n'))}</textarea></div>
+   <div class="field"><label for="own-sides">Podawaj z (opcjonalnie)</label><input class="input" id="own-sides" maxlength="300" value="${esc(r?.sides || '')}" placeholder="np. ryż, surówka"></div>
+   <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="own-freezer"${r?.freezer === false ? '' : ' checked'}> Nadaje się do mrożenia</label>
+   <div class="field"><label for="own-url">Link do źródła (opcjonalnie)</label><input class="input" id="own-url" type="url" inputmode="url" maxlength="500" value="${esc(r?.source_url || '')}" placeholder="https://…" autocomplete="off"></div>
+   <button class="btn pri" type="submit">${r ? 'Zapisz zmiany' : 'Dodaj przepis'}</button>
+  </form>`;
+}
+function renderOwnPrev() {
+  const box = $('#own-prev'); if (!box) return;
+  const lines = ownLines($('#own-ing')?.value); if (!lines.length) { box.innerHTML = ''; return; }
+  const rows = lines.slice(0, 60).map(line => {
+    const parts = ownParts(line).map(x => L.productForLine(x)).filter(Boolean);
+    return `<li><span class="nm">${esc(line)}<small>${parts.length ? '→ ' + parts.map(p => esc(p.name)).join(', ') : 'nie rozpoznano – nie trafi na listę zakupów'}</small></span></li>`;
+  }).join('');
+  const n = lines.filter(l => ownParts(l).some(x => L.productForLine(x))).length;
+  box.innerHTML = `<div class="sub">Rozpoznane produkty: ${n} z ${lines.length}. Jeśli coś się nie zgadza, dopisz nazwę produktu w linijce (np. „pierś z kurczaka”).</div><div class="box" style="padding-block:4px"><ul class="ing">${rows}</ul></div>`;
+}
+function saveOwn() {
+  const old = ui.sheet.id ? S.recipes[ui.sheet.id] : null;
+  const name = ($('#own-name').value || '').replace(/[<>{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (name.length < 2) { toast('Wpisz nazwę dania'); $('#own-name').focus(); return; }
+  const lines = ownLines($('#own-ing').value).map(t => t.slice(0, 160)).slice(0, 60);
+  if (!lines.length) { toast('Wpisz przynajmniej jeden składnik'); $('#own-ing').focus(); return; }
+  const steps = ownLines($('#own-steps').value).map(t => t.slice(0, 1000)).slice(0, 30);
+  const meal = $('#own-meal').value, base = Math.min(20, Math.max(1, Math.round(+$('#own-base').value) || 2));
+  const min = Math.round(+$('#own-min').value), rawUrl = ($('#own-url').value || '').trim();
+  const url = /^https:\/\/[^\s"'<>]+$/.test(rawUrl) && rawUrl.length <= 500 ? rawUrl : null;
+  if (rawUrl && !url) { toast('Link musi zaczynać się od https://'); $('#own-url').focus(); return; }
+  const freezer = $('#own-freezer').checked;
+  const row = { name, meal, category: $('#own-cat').value, base, minutes: min >= 1 && min <= 1440 ? min : null, freezer, freeze_months: freezer ? 3 : 0,
+    sides: ($('#own-sides').value || '').replace(/[<>]/g, ' ').trim().slice(0, 300) || null, thaw: null,
+    ingredients: ownIngredients(lines), steps, orig: { yield: `${base} ${base === 1 ? 'porcja' : base < 5 ? 'porcje' : 'porcji'}`, items: lines }, source_url: url, updated_at: new Date().toISOString() };
+  if (old) { closeSheet(); write({ t: 'hh_own_recipes', kind: 'update', values: row, match: { id: old.id } }, 'Zapisano przepis'); ui.sheet = { type: 'recipe', id: old.id }; drawSheet(); return; }
+  const id = 'wlasny-' + newId();
+  write({ t: 'hh_own_recipes', kind: 'insert', rows: [{ id, ...row, created_by: ui.member || null }] }, 'Dodano przepis');
+  ui.justAdded.add(id); ui.sheet = { type: 'recipe', id }; drawSheet();
+}
 function askSheet() {
   const st = ui.sheet, reqs = S.recipe_requests || [];
   return `<div class="sheet-head"><div><h2>Brakuje przepisu?</h2><div class="sub" style="margin-top:4px">Wpisz, na co macie ochotę: obiad, śniadanie, ciasto, deser albo przekąskę. Claude kilka razy dziennie przegląda prośby, szuka sprawdzonych przepisów i dopisuje 2–3 wersje do bazy. Zwykle trwa to do kilku godzin.</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
@@ -281,6 +346,7 @@ function askSheet() {
    <div class="sub">Z linkiem Claude przepisze dokładnie ten przepis (dania na 2 porcje, ciasta na całą formę) i doda link do oryginału. Nazwa jest wtedy nieobowiązkowa.</div>
    <button class="btn pri" type="submit">Poproś</button></form>
   <div class="sub">Dom może mieć naraz najwyżej 3 oczekujące prośby.</div>
+  <button class="btn ghost" type="button" data-act="own-new" style="align-self:flex-start">✎ Albo wpisz własny przepis</button>
   <div class="sec"><h4>Wasze prośby</h4>${reqs.length ? `<div class="grp">${reqs.map(r => { const [cls, lbl] = REQ_ST[r.status] || REQ_ST.czeka, got = (r.recipe_ids || []).filter(id => S.recipes[id]);
     return `<div class="req"><div class="nm"><b>${esc(r.query)}</b><small>${esc(r.member || '')}${r.member ? ' · ' : ''}${new Date(r.created_at).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })}${r.note ? ' · ' + esc(r.note) : ''}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">link</a>` : ''}</small>${got.length ? `<div class="req-r">${got.map(id => `<button class="chip" data-act="open" data-id="${esc(id)}">${esc(S.recipes[id].name)}</button>`).join('')}</div>` : ''}</div><div class="req-s"><span class="pill ${cls}">${lbl}</span>${r.status === 'czeka' ? `<button class="btn sm ghost" data-act="req-del" data-id="${esc(r.id)}" aria-label="Usuń prośbę">Usuń</button>` : ''}${r.status === 'blad' && !reqs.some(x => x !== r && ['czeka', 'w_trakcie'].includes(x.status) && x.query === r.query) ? `<button class="btn sm" data-act="req-retry" data-id="${esc(r.id)}">Spróbuj ponownie</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="sub">Na razie nic. Prośby całego domu pojawią się tutaj.</div>'}</div>`;
 }
@@ -312,7 +378,7 @@ function renderRecipes() {
   $('#rcount').textContent = all.length ? `${all.length} przepisów · ${all.filter(r => r.freezer !== false).length} do mrożenia` : 'Przepisy';
   if (!all.length) { box.innerHTML = S.loaded.recipes ? `<div class="empty"><h3>Nie ma jeszcze przepisów</h3><div>Baza przepisów jeszcze się wczytuje. Zajrzyj za kilka minut.</div></div>` : `<div class="empty"><span class="spin"></span>Wczytuję przepisy…</div>`; return; }
   const q = ui.q.trim().toLowerCase(), week = Date.now() - 7 * 864e5;
-  let list = all.map(r => ({ ...r, c: costOf(r), re: reactFor(r.id), isNew: ui.justAdded.has(r.id) || (S.hh[r.id]?.activated_at && new Date(S.hh[r.id].activated_at).getTime() > week) || (r.source === 'claude' && r.added_on && new Date(r.added_on).getTime() > week) }))
+  let list = all.map(r => ({ ...r, c: costOf(r), re: reactFor(r.id), isNew: ui.justAdded.has(r.id) || (r.own && new Date(r.created_at).getTime() > week) || (S.hh[r.id]?.activated_at && new Date(S.hh[r.id].activated_at).getTime() > week) || (r.source === 'claude' && r.added_on && new Date(r.added_on).getTime() > week) }))
     .filter(r => {
       if (ui.meal !== 'all' && mealOf(r) !== ui.meal) return false;
       if (ui.cat !== 'all' && (mealOf(r) !== 'obiad' || r.category !== ui.cat)) return false;
@@ -322,6 +388,7 @@ function renderRecipes() {
       if (ui.filter === 'want') return r.re.want.length > 0;
       if (ui.filter === 'promo') return r.c.promos.length > 0;
       if (ui.filter === 'new') return r.isNew;
+      if (ui.filter === 'own') return !!r.own;
       return true;
     });
   list.sort((a, b) => (b.isNew && ui.justAdded.has(b.id)) - (a.isNew && ui.justAdded.has(a.id)) || b.re.want.length - a.re.want.length || new Set(b.c.promos.map(x => x.pid)).size - new Set(a.c.promos.map(x => x.pid)).size || a.name.localeCompare(b.name, 'pl'));
@@ -333,9 +400,9 @@ function renderRecipes() {
     const nPromo = new Set(r.c.promos.map(x => x.pid)).size, liked = r.re.like.includes(ui.member);
     return `<div class="card" role="button" tabindex="0" data-act="open" data-id="${esc(r.id)}">
       <span class="tape">${esc(recipeLabel(r))} · ${r.freezer === false ? 'na bieżąco' : `mroź do ${r.freeze_months || 3} mies.`}</span>
-      <button class="heart ${liked ? 'on' : ''}" data-act="like" data-id="${esc(r.id)}" aria-label="Ulubione">${liked ? HEART : HEART_O}</button>
+      ${r.own ? '' : `<button class="heart ${liked ? 'on' : ''}" data-act="like" data-id="${esc(r.id)}" aria-label="Ulubione">${liked ? HEART : HEART_O}</button>`}
       <h3 style="padding-right:30px">${esc(r.name)}</h3>
-      <div class="meta">${r.isNew ? '<span class="pill new">Nowe</span>' : ''}${nPromo ? `<span class="pill promo">${nPromo} w promocji</span>` : ''}${r.re.want.length ? `<span class="pill want">Zróbmy to ${faces(r.re.want)}</span>` : ''}${r.re.like.length ? `<span class="pill muted">♥ ${faces(r.re.like)}</span>` : ''}<span>${r.minutes || '?'} min · z: ${esc(r.sides || 'dowolne dodatki')}</span></div>
+      <div class="meta">${r.own ? '<span class="pill muted">Wasz przepis</span>' : ''}${r.isNew ? '<span class="pill new">Nowe</span>' : ''}${nPromo ? `<span class="pill promo">${nPromo} w promocji</span>` : ''}${r.re.want.length ? `<span class="pill want">Zróbmy to ${faces(r.re.want)}</span>` : ''}${r.re.like.length ? `<span class="pill muted">♥ ${faces(r.re.like)}</span>` : ''}<span>${r.minutes || '?'} min · z: ${esc(r.sides || 'dowolne dodatki')}</span></div>
       <div class="price-line"><span class="sub">${mealOf(r) === 'deser' ? 'kawałek' : 'porcja'} od</span><span><b class="num">${zl(r.c.mix / 2)}</b>${best ? ` <span class="sub">· najtaniej <span class="store ${best}">${SN[best]}</span></span>` : ''}</span></div>
     </div>`;
   };
@@ -354,6 +421,7 @@ function renderRecipes() {
 function recipeSheet() {
   const r = S.recipes[ui.sheet.id]; if (!r) return closeSheet();
   return `<div class="sheet-head"><div><h2>${esc(r.name)}</h2><div class="meta" style="margin-top:6px"><span>${esc(recipeLabel(r))}</span><span>${r.minutes || '?'} min</span><span>${r.freezer === false ? 'najlepsze na świeżo' : `mrożenie do ${r.freeze_months || 3} mies.`}</span><span>z: ${esc(r.sides || 'dowolne dodatki')}</span></div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  ${r.own ? `<div class="row" style="justify-content:space-between;align-items:center"><span class="sub">Wasz przepis${r.created_by ? ' · dodał(a) ' + esc(r.created_by) : ''}${r.source_url ? ` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">źródło ↗</a>` : ''}</span><button class="btn sm" data-act="own-edit" data-id="${esc(r.id)}">Edytuj</button></div>` : ''}
   ${r.inspired_by ? `<div class="sub">Inspiracja: ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(r.inspired_by)} ↗</a>` : esc(r.inspired_by)}</div>` : ''}
   <div id="rd-react"></div>
   ${!scalable(r) ? `<div class="sub">Przepis na ${yieldText(r)}, ilości jak w oryginale.</div>` : `<div class="sec"><h4>Ile porcji robisz?</h4><div class="stepper"><div class="n"><button data-act="pdec" aria-label="Mniej">−</button><input id="rd-n" type="number" inputmode="numeric" min="1" max="40" value="${ui.portions}"><button data-act="pinc" aria-label="Więcej">+</button></div>
@@ -364,7 +432,7 @@ function recipeSheet() {
 // tryb „Jak w oryginale”: linijki oryginału dopasowane do składników, ilości do kupienia i koszt w skali oryginału
 function recipeMode(r) {
   const plan = r.orig?.items?.length ? L.origPlan(r) : null;
-  const showOrig = !!plan && !!(ui.sheet?.ingOrig ?? lsGet('ingOrig', false));
+  const showOrig = !!plan && !!(ui.sheet?.ingOrig ?? (r.own ? true : lsGet('ingOrig', false)));
   const origOk = showOrig && plan.scale != null;
   const n = origOk ? plan.scale * (r.base || 2) : portionsFor(r);
   return { plan, showOrig, origOk, n, m: n / (r.base || 2) };
@@ -372,7 +440,7 @@ function recipeMode(r) {
 const origPortions = n => { const v = Math.round(n * 2) / 2; return `≈ ${String(v).replace('.', ',')} ${v === 1 ? 'porcja' : v > 1 && v < 5 ? 'porcje' : 'porcji'} w aplikacji`; };
 function ingSection(r, label, ing, md, info) {
   const orig = md.plan ? r.orig : null, showOrig = md.showOrig;
-  const seg = orig ? `<div class="seg2" role="group" aria-label="Ilości składników"><button class="chip" data-act="ing-mode" data-k="" aria-pressed="${!showOrig}">${scalable(r) ? 'Na porcje' : 'W aplikacji'}</button><button class="chip" data-act="ing-mode" data-k="orig" aria-pressed="${!!showOrig}">Jak w oryginale</button></div>` : '';
+  const seg = orig ? `<div class="seg2" role="group" aria-label="Ilości składników"><button class="chip" data-act="ing-mode" data-k="" aria-pressed="${!showOrig}">${scalable(r) ? 'Na porcje' : 'W aplikacji'}</button><button class="chip" data-act="ing-mode" data-k="orig" aria-pressed="${!!showOrig}">${r.own ? 'Jak wpisano' : 'Jak w oryginale'}</button></div>` : '';
   const host = (() => { try { return new URL(r.source_url).hostname.replace(/^www\./, ''); } catch { return 'strona'; } })();
   let lines = ing, rest = '';
   if (showOrig) {
@@ -388,13 +456,14 @@ function ingSection(r, label, ing, md, info) {
   }
   return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h4>Składniki · ${showOrig ? esc(orig.yield || 'oryginał') : label}</h4>${seg}</div>
     <div class="box" style="padding-block:4px"><ul class="ing">${lines}</ul></div>${rest}
-    ${showOrig ? `<div class="sub">Tak jak na <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(host)} ↗</a>${orig.yield ? `, przepis na ${esc(orig.yield)}` : ''}. ${md.origOk ? `Koszt i lista zakupów liczą się dla ilości z oryginału (${origPortions(md.n)}).` : 'Tych ilości nie da się przeliczyć – koszt i lista zakupów liczą się dla porcji wybranych wyżej.'}</div>` : ''}</div>`;
+    ${showOrig && r.own ? `<div class="sub">Tak jak wpisaliście. ${md.origOk ? `Koszt i lista zakupów liczą się dla tych ilości (${origPortions(md.n)}).` : ''} Linijki bez strzałki nie trafią na listę zakupów – popraw je w „Edytuj”.</div>` : ''}
+    ${showOrig && !r.own ? `<div class="sub">Tak jak na <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(host)} ↗</a>${orig.yield ? `, przepis na ${esc(orig.yield)}` : ''}. ${md.origOk ? `Koszt i lista zakupów liczą się dla ilości z oryginału (${origPortions(md.n)}).` : 'Tych ilości nie da się przeliczyć – koszt i lista zakupów liczą się dla porcji wybranych wyżej.'}</div>` : ''}</div>`;
 }
 function drawRecipeDyn() {
   const r = S.recipes[ui.sheet?.id]; if (!r || !$('#rd-dyn')) return;
   const md = recipeMode(r), n = md.n, m = md.m, c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
   const liked = re.like.includes(ui.member), wanted = re.want.includes(ui.member);
-  $('#rd-react').innerHTML = `<div class="row"><button class="btn sm ${liked ? 'pri' : ''}" data-act="like" data-id="${esc(r.id)}">${liked ? '♥ W ulubionych' : '♡ Do ulubionych'}</button><button class="btn sm ${wanted ? 'pri' : ''}" data-act="want" data-id="${esc(r.id)}">${wanted ? '✓ Chcę to zrobić' : 'Zróbmy to'}</button>${re.like.length ? `<span class="sub">lubi: ${faces(re.like)}</span>` : ''}${re.want.length ? `<span class="sub">chce: ${faces(re.want)}</span>` : ''}</div>`;
+  if (r.own) $('#rd-react').innerHTML = ''; else $('#rd-react').innerHTML = `<div class="row"><button class="btn sm ${liked ? 'pri' : ''}" data-act="like" data-id="${esc(r.id)}">${liked ? '♥ W ulubionych' : '♡ Do ulubionych'}</button><button class="btn sm ${wanted ? 'pri' : ''}" data-act="want" data-id="${esc(r.id)}">${wanted ? '✓ Chcę to zrobić' : 'Zróbmy to'}</button>${re.like.length ? `<span class="sub">lubi: ${faces(re.like)}</span>` : ''}${re.want.length ? `<span class="sub">chce: ${faces(re.want)}</span>` : ''}</div>`;
   const cols = [...SK.map(s => ({ k: s, n: SN[s], v: c.tot[s], miss: c.miss[s] })), { k: 'mix', n: 'Mix', v: c.mix, miss: c.mixMiss }];
   const bestK = cols.filter(x => !x.miss && x.k !== 'mix').sort((a, b) => a.v - b.v)[0]?.k;
   const promoSet = new Set(c.promos.map(x => x.pid + '|' + x.s));
@@ -406,13 +475,13 @@ function drawRecipeDyn() {
   });
   const ing = info.map(x => `<li><span class="nm">${esc(x.name)}${x.tag ? `<small>${x.tag}</small>` : ''}</span><span class="q">${x.amt}${x.buy ? `<small>${x.buy}</small>` : ''}</span></li>`).join('');
   $('#rd-dyn').innerHTML = `
-  <div class="sec"><h4>${md.origOk ? `Koszt jak w oryginale (${esc(r.orig.yield || origPortions(n))})` : whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
+  <div class="sec"><h4>${md.origOk ? `${r.own ? 'Koszt' : 'Koszt jak w oryginale'} (${esc(r.orig.yield || origPortions(n))})` : whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
    <div class="sub">„Mix” to każdy składnik w najtańszym sklepie. Liczone proporcjonalnie, bez przypraw.</div></div>
-  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${md.origOk ? 'Dodaj składniki z oryginału do listy' : whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
+  <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${md.origOk ? (r.own ? 'Dodaj składniki do listy' : 'Dodaj składniki z oryginału do listy') : whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
   ${ingSection(r, whole ? yieldText(r) : n + ' porcji', ing, md, info)}
   <div class="sec"><h4>Przygotowanie</h4><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${r.thaw ? `<div class="sec"><h4>${r.freezer === false ? 'Przechowywanie' : 'Mrożenie i odgrzewanie'}</h4><div class="box">${esc(r.thaw)}</div></div>` : ''}
-  <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">Usunąć to danie z Waszych przepisów?</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
+  <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">${r.own ? 'Usunąć ten przepis? Tego nie da się cofnąć.' : 'Usunąć to danie z Waszych przepisów?'}</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
 }
 function addRecipeToList() {
   const r = S.recipes[ui.sheet.id], md = recipeMode(r), n = md.n, m = md.m, batch = r.id + '-' + Date.now();
@@ -1247,6 +1316,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-19T12:40', ic: 'book', t: 'Własne przepisy', x: 'W Przepisach stuknij + i wpisz swoje danie: składniki linijka po linijce, tak jak w zeszycie. Aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.', go: '@own-new' },
   { d: '2026-12-19T12:00', ic: 'book', t: 'Ponad 40 nowych przepisów', x: 'Dania Ewy Szczęsnej oraz sałatki, pasty, śniadania i przekąski od Ani Gotuje. „Jak w oryginale” ma teraz prawie 190 przepisów, a lista zakupów bierze z niego ilości.', go: 'przepisy' },
   { d: '2026-12-19T11:00', ic: 'book', t: 'Składniki jak w oryginale', x: 'W przepisach ze strony z linku przełącz „Jak w oryginale”, żeby zobaczyć ilości dokładnie tak, jak podaje autor – bez przeliczania na porcje.', go: 'przepisy' },
 ];
@@ -1514,9 +1584,10 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'own' ? ownSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; inn.classList.toggle('qa', st.type === 'listq' || st.type === 'stockq'); el.hidden = false; document.body.style.overflow = 'hidden'; fitSheet();
   if (st.type === 'recipe') drawRecipeDyn();
+  if (st.type === 'own') renderOwnPrev();
   const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
 }
 function whoSheet() {
@@ -1559,7 +1630,7 @@ function fitSheet() {
 }
 if (VV) { VV.addEventListener('resize', fitSheet); VV.addEventListener('scroll', fitSheet); }
 /* ---------- dodawanie: przycisk „+” nad zakładkami i krótkie arkusze ---------- */
-const FAB = { zadania: ['task-quick', 'Dodaj zadanie'], lista: ['list-quick', 'Dopisz do listy zakupów'], zapasy: ['stock-quick', 'Dodaj do zapasów'], tablica: ['note-new', 'Nowa karteczka'], wydatki: ['receipt-add', 'Dodaj paragon'] };
+const FAB = { przepisy: ['own-new', 'Dodaj własny przepis'], zadania: ['task-quick', 'Dodaj zadanie'], lista: ['list-quick', 'Dopisz do listy zakupów'], zapasy: ['stock-quick', 'Dodaj do zapasów'], tablica: ['note-new', 'Nowa karteczka'], wydatki: ['receipt-add', 'Dodaj paragon'] };
 function syncFab() {
   const b = $('#fab'); if (!b) return; const f = FAB[ui.tab];
   b.hidden = !f; if (f) { b.dataset.act = f[0]; b.setAttribute('aria-label', f[1]); }
@@ -1674,7 +1745,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } else if (d.k === 'own-new') { setTab('przepisy'); ui.sheet = { type: 'own' }; drawSheet(); } break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1711,7 +1782,7 @@ document.addEventListener('click', async e => {
     case 'go': closeSheet(); setTab(d.k); break;
     case 'task-tick': tickTask(d.id); break;
     case 'task-new': ui.sheet = { type: 'task' }; drawSheet(); break;
-    case 'ing-mode': if (ui.sheet?.type === 'recipe') { ui.sheet.ingOrig = d.k === 'orig'; lsSet('ingOrig', ui.sheet.ingOrig); drawRecipeDyn(); } break;
+    case 'ing-mode': if (ui.sheet?.type === 'recipe') { ui.sheet.ingOrig = d.k === 'orig'; if (!S.recipes[ui.sheet.id]?.own) lsSet('ingOrig', ui.sheet.ingOrig); drawRecipeDyn(); } break;
     case 'plan-toggle': ui.planOpen = !ui.planOpen; lsSet('planOpen', ui.planOpen); renderList(); break;
     case 'task-quick': ui.sheet = { type: 'taskq', when: '', who: '' }; drawSheet(); break;
     case 'tq-when': case 'tq-who': { const st = ui.sheet; if (st?.type !== 'taskq') break; if (a === 'tq-when') st.when = d.k || ''; else st.who = d.id || '';
@@ -1745,7 +1816,9 @@ document.addEventListener('click', async e => {
     case 'to-freezer': { const r = S.recipes[ui.sheet.id], n = portionsFor(r); write({ t: 'freezer', kind: 'insert', rows: [{ id: newId(), recipe_id: r.id, name: r.name.slice(0, 200), portions: n, member: ui.member || null, frozen_on: today() }] }, `Do zamrażarki: ${n} porcji`); break; }
     case 'ask-del': ui.sheet.confirmDel = true; drawRecipeDyn(); break;
     case 'cancel-del': ui.sheet.confirmDel = false; drawRecipeDyn(); break;
-    case 'del-recipe': { const id = ui.sheet.id; closeSheet(); write({ t: 'hh_recipes', kind: 'upsert', rows: [{ recipe_id: id, active: false, removed: true }] }, 'Usunięto przepis'); break; }
+    case 'del-recipe': { const id = ui.sheet.id; closeSheet(); if (S.recipes[id]?.own) write({ t: 'hh_own_recipes', kind: 'delete', match: { id } }, 'Usunięto przepis'); else write({ t: 'hh_recipes', kind: 'upsert', rows: [{ recipe_id: id, active: false, removed: true }] }, 'Usunięto przepis'); break; }
+    case 'own-new': ui.sheet = { type: 'own' }; drawSheet(); break;
+    case 'own-edit': ui.sheet = { type: 'own', id: d.id }; drawSheet(); break;
     case 'plan': ui.plan = d.k; renderList(); break;
     case 'trip': ui.trip = ui.trip >= 20 ? 0 : ui.trip + 4; lsSet('trip', ui.trip); ui.plan = null; renderList(); break;
     case 'tick': tickGroup(d.pid); break;
@@ -1830,6 +1903,7 @@ document.addEventListener('submit', async e => {
     closeSheet(); renderAll(); toast('Zapisano');
   }
   else if (id === 'f-ask') sendAsk();
+  else if (id === 'f-own') saveOwn();
   else if (id === 'f-manual') { const v = $('#manual').value.trim().slice(0, 200); if (!v) return; $('#manual').value = ''; renderSugg(); $('#manual').focus();
     const { q: vq, pq } = readEntry(v), vq0 = vq.replace(/%/g, '').trim(), exact = Object.values(S.products).find(p => !p.pantry && (fold(p.name) === vq || fold(p.name).replace(/%/g, '').trim() === vq0 || (p.kw || []).includes(vq) || (p.kw || []).includes(vq0)));
     if (exact) { const qf = pq && L.qtyFor(exact, pq); addOwn(exact.id, qf?.qty || 0, qf?.label || ''); return; } write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: v, member: ui.member || null }] }); }
@@ -1850,6 +1924,7 @@ document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderRecipes, 220); }
   else if (e.target.id === 'manual') renderSugg();
+  else if (e.target.id === 'own-ing') { clearTimeout(ownT); ownT = setTimeout(renderOwnPrev, 250); }
   else if (e.target.id === 'stock-q') renderStockSugg();
   else if (e.target.id === 'ml-q') { ui.sheet.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { const r = $('#ml-res'); if (r) r.innerHTML = mealResults(); }, 150); }
   else if (e.target.id === 'pq') { ui.pq = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderPrices, 220); }
@@ -1945,7 +2020,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
