@@ -397,7 +397,36 @@
     "Wmieszaj resztę masła, włóż kurczaka do sosu i posyp pietruszką."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7481345342127033622"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7481345342127033622",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "2 duże piersi z kurczaka",
+     "½ szklanki pszennej mąki",
+     "1 łyżeczka soli",
+     "1 łyżeczka pieprzu",
+     "1 łyżeczka czosnku w proszku",
+     "1 łyżeczka wędzonej papryki",
+     "½ łyżeczki tymianku",
+     "2 łyżki oliwy",
+     "1 łyżka masła",
+     "SOS:",
+     "½ szklanki bulionu z kurczaka",
+     "1 duża cytryna",
+     "2 łyżki miodu",
+     "2 łyżki masła",
+     "1 łyżeczka ciemnego sosu sojowego",
+     "½ łyżeczki płatków chilli",
+     "1 łyżka posiekanej pietruszki",
+     "1 szklanka kaszy kuskus",
+     "1 szklanka wrzącej wody",
+     "½ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "100g mieszanki studenckiej",
+     "½ łyżeczki oleju sezamowego",
+     "½ pęczka pietruszki"
+    ]
+   }
   },
   {
    "id": "kurczak-pomidory-suszone-kopytka",
@@ -492,7 +521,29 @@
     "Wmieszaj śmietankę i starty ser. Kopytka ugotuj świeże."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7509905407461068054"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7509905407461068054",
+   "orig": {
+    "yield": "2-4 porcje",
+    "items": [
+     "4 udka z kurczaka bez kości",
+     "½ łyżeczki soli",
+     "½ pieprzu",
+     "3 łyżki mąki pszennej",
+     "1 łyżka oleju z suszonych pomidorów",
+     "1 szalotka lub mała cebula",
+     "3 ząbki czosnku",
+     "50g suszonych pomidorów z oleju",
+     "1 łyżeczka wędzonej papryki",
+     "1 łyżeczka ziół prowansalskich",
+     "¼ łyżeczki płatków chilli",
+     "1 łyżka koncentratu pomidorowego",
+     "1½ szklanki bulionu drobiowego lub wody",
+     "¼ szklanki śmietanki",
+     "4 łyżki sera typu parmezan",
+     "2 duże garści rukoli",
+     "400g kopytek lub gnocchi"
+    ]
+   }
   },
   {
    "id": "kurczak-smietana-suszone-pomidory-szpinak",
@@ -582,7 +633,32 @@
     "Włóż kurczaka. Makaron ugotuj osobno i wymieszaj z sosem przed podaniem."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7486529565460811030"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7486529565460811030",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "250g piersi z kurczaka",
+     "3 łyżki oleju z suszonych pomidorów",
+     "½ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "½ łyżeczki suszonego oregano",
+     "½ łyżeczki suszonego tymianku",
+     "½ łyżeczki wędzonej papryki",
+     "¼ łyżeczki płatków chilli (opcja)",
+     "1 łyżka masła",
+     "½ cebuli",
+     "1 ząbek czosnku",
+     "1 łyżeczka suszonego oregano",
+     "1 łyżeczka suszonej bazylii",
+     "600ml bulionu drobiowego lub wody",
+     "½ łyżeczki soli",
+     "200g makaronu penne",
+     "½ szklanki śmietanki 30% lub 36%",
+     "80g sera typu parmezan",
+     "80g suszonych pomidorów w oleju",
+     "125g szpinaku typu baby"
+    ]
+   }
   },
   {
    "id": "bitki-z-szynki-pieczarkowe",
@@ -687,7 +763,33 @@
     "Na koniec wmieszaj śmietankę, musztardę i sos sojowy."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7466707820600134934"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7466707820600134934",
+   "orig": {
+    "yield": "4-6 porcje",
+    "items": [
+     "1kg szynki wieprzowej",
+     "3 łyżki smalcu lub oleju",
+     "4 łyżki mąki pszennej",
+     "1½ łyżeczki soli",
+     "2 łyżeczki pieprzu",
+     "1 cebula",
+     "4 ząbki czosnku",
+     "400g pieczarek",
+     "1 łyżka masła",
+     "1 łyżeczka wędzonej papryki",
+     "1 łyżeczka tymianku",
+     "3 liście laurowe",
+     "3 kulki ziela angielskiego",
+     "4 szklanki bulionu drobiowego lub wody",
+     "½ szklanki śmietanki 36%",
+     "2 łyżki musztardy Dijon lub innej",
+     "2 łyżki sosu sojowego",
+     "¾ łyżeczki pieprzu",
+     "¼ pęczka pietruszki",
+     "Do podania:",
+     "kładzione kluski (przepis na profilu)"
+    ]
+   }
   },
   {
    "id": "gulasz-wegierski-paprykowy",
@@ -772,7 +874,25 @@
     "Dodaj paprykę w kostce i duś jeszcze 20 minut."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7290150580079627553"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7290150580079627553",
+   "orig": {
+    "items": [
+     "1kg wołowiny (najlepiej karczek)",
+     "80g smalcu (ok. 5 łyżek)",
+     "1 szklanka (250ml) czerwonego wina",
+     "3 cebule",
+     "2 duże papryki",
+     "4 ząbki czosnku",
+     "3 łyżki mielonej słodkiej papryki",
+     "3 łyżki mielonej wędzonej papryki",
+     "2 łyżeczki cayenne (opcjonalnie)",
+     "¾ łyżeczki mielonego kminku",
+     "2 liście laurowe",
+     "1 łyżeczka majeranku",
+     "2 łyżeczki soli",
+     "2 łyżeczki pieprzu"
+    ]
+   }
   },
   {
    "id": "wolowina-stir-fry",
@@ -847,7 +967,28 @@
     "Dodaj mięso, resztę sosu sojowego, octu i miód, wymieszaj i posyp sezamem."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7387818655687494945"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7387818655687494945",
+   "orig": {
+    "items": [
+     "250g udźca wołowego",
+     "1 łyżka octu jabłkowego",
+     "2 łyżki sosu sojowego",
+     "1 łyżka skrobi ziemniaczanej",
+     "3 łyżki oleju do smażenia",
+     "½ cebuli w piórka",
+     "½ czerwonej papryki",
+     "½ cukinii",
+     "2 ząbki czosnku",
+     "½ papryczki chilli (opcja)",
+     "1 łyżka miodu",
+     "2 łyżki sosu sojowego",
+     "1 łyżka octu jabłkowego",
+     "1 łyżeczka oleju sezamowego",
+     "1 opakowanie makaronu ryżowego",
+     "1 łyżeczka oleju sezamowego",
+     "Do podania: szczypiorek i sezam"
+    ]
+   }
   },
   {
    "id": "grochowka-wojskowa-zeberka",
@@ -937,7 +1078,27 @@
     "Gotuj, aż groch się rozpadnie. Wyjmij żeberka, obierz mięso i włóż z powrotem. Dopraw majerankiem."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7432579453491875094"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7432579453491875094",
+   "orig": {
+    "yield": "4-6 porcje",
+    "items": [
+     "400g wędzonych żeberek",
+     "1 szklanka (ok. 300g) łuskanego grochu",
+     "2.5L wody lub lekkiego bulionu",
+     "250g wędzonego boczku",
+     "300g dobrej kiełbasy",
+     "1 duża cebula",
+     "1 marchewka",
+     "1 pietruszka",
+     "3 duże ziemniaki",
+     "4 ząbki czosnku",
+     "4 liście laurowe",
+     "8 ziaren ziela angielskiego",
+     "1 łyżeczka soli",
+     "1 łyżeczka pieprzu",
+     "1.5 łyżki majeranku"
+    ]
+   }
   },
   {
    "id": "zupa-cebulowa-francuska",
@@ -1002,7 +1163,26 @@
     "Grzanki z serem zrób świeże przy podaniu."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7473183350740520214"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7473183350740520214",
+   "orig": {
+    "items": [
+     "2kg cebuli",
+     "2 łyżki masła",
+     "2 łyżki oliwy",
+     "1 łyżka mąki pszennej",
+     "1 szklanka białego wina",
+     "1½ łyżeczki tymianku",
+     "¾ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "1.5L bulionu drobiowego",
+     "½ bagietki",
+     "2 łyżki oliwy",
+     "100g sera Coulommiers de Caractère",
+     "50g sera Le Blue",
+     "150g sera Savaron",
+     "500g pulpecików z nadzieniem French Style"
+    ]
+   }
   },
   {
    "id": "zupa-chrzanowa",
@@ -1082,7 +1262,27 @@
     "Zdejmij z ognia i wmieszaj chrzan oraz majeranek."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7491713726089923862"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7491713726089923862",
+   "orig": {
+    "yield": "6-8 porcje",
+    "items": [
+     "300g wędzonego boczku",
+     "300g białej kiełbasy (parzonej)",
+     "1 cebula",
+     "3 ząbki czosnku",
+     "4 ziela angielski",
+     "4 liście laurowe",
+     "½ łyżeczki soli",
+     "1 łyżeczka pieprzu",
+     "500g ziemniaków",
+     "1L bulionu lub wody",
+     "500ml zakwasu",
+     "4 (lub więcej) łyżek tartego chrzanu",
+     "1 łyżka majeranku",
+     "6 jajek na twardo",
+     "½ pęczka szczypiorku"
+    ]
+   }
   },
   {
    "id": "mielone-z-serem-i-pieczarkami",
@@ -1162,7 +1362,28 @@
     "Obtocz w bułce tartej i smaż na średnim ogniu po 5–6 minut z każdej strony."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7419969776073706774"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7419969776073706774",
+   "orig": {
+    "items": [
+     "1kg mielonej wieprzowiny",
+     "3 jajka rozmiar L",
+     "4 łyżki bułki tartej",
+     "¼ pęczka pietruszki",
+     "1 łyżeczka soli",
+     "1 łyżeczka pieprzu",
+     "1 łyżeczka wędzonej papryki",
+     "500g pieczarek",
+     "2 łyżki masła",
+     "1 duża cebula",
+     "1 łyżeczka czosnku granulowanego",
+     "½ łyżeczki tymianku",
+     "1 łyżeczka pieprzu",
+     "½ łyżeczki soli",
+     "200g sera mimolette",
+     "½ szklanki bułki tartej",
+     "4 łyżki oleju"
+    ]
+   }
   },
   {
    "id": "klopsiki-wolowe-boczek",
@@ -1242,7 +1463,31 @@
     "Włóż klopsiki i duś 15 minut."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7293564364555144480"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7293564364555144480",
+   "orig": {
+    "items": [
+     "500g wołowiny",
+     "100g wędzonego boczku",
+     "50g bułki tartej",
+     "160ml mleka",
+     "¼ średniej cebuli",
+     "3 ząbki czosnku",
+     "1.5 łyżeczki soli",
+     "1 łyżeczka czarnego pieprzu",
+     "2 łyżki parmezanu",
+     "3 łyżki oliwy",
+     "SOS:",
+     "700gr passaty",
+     "¾ średniej cebuli",
+     "3 ząbki czosnku",
+     "100ml wody",
+     "1 łyżeczka rozmarynu",
+     "1 łyżka miodu",
+     "½ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "300g makaronu spaghetti"
+    ]
+   }
   },
   {
    "id": "schab-pieczony-ziola",
@@ -1307,7 +1552,22 @@
     "Odstaw na 10 minut przed krojeniem."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7437185704884587798"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7437185704884587798",
+   "orig": {
+    "yield": "10-12 porcje",
+    "items": [
+     "1.5kg schabu",
+     "¾ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "4 ząbki czosnku",
+     "½ pęczka pietruszki",
+     "½ pęczka dymki",
+     "¼ szklanki oliwy",
+     "2 łyżki soku z cytryny",
+     "1 łyżka musztardy francuskiej",
+     "skórka z połowy cytryny"
+    ]
+   }
   },
   {
    "id": "kurczak-w-platkach-kukurydzianych",
@@ -1372,7 +1632,22 @@
     "Piecz na blasze skropionej olejem 20 minut w 200°C albo usmaż."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7202096418138393861"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7202096418138393861",
+   "orig": {
+    "items": [
+     "2 piersi z kurczaka",
+     "400g płatków kukurydzianych",
+     "250g (1.5 szklanka) pszennej mąki",
+     "8g (1 łyżeczka) soli",
+     "3g (½ łyżeczki) pieprzu",
+     "500ml (2 szklanki) maślanki",
+     "9g (2 łyżeczki) cayenne",
+     "5g (1 łyżeczka) wędzonej papryki",
+     "4g (1 łyżeczka) czosnku w proszku",
+     "4g (1 łyżeczka) imbiru w proszku",
+     "35g (2 łyżki) musztardy"
+    ]
+   }
   },
   {
    "id": "quesadilla-kurczak-limonka",
@@ -1437,7 +1712,26 @@
     "Smaż na suchej patelni po 2 minuty z każdej strony."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7464113887210736918"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7464113887210736918",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "300 gramów piersi z kurczaka",
+     "sok z ½ limonki",
+     "3 łyżki oliwy (1 do smażenia)",
+     "1 łyżeczka tymianku",
+     "1 łyżka ziaren kolorowego pieprzu",
+     "1 łyżeczka soli",
+     "½ limonki do smażenia",
+     "4 pszenne tortille",
+     "300 gramów cheddara lub goudy",
+     "½ czerwonej cebuli",
+     "1 awokado",
+     "pęczek kolendry",
+     "Do podania:",
+     "ćwiartki limonki, świeża kolendra"
+    ]
+   }
   },
   {
    "id": "kotlet-schabowy",
@@ -1496,7 +1790,27 @@
     "Smaż na rozgrzanym oleju po 4 minuty z każdej strony."
    ],
    "inspired_by": "Foodini",
-   "source_url": "https://www.tiktok.com/@the_foodini/video/7510862529359383830"
+   "source_url": "https://www.tiktok.com/@the_foodini/video/7510862529359383830",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "2 grube plastry schabu",
+     "½ łyżeczki soli",
+     "½ łyżeczki pieprzu",
+     "½ szklanki pszennej mąki",
+     "2 jajka rozmiar M",
+     "1 szklanka panko lub bułki tartej",
+     "8 łyżek oleju lub smalcu",
+     "400g małych ziemniaków",
+     "1 łyżeczka soli",
+     "¼ pęczka koperku",
+     "2 duże ogórki gruntowe",
+     "½ szklanki śmietany lub jogurtu",
+     "¼ pęczka koperku",
+     "¼ łyżeczki soli",
+     "½ łyżeczki pieprzu"
+    ]
+   }
   },
   {
    "id": "kurczak-sos-pomidorowy-bazylia",
@@ -1571,7 +1885,25 @@
     "Makaron ugotuj osobno."
    ],
    "inspired_by": "Bartłomiej Włodarczyk",
-   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7345028805909548320"
+   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7345028805909548320",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "140g makaronu",
+     "300g piersi z kurczaka",
+     "1x szt cebuli",
+     "3x ząbek czosnku",
+     "800g pomidorów z puszki",
+     "40g tartego sera mozzarella",
+     "5g oliwy z oliwek",
+     "10g świeżej bazylii",
+     "6g przyprawy do kurczaka",
+     "10 ml sosu sojowego",
+     "2x szczypta soli",
+     "3x szczypta pieprzu czarnego mielonego",
+     "3g papryki słodkiej"
+    ]
+   }
   },
   {
    "id": "sos-pomidorowy-indyk",
@@ -1641,7 +1973,23 @@
     "Dodaj bazylię. Ser zetrzyj przy podaniu."
    ],
    "inspired_by": "Bartłomiej Włodarczyk",
-   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7225574810175245595"
+   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7225574810175245595",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "200g mięsa mielonego z piersi indyka",
+     "120g makaronu spaghetti",
+     "800g pomidorów z puszki krojonych",
+     "25g grana padano",
+     "1x szt cebuli (110g)",
+     "3x ząbek czosnku (15g)",
+     "15g świeżej bazylii",
+     "3x szczypta pieprzu",
+     "4x szczypta soli",
+     "3g papryki słodkiej",
+     "10g oliwy z oliwek"
+    ]
+   }
   },
   {
    "id": "kremowy-makaron-pomidorowy-jogurt",
@@ -1721,7 +2069,26 @@
     "Dodaj makaron, kurczaka i starty ser, mieszaj do kremowej konsystencji."
    ],
    "inspired_by": "Bartłomiej Włodarczyk",
-   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7200769057736461573"
+   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7200769057736461573",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "150h mięsa z piersi kurczaka",
+     "120g makaronu penne",
+     "20g sera grana padano",
+     "100g jogurtu greckiego",
+     "100 ml wody",
+     "120g koncentratu pomidorowego",
+     "1x szt czerwonej cebuli",
+     "3x ząbek czosnku",
+     "10g świeżej bazylii",
+     "3x szczypta pieprzu",
+     "2x szczypta soli",
+     "8g papryki słodkiej wędzonej",
+     "2g papryczki chilli",
+     "10g oliwy z oliwek"
+    ]
+   }
   },
   {
    "id": "tagliatelle-kurczak-bazylia",
@@ -1791,7 +2158,26 @@
     "Wymieszaj z makaronem i pokrojonym kurczakiem."
    ],
    "inspired_by": "Bartłomiej Włodarczyk",
-   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7235574031682948378"
+   "source_url": "https://www.tiktok.com/@bartlomiej_wlodarczyk/video/7235574031682948378",
+   "orig": {
+    "yield": "2 porcje",
+    "items": [
+     "120g makaronu tagliatelle",
+     "300g piersi z kurczaka",
+     "50g serka śmietankowego naturalnego",
+     "200 ml mleka",
+     "50 ml wody z gotującego się makaronu",
+     "15g świeżej bazylii",
+     "35g sera parmezan",
+     "5g oliwy z oliwek",
+     "15g pietruszki",
+     "4g przyprawy do kurczaka",
+     "5g papryki słodkiej",
+     "3x szczypta czosnku granulowanego",
+     "3x szczypta soli",
+     "3x szczypta pieprzu czarnego mielonego"
+    ]
+   }
   },
   {
    "id": "pulpety-z-warzywami-passata",
@@ -1876,7 +2262,25 @@
     "Wlej passatę z cukrem, solą i oregano, duś pod przykryciem 30 minut."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/pulpety-w-sosie-pomidorowym"
+   "source_url": "https://michalgotuje.pl/przepisy/pulpety-w-sosie-pomidorowym",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "500 g mielona łopatka",
+     "2 szt ugotowane ziemniaki",
+     "1 szt marchewka",
+     "1 szt jajko",
+     "2 łyżeczki zioła prowansalskie",
+     "1 łyżeczka sól",
+     "1 łyżeczka pieprz",
+     "1 łyżeczka koperek suszony",
+     "mąka",
+     "500 g passata pomidorowa",
+     "1 łyżeczka cukier",
+     "1 łyżeczka sól",
+     "1 łyżeczka oregano"
+    ]
+   }
   },
   {
    "id": "kurczak-na-ryzu-azjatycki",
@@ -1956,7 +2360,27 @@
     "Piecz pod folią 35 minut w 190°C, potem 15 minut bez folii. Posyp sezamem."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/kurczak-pieczony-na-ryzu-z-warzywami-azjatyckimi"
+   "source_url": "https://michalgotuje.pl/przepisy/kurczak-pieczony-na-ryzu-z-warzywami-azjatyckimi",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "6 szt. udka z kurczaka",
+     "300 g ryż",
+     "450 g mieszanka chińska",
+     "2 łyżki sos sojowy",
+     "1 łyżeczka papryka słodka",
+     "0.5 łyżeczki imbir suszony",
+     "0.5 łyżeczki pieprz",
+     "1 łyżeczka przyprawa do dań azjatyckich",
+     "700 ml woda",
+     "1 łyżeczka sól",
+     "1 łyżeczka curry",
+     "350 ml passata pomidorowa",
+     "350 ml woda",
+     "1 łyżeczka sól",
+     "1 łyżeczka oregano"
+    ]
+   }
   },
   {
    "id": "sos-pieczona-feta-pomidorki",
@@ -2026,7 +2450,21 @@
     "Dodaj ugotowany makaron i bazylię."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/kremowy-sos-z-pieczonej-fety-i-pomidorkow"
+   "source_url": "https://michalgotuje.pl/przepisy/kremowy-sos-z-pieczonej-fety-i-pomidorkow",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "500 g pomidorki koktajlowe",
+     "200 g ser feta",
+     "4 ząbki czosnek",
+     "oregano świeże lub suszone",
+     "bazylia świeża lub suszona",
+     "przyprawa włoska lub płatki chili",
+     "świeżo mielony pieprz",
+     "oliwa z oliwek",
+     "1 łyżka mascarpone"
+    ]
+   }
   },
   {
    "id": "placki-z-cukinii-i-ziemniakow",
@@ -2106,7 +2544,30 @@
     "Jogurt wymieszaj z czosnkiem, koperkiem i solą."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/placki-z-cukinii-i-ziemniakow-z-sosem-czosnkowo-koperkowym"
+   "source_url": "https://michalgotuje.pl/przepisy/placki-z-cukinii-i-ziemniakow-z-sosem-czosnkowo-koperkowym",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "500 g cukinia",
+     "500 g ziemniaki",
+     "2 szt. jajka",
+     "4 łyżki mąka pszenna",
+     "2 łyżki mąka ziemniaczana",
+     "1 łyżeczka sól",
+     "1/2 łyżeczki pieprz",
+     "1 łyżeczka oregano",
+     "tłuszcz do smażenia",
+     "200 g jogurt naturalny",
+     "3 łyżki majonez",
+     "3 łyżki śmietana 18%",
+     "1 ząbek czosnek",
+     "świeży koperek",
+     "1 łyżeczka sok z cytryny",
+     "1/2 łyżeczki oregano",
+     "sól",
+     "pieprz"
+    ]
+   }
   },
   {
    "id": "placki-ziemniaczane",
@@ -2165,7 +2626,21 @@
     "Smaż na mocno rozgrzanym oleju na chrupko z obu stron."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/placki-ziemniaczane"
+   "source_url": "https://michalgotuje.pl/przepisy/placki-ziemniaczane",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "1200 g ziemniaki",
+     "1 szt. marchewka",
+     "1.5 szt. cebula",
+     "3 szt. jajka",
+     "100 g mąka pszenna",
+     "2 łyżeczki sól",
+     "1 łyżeczka pieprz",
+     "1 łyżeczka przyprawa do ziemniaków",
+     "smalec"
+    ]
+   }
   },
   {
    "id": "placki-kapusta-kiszona-kielbasa",
@@ -2234,7 +2709,24 @@
     "Smaż placki na oleju po 3–4 minuty z każdej strony."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/placki-z-kapusty-kiszonej-z-serem-i-kielbasa"
+   "source_url": "https://michalgotuje.pl/przepisy/placki-z-kapusty-kiszonej-z-serem-i-kielbasa",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "400 g kapusta kiszona",
+     "300 g mąka pszenna",
+     "370 g mleko",
+     "200 g kiełbasa",
+     "100 g ser",
+     "2 szt. jajka",
+     "1 ząbek czosnek",
+     "olej",
+     "sól",
+     "pieprz",
+     "majeranek",
+     "mielony kminek"
+    ]
+   }
   },
   {
    "id": "tortille-miesno-serowe",
@@ -2308,7 +2800,33 @@
     "Smaż na suchej patelni na chrupko z obu stron."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/chrupiace-tortille-miesno-serowe"
+   "source_url": "https://michalgotuje.pl/przepisy/chrupiace-tortille-miesno-serowe",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "500 g mięsa mielonego wołowego lub wołowo-wieprzowego",
+     "1 duża cebula",
+     "2 ząbki czosnku",
+     "½–1 puszka pulpy pomidorowej",
+     "1 puszka kukurydzy (mała puszka)",
+     "½ puszki czerwonej fasoli",
+     "1 łyżeczka soli",
+     "1 łyżeczka papryki słodkiej lub wędzonej (czubata łyżeczka)",
+     "½ łyżeczki chili",
+     "½ łyżeczki czarnego pieprzu",
+     "1 awokado",
+     "2 łyżki jogurtu greckiego (czubate łyżki)",
+     "Sok z ½ limonki lub cytryny",
+     "2 małe ząbki czosnku",
+     "do ½ łyżeczki soli",
+     "½ łyżeczki czarnego pieprzu",
+     "Szczypta mielonego kminu rzymskiego",
+     "Placki tortilli",
+     "Ser cheddar",
+     "Niewielka ilość oleju",
+     "Papryka słodka lub wędzona"
+    ]
+   }
   },
   {
    "id": "domowe-nuggetsy",
@@ -2378,7 +2896,25 @@
     "Smaż na oleju 3 minuty z każdej strony albo piecz 18 minut w 200°C."
    ],
    "inspired_by": "Michał Gotuje",
-   "source_url": "https://michalgotuje.pl/przepisy/domowe-nuggetsy-jak-z-mcdonalds"
+   "source_url": "https://michalgotuje.pl/przepisy/domowe-nuggetsy-jak-z-mcdonalds",
+   "orig": {
+    "yield": "4 porcji",
+    "items": [
+     "700 g Pierś z kurczaka",
+     "10 g Sól",
+     "0.75 łyżeczki Biały pieprz",
+     "25 g Skrobia ziemniaczana",
+     "195 g Mąka pszenna",
+     "47 g Skrobia ziemniaczana",
+     "1.5 łyżeczki Papryka słodka",
+     "0.5 łyżeczki Sól",
+     "0.75 łyżeczki Czosnek granulowany",
+     "0.33 łyżeczki Biały pieprz",
+     "530 ml Woda gazowana",
+     "100 g Skrobia ziemniaczana do obtoczenia",
+     "Olej do smażenia"
+    ]
+   }
   },
   {
    "id": "zupa-orientalna-kurczak-curry",
@@ -2458,7 +2994,26 @@
     "Wlej mleczko kokosowe, dopraw sosem sojowym i sokiem z limonki."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/przepisy-zupy/przepis-zupa-orientalna-z-kurczakiem-i-curry-wedlug-ewy-wachowicz,2026088,ewa-gotuje.html"
+   "source_url": "https://smaker.pl/przepisy-zupy/przepis-zupa-orientalna-z-kurczakiem-i-curry-wedlug-ewy-wachowicz,2026088,ewa-gotuje.html",
+   "orig": {
+    "yield": "3-4 osoby",
+    "items": [
+     "filet z piersi kurczaka",
+     "1 łyżka oleju ryżowego",
+     "1 cebula",
+     "2 ząbki czosnku",
+     "1 łyżeczka czerwonej pasty curry",
+     "1 łyżeczka kurkumy",
+     "½ łyżeczki chilli",
+     "400 ml mleczka kokosowego",
+     "1 marchewka",
+     "1 papryka czerwona",
+     "sok z ½ limonki",
+     "sól",
+     "pieprz",
+     "kolendra do dekoracji"
+    ]
+   }
   },
   {
    "id": "risotto-z-warzywami",
@@ -2543,7 +3098,22 @@
     "Gdy ryż będzie al dente, wmieszaj masło i starty ser."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-szybkie-risotto-z-warzywami-wedlug-ewy-wachowicz,2026089,ewa-gotuje.html"
+   "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-szybkie-risotto-z-warzywami-wedlug-ewy-wachowicz,2026089,ewa-gotuje.html",
+   "orig": {
+    "yield": "3-4 osoby",
+    "items": [
+     "1 opakowanie warzyw na patelnię Italian mix",
+     "100 g ryżu",
+     "kawałek kiełbasy wiejskiej",
+     "1 szalotka",
+     "3 ząbki czosnku",
+     "1 łyżka oleju z pestek winogron",
+     "parmezan",
+     "sól",
+     "pieprz",
+     "bazylia"
+    ]
+   }
   },
   {
    "id": "krem-z-cebuli",
@@ -2608,7 +3178,23 @@
     "Zmiksuj na krem, dopraw gałką, solą i pieprzem."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/ewa-gotuje-popisowy-obiad-ewy-wachowicz-takie-dania-warto-zaserwowac-gosciom,2040355,a,.html"
+   "source_url": "https://smaker.pl/przepisy-zupy/przepis-krem-z-cebuli-wedlug-ewy-wachowicz,2040276,ewa-gotuje.html",
+   "orig": {
+    "yield": "3-4 osoby",
+    "items": [
+     "ok 1,5 kg cebuli białej",
+     "3 ząbki czosnku",
+     "2 łyżki masła klarowanego",
+     "szklanka białego wytrawnego wina",
+     "2 litry wywaru jarzynowego",
+     "łyżeczka tymianku",
+     "szczypta gałki muszkatołowej",
+     "sól",
+     "pieprz",
+     "grzanki pokrojone w drobną kostkę",
+     "starty ser żółty"
+    ]
+   }
   },
   {
    "id": "klops-z-indyka",
@@ -2697,7 +3283,25 @@
     "Piecz 1,5 godziny w 180°C, z naczyniem z wodą na dnie piekarnika."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/ewa-gotuje-popisowy-obiad-ewy-wachowicz-takie-dania-warto-zaserwowac-gosciom,2040355,a,.html"
+   "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-klops-z-indyka-wedlug-ewy-wachowicz,2040281,ewa-gotuje.html",
+   "orig": {
+    "yield": "5-6 osób",
+    "items": [
+     "ok 1,5 kg mięsa mielonego z indyka, np. z udźca i piersi",
+     "1/2 szklanki kaszy manny",
+     "2 jajka",
+     "3 ząbki czosnku",
+     "1/2 łyżeczki kolendry",
+     "łyżeczka majeranku",
+     "łyżeczka tymianku",
+     "łyżeczka kuminu mielonego",
+     "łyżeczka kurkumy",
+     "sól",
+     "pieprz",
+     "1/3 szklanki oliwy",
+     "rozmaryn do dekoracji"
+    ]
+   }
   },
   {
    "id": "podudzia-w-chrupiacej-panierce",
@@ -2766,7 +3370,24 @@
     "Obsmaż na oleju i dopiecz 20 minut w 190°C."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/ewa-gotuje-pomysly-na-dania-obiadowe-i-przekaski-ewy-wachowicz,1982676,a,.html"
+   "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-podudzia-kurczaka-z-kostka-ewy-wachowicz,1982645,ewa-gotuje.html",
+   "orig": {
+    "yield": "1-2 osoby",
+    "items": [
+     "8 podudzi kurczaka",
+     "sól",
+     "pieprz",
+     "papryka ostra",
+     "talerz płatków kukurydzianych",
+     "talerz bułki tartej",
+     "mąka",
+     "5-6 jajek",
+     "papryka ostra",
+     "olej do smażenia",
+     "purée ziemniaczane",
+     "surówka z marchewki i pomarańczy"
+    ]
+   }
   },
   {
    "id": "kotlety-po-czesku",
@@ -2841,7 +3462,28 @@
     "Smaż na smalcu po 5 minut z każdej strony."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://smaker.pl/ewa-gotuje-wloskie-sniadanie-czeski-obiad-i-deser-prosto-z-prl-u-ewa-wachowicz-zaskakuje-nowymi-przepisami,2077136,a,.html"
+   "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-kotlety-po-czesku-wedlug-ewy-wachowicz,2077127,ewa-gotuje.html",
+   "orig": {
+    "yield": "5-6 osób",
+    "items": [
+     "około 700 g schabu bez kości",
+     "sól",
+     "pieprz",
+     "smalec wieprzowy lub masło klarowane",
+     "1 szklanka maślanki",
+     "3 ząbki czosnku",
+     "500 g ziemniaków",
+     "1 cebula",
+     "1 duże jajko",
+     "3 łyżki mąki ziemniaczanej",
+     "½ łyżeczki papryki słodkiej",
+     "½ łyżeczki kminku mielonego",
+     "½ łyżeczki majeranku",
+     "sól",
+     "pieprz",
+     "surówka z marchewki i jabłka"
+    ]
+   }
   },
   {
    "id": "roladki-z-kurczaka",
@@ -2911,7 +3553,32 @@
     "Wlej 200 ml wody z kostką, duś 15 minut, zabiel śmietaną."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://www.ewa-wachowicz.pl/roladki-z-kurczaka-id111.html"
+   "source_url": "https://www.ewa-wachowicz.pl/roladki-z-kurczaka-id111.html",
+   "orig": {
+    "yield": "4 porcje",
+    "items": [
+     "2 podwójne piersi kurczaka",
+     "sól, pieprz",
+     "oliwa do smażenia",
+     "nadzienie:",
+     "1/4 szklanki bulionu drobiowego",
+     "1/3 szklanki rodzynek",
+     "2 łyżeczki cukru",
+     "1 łyżka masła",
+     "1 jabłko",
+     "2 łyżki bułki tartej",
+     "1 żółtko",
+     "sos do roladek:",
+     "1 łyżka klarowanego masła",
+     "1 łyżka mąki",
+     "pół łyżeczki majeranku",
+     "pół łyżeczki tymianku",
+     "pół łyżeczki papryki słodkiej",
+     "łyżeczka estragonu",
+     "szczypta chili",
+     "1 szklanka bulionu drobiowego"
+    ]
+   }
   },
   {
    "id": "kotleciki-z-piersi-kurczaka",
@@ -2975,7 +3642,21 @@
     "Nakładaj łyżką na rozgrzany olej i smaż po 3–4 minuty z każdej strony."
    ],
    "inspired_by": "Ewa Wachowicz",
-   "source_url": "https://www.ewa-wachowicz.pl/kotleciki-z-piersi-z-kurczaka-id76.html"
+   "source_url": "https://www.ewa-wachowicz.pl/kotleciki-z-piersi-z-kurczaka-id76.html",
+   "orig": {
+    "yield": "5 porcje",
+    "items": [
+     "1 pierś z kurczaka",
+     "1 papryka czerwona",
+     "1 papryka żółta",
+     "szczypiorek",
+     "30 dkg pieczarek",
+     "4 jajka",
+     "4 łyżki mąki ziemniaczanej",
+     "Vegeta",
+     "olej do smażenia"
+    ]
+   }
   },
   {
    "id": "kotlety-mielone-z-indyka",

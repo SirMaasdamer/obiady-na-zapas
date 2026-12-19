@@ -14,6 +14,26 @@
       "thaw": "Mroź pokrojone na kawałki. Rozmrażaj w temperaturze pokojowej i w razie potrzeby podgrzej kilka minut w piekarniku, żeby kruszonka znów była chrupiąca.",
       "inspired_by": "Kwestia Smaku",
       "source_url": "https://www.kwestiasmaku.com/przepis/ciasto-maslankowe-z-owocami",
+      "orig": {
+        "items": [
+          "Składniki suche:",
+          "3 szklanki mąki pszennej",
+          "3 płaskie łyżeczki proszku do pieczenia",
+          "1 szklanka cukru",
+          "1 op. cukru wanilinowego",
+          "Składniki mokre:",
+          "1 szklanka maślanki",
+          "1/2 szklanki oleju roślinnego",
+          "3 jajka",
+          "Kruszonka:",
+          "1 szklanka mąki pszennej",
+          "2/3 szklanki cukru",
+          "100 g masła (zimnego)",
+          "Oraz:",
+          "2 szklanki sezonowych owoców (np. malin, borówek, truskawek, jagód, wiśni, śliwek)",
+          "cukier puder"
+        ]
+      },
       "ingredients": [
         { "pid": "maka_pszenna", "amt": 4, "unit": "szklanka" },
         { "pid": "cukier_kg", "amt": 1.6667, "unit": "szklanka" },

@@ -13,6 +13,30 @@
       "freezer": true,
       "inspired_by": "przepisy.pl",
       "source_url": "https://www.przepisy.pl/przepis/burrito-z-fasola-i-kurczakiem",
+      "orig": {
+        "items": [
+          "piersi z kurczaka",
+          "Knorr Pasta do gotowania Wędzone Chili i Limonka",
+          "oliwa",
+          "sok z limonki",
+          "sól",
+          "pieprz",
+          "czerwona fasola",
+          "kukurydza",
+          "ryż ugotowany",
+          "papryka czerwona (pokrojona w kostkę)",
+          "cebula czerwona pokrojona w piórka",
+          "ser cheddar tarty",
+          "kolendra",
+          "sól",
+          "pieprz",
+          "duże placki tortilla",
+          "limonka",
+          "Majonez Hellmann's Babuni",
+          "Knorr Pasta do gotowania Wędzone Chili i Limonka",
+          "jalapeño"
+        ]
+      },
       "ingredients": [
         { "pid": "kurczak_filet", "amt": 300, "unit": "g" },
         { "pid": "fasola", "amt": 200, "unit": "g" },
@@ -48,6 +72,21 @@
       "freezer": true,
       "inspired_by": "przepisy.pl",
       "source_url": "https://www.przepisy.pl/przepis/burritos-z-kurczakiem-i-warzywami",
+      "orig": {
+        "items": [
+          "pierś z kurczaka",
+          "Fix Kebab z sosem czosnkowym Knorr",
+          "fasola czerwona z puszki",
+          "kukurydza z puszki",
+          "cebula czerwona",
+          "pomidor, pokrojony w kostkę",
+          "ser żółty starty",
+          "placki tortilli (duże)",
+          "Majonez Hellmann’s Original",
+          "jogurt naturalny",
+          "olej"
+        ]
+      },
       "ingredients": [
         { "pid": "kurczak_filet", "amt": 300, "unit": "g" },
         { "pid": "papryka", "amt": 200, "unit": "g" },
@@ -82,6 +121,25 @@
       "freezer": true,
       "inspired_by": "Kwestia Smaku",
       "source_url": "https://www.kwestiasmaku.com/przepis/burrito-bowl-z-mielonym-indykiem",
+      "orig": {
+        "yield": "2 porcje",
+        "items": [
+          "100 g ryżu (np. pełnoziarnistego)",
+          "2 łyżki oliwy",
+          "200 g mielonego mięsa indyka",
+          "1 łyżka przyprawy meksykańskiej",
+          "2 ząbki czosnku",
+          "mała puszka kukurydzy",
+          "mała puszka czarnej lub czerwonej fasolki",
+          "1 awokado",
+          "sałata lodowa",
+          "pomidor",
+          "cebula lub czarne oliwki",
+          "tarty ser cheddar",
+          "limonka",
+          "śmietana lub jogurt"
+        ]
+      },
       "ingredients": [
         { "pid": "kurczak_filet", "amt": 300, "unit": "g" },
         { "pid": "fasola", "amt": 200, "unit": "g" },
