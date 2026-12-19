@@ -11,7 +11,7 @@
       "sides": "podsmażona szynka i natka pietruszki na wierzch, pieczywo",
       "thaw": "Rozmrażaj w lodówce, potem podgrzewaj powoli, często mieszając. Jeśli krem zgęstnieje, dolej odrobinę wody. Szynkę podsmaż na świeżo.",
       "inspired_by": "GREGORHSPEED (Smaker.pl)",
-      "source_url": "https://smaker.pl/przepisy-zupy/przepis-zupa-krem-z-mlodych-ziemniakow,112993,gregorhspeed.html",
+      "source_url": "https://smaker.pl/przepisy-zupy/przepis-zupa-krem-z-mlodych-ziemniakow,112993,gregorhspeed.html", "orig": {"yield": "3–4 osoby", "items": ["700 g młodych ziemniaków", "1 duża cebula", "1 łyżeczka masła", "sól, pieprz", "mielony kminek", "300 g szynki gotowanej", "natka pietruszki"]},
       "ingredients": [
         { "pid": "ziemniaki", "amt": 400, "unit": "g" },
         { "pid": "cebula", "amt": 100, "unit": "g" },
@@ -40,7 +40,7 @@
       "sides": "chrupiący boczek, tarty ser i olej grzybowy na wierzch",
       "thaw": "Rozmrażaj w lodówce i podgrzewaj na małym ogniu, mieszając, bez gotowania. W razie potrzeby rozrzedź mlekiem. Boczek podsmaż na świeżo.",
       "inspired_by": "Marcin Molik (Interia Geekweek)",
-      "source_url": "https://geekweek.interia.pl/zywnosc/news-zupa-z-pieczonych-ziemniakow,nId,3272464",
+      "source_url": "https://geekweek.interia.pl/zywnosc/news-zupa-z-pieczonych-ziemniakow,nId,3272464", "orig": {"items": ["1 kg ziemniaków", "5 główek czosnku", "3 cebule", "2 litry mleka", "kilka gałązek jarmużu", "olej do smażenia", "pół szklanki oleju rzepakowego", "garść suszonych grzybów", "8 plastrów wędzonego boczku", "mała łyżeczka zmiksowanej czarnuszki", "szczypta gałki muszkatołowej, sól", "tarty ser, np. szafir"]},
       "ingredients": [
         { "pid": "ziemniaki", "amt": 500, "unit": "g" },
         { "pid": "czosnek", "amt": 6, "unit": "ząbek" },
@@ -71,7 +71,7 @@
       "sides": "ziemniaki, kasza, ryż, surówka",
       "thaw": "Rozmrażaj w lodówce i podgrzewaj pod przykryciem na małym ogniu. Jeśli sos się rozwarstwi, dodaj łyżkę śmietany i wymieszaj.",
       "inspired_by": "GREGORHSPEED (Smaker.pl)",
-      "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-kurczak-duszony-na-pieczarkach,113094,gregorhspeed.html",
+      "source_url": "https://smaker.pl/przepisy-dania-glowne/przepis-kurczak-duszony-na-pieczarkach,113094,gregorhspeed.html", "orig": {"yield": "3–4 osoby", "items": ["1 kg podudzi z kurczaka", "400 g pieczarek", "1 cebula", "60 g masła", "250 g śmietany 18%", "20 g mąki", "natka pietruszki", "mielona papryka", "sól"]},
       "ingredients": [
         { "pid": "podudzia", "amt": 500, "unit": "g" },
         { "pid": "pieczarki", "amt": 200, "unit": "g" },

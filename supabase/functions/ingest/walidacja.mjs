@@ -68,6 +68,17 @@ export function recipeErrors(r) {
   if (!textOk(r.thaw, { max: 800 })) at('thaw: do 800 znaków, bez < i >');
   if (!textOk(r.inspired_by, { max: 120 })) at('inspired_by: do 120 znaków, bez < i >');
   if (r.source_url !== undefined && r.source_url !== null && !isHttps(r.source_url)) at('source_url: tylko pełny adres https://');
+  // składniki tak jak w oryginale (ze strony z source_url): { yield: "3–4 osoby", items: ["700 g ziemniaków", …] }
+  if (r.orig !== undefined && r.orig !== null) {
+    const o = r.orig;
+    if (!o || typeof o !== 'object' || Array.isArray(o)) at('orig: obiekt { yield, items }');
+    else {
+      if (!textOk(o.yield, { max: 60 })) at('orig.yield: do 60 znaków, bez < i >');
+      if (!Array.isArray(o.items) || o.items.length < 1 || o.items.length > 60) at('orig.items: od 1 do 60 składników');
+      else o.items.forEach((t, n) => { if (!textOk(t, { min: 1, max: 160, required: true })) at(`orig.items ${n + 1}: 1–160 znaków, bez < i >`); });
+      if (!isHttps(r.source_url)) at('orig wymaga source_url (strony, z której pochodzą składniki)');
+    }
+  }
   if (!isBool(r.freezer) || !isBool(r.default_active)) at('freezer i default_active: true albo false');
   if (r.added_on !== undefined && r.added_on !== null && !isDate(r.added_on)) at('added_on: data RRRR-MM-DD');
   if (!Array.isArray(r.steps) || r.steps.length < 2 || r.steps.length > 30) at('steps: od 2 do 30 kroków');
@@ -141,6 +152,7 @@ export function checkCatalog(kat) {
       source: r.source === 'claude' ? 'claude' : 'seed', default_active: r.default_active !== false,
       added_on: isDate(r.added_on) ? r.added_on : null, inspired_by: r.inspired_by || null,
       source_url: isHttps(r.source_url) ? r.source_url : null, freezer: r.freezer !== false,
+      orig: r.orig && isHttps(r.source_url) ? { yield: r.orig.yield ? String(r.orig.yield).trim() : null, items: r.orig.items.map(t => String(t).trim()) } : null,
     });
   }
   const prosby = [];

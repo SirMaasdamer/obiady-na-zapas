@@ -53,7 +53,11 @@ export function findTotal(lines) {
 // OCR gubi przecinki w kwotach („2x 529 1058” zamiast „2x 5,29 10,58”) i wstawia kreski („0,130x — 9,99”).
 // Przy wzorze „ilość x cena wartość” dopisujemy przecinek przed dwiema ostatnimi cyframi, gdy ilość × cena = wartość.
 const QTY_LOOSE = /(\d{1,3}(?:[,.]\d{1,3})?)\s*(szt\.?|kg|op\.?)?\s*[x×*]\s*[—–-]?\s*(\d{1,4}(?:[,.]\d{2})?)\s+(-?\d{1,5}(?:[,.]\d{2})?)(\s*[a-gA-G]?\s*\*?\s*)$/;
+// waga rozbita przez OCR: „C 0 400 x16,99 6,80”, „0 ,400 x…”, „0, 400 x…” → „0,400 x16,99 6,80” (gdy waga × cena = wartość)
+const SPLIT_KG = /(^|\s)(\d{1,2})\s*[,.]?\s+[,.]?\s*(\d{3})\s*[x×*]\s*(\d{1,4}[,.]\d{2})\s+(-?\d{1,5}[,.]\d{2})/;
 export function fixOcrLine(line) {
+  const k = line.match(SPLIT_KG);
+  if (k) { const q = +`${k[2]}.${k[3]}`, p = num(k[4]), v = num(k[5]); if (q > 0 && Math.abs(q * p - v) <= Math.max(0.02, v * 0.01)) line = line.slice(0, k.index) + `${k[1]}${k[2]},${k[3]} x${k[4]} ${k[5]}` + line.slice(k.index + k[0].length); }
   const m = line.match(QTY_LOOSE); if (!m) return line;
   const money = v => /[,.]\d{2}$/.test(v) ? v.replace('.', ',') : v.length >= 3 ? v.slice(0, -2) + ',' + v.slice(-2) : null;
   const price = money(m[3]), value = money(m[4]); if (!price || !value) return line;
@@ -115,6 +119,14 @@ export function parseItems(lines) {
       items.push(it); pending = null; started = true; continue;
     }
     if (letters.length && !am && !JUNK.test(t)) pending = line.replace(/\s+[A-G]\s*$/, '').trim();
+  }
+  // kontrola: ilość × cena musi dać wartość (przed rabatem); źle odczytaną ilość („500” zamiast 2,500) liczymy z wartości
+  for (const i of items) {
+    const gross = r2(i.total + i.discount); if (!i.qtyKnown || !(i.unit_price > 0) || !(gross > 0)) continue;
+    if (Math.abs(i.qty * i.unit_price - gross) <= Math.max(0.05, gross * 0.02)) continue;
+    const q2 = gross / i.unit_price; if (!(q2 > 0 && q2 < 50)) continue;
+    i.name = i.name.replace(/\s+[A-G]\s+\d{1,2}$/i, ''); // „Woda A 2” – resztka rozbitej ilości
+    if (Math.abs(q2 - Math.round(q2)) < 0.01) { i.qty = Math.round(q2); i.weighed = false; } else { i.qty = Math.round(q2 * 1000) / 1000; i.weighed = true; }
   }
   return items.map(({ qtyKnown, ...i }) => i);
 }

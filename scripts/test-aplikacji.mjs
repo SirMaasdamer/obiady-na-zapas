@@ -17,7 +17,12 @@ async function phone(name) {
   const ctx = await browser.newContext({ viewport: { width: 400, height: 860 }, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', acceptDownloads: true });
   await ctx.route(SUPA + '/**', handle);
   await routeRealtime(ctx);
-  await ctx.addInitScript(() => { window.__newsNow = Date.parse('2026-12-06T18:00'); }); // „Ostatnie zmiany” niezależne od dzisiejszej daty
+  await ctx.addInitScript(() => { // „Ostatnie zmiany”: stała data i własna lista wpisów, niezależne od bieżących zmian w aplikacji
+    window.__newsNow = Date.parse('2026-12-06T18:00');
+    window.__changes = [{ d: '2026-12-06T13:40', ic: 'chat', t: 'Zgłoś uwagę lub błąd', x: 'Wpis testowy.', go: '@feedback' },
+      { d: '2026-12-06T09:00', ic: 'home', t: 'Witaj w Domowniku', x: 'Wpis testowy.', go: 'dzis' },
+      { d: '2026-12-06T08:59', ic: 'cal', t: 'Plan obiadów', x: 'Wpis testowy.', go: 'plan' }];
+  });
   await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error('CSP-NARUSZENIE ' + e.violatedDirective + ' ' + e.blockedURI)));
   const page = await ctx.newPage();
   page.on('console', m => { const t = m.text(); if (m.type() === 'error' || t.includes('CSP')) problems.push(`[${name}] ${m.type()}: ${t}`); });
@@ -190,6 +195,17 @@ try {
   ok((await A.page.locator('[data-act="to-list"]').textContent()).includes('Dodaj składniki do listy'), 'A: dodawanie całego przepisu do listy');
   await A.page.click('[data-act="close"]');
   await A.page.selectOption('#r-meal', 'all');
+  /* 8d. Przepis ze strony: składniki „jak w oryginale” obok przeliczonych na porcje */
+  await A.page.fill('#q', 'podudzia duszone na pieczarkach');
+  ok(await until(() => A.page.locator('#rlist .card[data-act="open"][data-id="podudzia-duszone-na-pieczarkach-smietana"]').count().then(n => n === 1)), 'A: wyszukany przepis ze strony');
+  await A.page.click('#rlist .card[data-act="open"][data-id="podudzia-duszone-na-pieczarkach-smietana"]');
+  ok(await until(() => A.page.locator('[data-act="ing-mode"][data-k="orig"]').isVisible()), 'A: przełącznik „Jak w oryginale” przy przepisie ze strony');
+  await A.page.click('[data-act="ing-mode"][data-k="orig"]');
+  ok(await until(async () => { const t = await A.page.locator('#sheet-in .ing').textContent(); return t.includes('1 kg podudzi z kurczaka') && t.includes('250 g śmietany 18%'); }) && (await A.page.locator('#rd-dyn').textContent()).includes('3–4 osoby'), 'A: składniki jak w oryginale (bez przeliczania na porcje)');
+  await A.page.click('[data-act="ing-mode"][data-k=""]');
+  ok(await until(async () => !(await A.page.locator('#sheet-in .ing').textContent()).includes('1 kg podudzi')), 'A: powrót do ilości na wybrane porcje');
+  await A.page.click('[data-act="close"]');
+  await A.page.fill('#q', '');
 
   /* 9. Eksport danych domu */
   await A.page.click('#who');

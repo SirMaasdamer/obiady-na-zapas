@@ -115,6 +115,10 @@ eq(R.categoryOf('Piwo Pilsner 0,5 l') + '|' + R.categoryOf('Chleb wiejski') + '|
   eq(`${a.p} ${a.promo} ${a.regular} | ${b.p} ${b.promo}`, '12.99 true 24.9 | 10 false', 'ceny: promocja z paragonu przez tydzień, potem cena regularna');
   L.S.hhp = old;
 }
+{ // waga rozbita przez OCR („0 400” zamiast „0,400”) i kontrola ilość × cena = wartość
+  const r = R.parseReceipt(['Pomidory luz C 0 400 x16,99 6,80', 'Ziemniaki luz C 1 , 250 x3,99 4,99', 'Woda niegaz A 2 500 x1,99 3,98', 'Suma PLN 15,77'].join('\n'), '2026-12-10');
+  eq(r.items.map(i => `${i.name}:${i.qty}:${i.weighed}`).join(' '), 'Pomidory luz:0.4:true Ziemniaki luz:1.25:true Woda niegaz:2:false', 'paragon: waga rozbita przez OCR');
+}
 eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzutów');
 // --- agregator gazetki.pl ---
 {

@@ -360,6 +360,15 @@ function recipeSheet() {
    <div class="chips">${[[4, '2 dni'], [6, '3 dni'], [8, '4 dni'], [10, '5 dni']].map(([n, l]) => `<button class="chip" data-act="pset" data-n="${n}" aria-pressed="${ui.portions == n}">${n} · ${l}</button>`).join('')}</div></div><div class="sub">Dla 2 osób: 1 dzień = 2 porcje.</div></div>`}
   <div id="rd-dyn" class="sec" style="gap:16px"></div>`;
 }
+// składniki: przeliczone na porcje albo – gdy przepis pochodzi ze strony i ma zapisany oryginał – dokładnie jak na stronie
+function ingSection(r, label, ing) {
+  const orig = r.orig?.items?.length ? r.orig : null, showOrig = orig && (ui.sheet?.ingOrig ?? lsGet('ingOrig', false));
+  const seg = orig ? `<div class="seg2" role="group" aria-label="Ilości składników"><button class="chip" data-act="ing-mode" data-k="" aria-pressed="${!showOrig}">${scalable(r) ? 'Na porcje' : 'W aplikacji'}</button><button class="chip" data-act="ing-mode" data-k="orig" aria-pressed="${!!showOrig}">Jak w oryginale</button></div>` : '';
+  const host = (() => { try { return new URL(r.source_url).hostname.replace(/^www\./, ''); } catch { return 'strona'; } })();
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h4>Składniki · ${showOrig ? esc(orig.yield || 'oryginał') : label}</h4>${seg}</div>
+    <div class="box" style="padding-block:4px"><ul class="ing">${showOrig ? orig.items.map(t => `<li><span class="nm">${esc(t)}</span></li>`).join('') : ing}</ul></div>
+    ${showOrig ? `<div class="sub">Tak jak na <a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(host)} ↗</a>${orig.yield ? `, przepis na ${esc(orig.yield)}` : ''}. Koszt i lista zakupów liczą się dla porcji wybranych wyżej.</div>` : ''}</div>`;
+}
 function drawRecipeDyn() {
   const r = S.recipes[ui.sheet?.id]; if (!r || !$('#rd-dyn')) return;
   const n = portionsFor(r), m = n / (r.base || 2), c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
@@ -378,7 +387,7 @@ function drawRecipeDyn() {
   <div class="sec"><h4>${whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
    <div class="sub">„Mix” to każdy składnik w najtańszym sklepie. Liczone proporcjonalnie, bez przypraw.</div></div>
   <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
-  <div class="sec"><h4>Składniki · ${whole ? yieldText(r) : n + ' porcji'}</h4><div class="box" style="padding-block:4px"><ul class="ing">${ing}</ul></div></div>
+  ${ingSection(r, whole ? yieldText(r) : n + ' porcji', ing)}
   <div class="sec"><h4>Przygotowanie</h4><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${r.thaw ? `<div class="sec"><h4>${r.freezer === false ? 'Przechowywanie' : 'Mrożenie i odgrzewanie'}</h4><div class="box">${esc(r.thaw)}</div></div>` : ''}
   <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">Usunąć to danie z Waszych przepisów?</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
@@ -468,7 +477,7 @@ function renderMore() {
     ['@push', 'bell', 'Powiadomienia', lsGet(pushKey(), null) ? 'Włączone na tym telefonie' : 'Zadania na dziś i obiad, raz dziennie'],
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
-    ['@news', 'spark', 'Ostatnie zmiany', (() => { const n = L.recentChanges(CHANGES, newsNow()).length; return n ? `${n} ${n === 1 ? 'nowość' : n < 5 ? 'nowości' : 'nowości'} z ostatniego tygodnia` : 'Nowości z ostatniego tygodnia'; })()],
+    ['@news', 'spark', 'Ostatnie zmiany', (() => { const n = L.recentChanges(NEWS, newsNow()).length; return n ? `${n} ${n === 1 ? 'nowość' : n < 5 ? 'nowości' : 'nowości'} z ostatniego tygodnia` : 'Nowości z ostatniego tygodnia'; })()],
     ['@reicon', 'share', 'Ikona na ekranie', 'Dodaj aplikację od nowa bez utraty domu'],
     ['@feedback', 'chat', 'Zgłoś uwagę lub błąd', fbUnseen() ? `Nowa odpowiedź na Twoje zgłoszenie` : 'Coś nie działa albo masz pomysł? Napisz'],
     ...(ui.admin ? [['@fbadmin', 'chat', 'Zgłoszenia użytkowników', 'Tylko dla autora aplikacji']] : []),
@@ -1215,32 +1224,11 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
-  { d: '2026-12-10T19:30', ic: 'receipt', t: 'Promocje z Waszych paragonów', x: 'Cena po rabacie z paragonu (np. filet z kurczaka w promocji) przez tydzień liczy się jako promocja w tym sklepie. Paragony lepiej rozpoznają skróty typu „Filet pi kurczak”.', go: 'ceny' },
-  { d: '2026-12-10T17:40', ic: 'cart', t: 'Ilość od razu przy dopisywaniu', x: 'Wpisz ilość razem z nazwą, np. „cebula czerwona 0,4” albo „śmietanka 2”. Podpowiedź pokaże 0,4 kg albo 2 szt., a lista policzy cenę dla tej ilości.', go: 'lista' },
-  { d: '2026-12-10T11:20', ic: 'spark', t: 'Więcej w trzech grupach', x: 'Więcej dzieli się na Dom, Ustawienia i Pomoc. Puste dni w planie obiadów to cienkie wiersze, a pusty ekran Wydatków pokazuje trzy sposoby na paragon.', go: 'wiecej' },
-  { d: '2026-12-10T11:19', ic: 'cart', t: 'Zakupy od razu od listy', x: 'Porównanie sklepów zwija się do jednej linii (stuknij, żeby rozwinąć). Znika „ktokolwiek” przy zadaniach i Twoje imię przy rzeczach, które sam(a) dopisujesz.', go: 'lista' },
-  { d: '2026-12-10T11:18', ic: 'tasks', t: 'Czytelniejsze nagłówki', x: 'Powrót „‹ Więcej” i „‹ Listy” jest teraz w nagłówku ekranu, a otwarta lista zadań ma swój tytuł i przycisk Edytuj na górze.', go: 'zadania' },
-  { d: '2026-12-10T11:17', ic: 'tasks', t: 'Dodawanie pod kciukiem', x: 'Fioletowy przycisk + nad dolnym paskiem dodaje zadania, zakupy, zapasy, karteczki i paragony. W zadaniu od razu wybierzesz termin (dziś, jutro, weekend) i osobę.', go: 'zadania' },
-  { d: '2026-12-08T16:00', ic: 'receipt', t: 'Android: paragon przez „Udostępnij”', x: 'Na Androidzie, w Domowniku dodanym do ekranu z Chrome, e-paragon z aplikacji sklepu udostępniasz prosto do Domownika – bez skrótów i kluczy.', go: 'wydatki' },
-  { d: '2026-12-07T23:30', ic: 'receipt', t: 'Trafniejsze kategorie z paragonów', x: 'Sok z owocami to napój, rurki i herbatniki to słodycze, słoiki i pulpy to spiżarnia. Wyszukiwarka promocji szuka całych słów: „sok” nie znajdzie już Sokołowa.', go: 'wydatki' },
-  { d: '2026-12-07T20:30', ic: 'book', t: 'Ciasta jak w oryginale', x: 'Ciasta, śniadania i przekąski pokazują ilości z przepisu – w szklankach i łyżeczkach, bez przeliczania porcji.', go: 'przepisy' },
-  { d: '2026-12-07T19:30', ic: 'receipt', t: 'Paragony jednym stuknięciem', x: 'Skrót „Do Domownika” na iPhonie: e-paragon z aplikacji Biedronki albo Lidla udostępniasz do skrótu, a Domownik sam go zapisze.', go: '@shortcut' },
-  { d: '2026-12-07T13:40', ic: 'book', t: 'Przepisy nie tylko na obiad', x: 'Poproś też o śniadanie, ciasto, deser albo przekąskę. W Przepisach wybierzesz rodzaj posiłku i typ obiadu z listy.', go: 'przepisy' },
-  { d: '2026-12-07T13:40', ic: 'book', t: 'Ponów prośbę o przepis', x: 'Prośba, która się nie udała, ma teraz przycisk „Spróbuj ponownie”.', go: '@ask' },
-  { d: '2026-12-06T18:55', ic: 'tasks', t: 'Zmiana nazwy i usuwanie list', x: 'W otwartej liście zadań stuknij „Edytuj”, żeby zmienić jej nazwę albo ją usunąć.', go: 'zadania' },
-  { d: '2026-12-06T18:50', ic: 'tasks', t: 'Listy zadań jak w Notatkach', x: 'Zadania otwierają się kafelkami list. W liście wracasz przyciskiem „‹ Wszystkie listy” albo ponownym stuknięciem zakładki Zadania.', go: 'zadania' },
-  { d: '2026-12-06T18:05', ic: 'spark', t: 'Ostatnie zmiany', x: 'Nowości z ostatniego tygodnia znajdziesz w Więcej → Ostatnie zmiany. Po każdej aktualizacji pokażę, co się zmieniło.', go: '@news' },
-  { d: '2026-12-06T17:30', ic: 'chat', t: 'Zgłoś uwagę lub błąd', x: 'Coś nie działa albo masz pomysł? Napisz w Więcej. Odpowiedź zobaczysz przy swoim zgłoszeniu.', go: '@feedback' },
-  { d: '2026-12-06T14:10', ic: 'home', t: 'Nowa ikona aplikacji', x: 'Domownik ma nową ikonę. Na iPhonie podmienisz ją w Więcej → Ikona na ekranie, bez utraty domu.', go: '@reicon' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'home', t: 'Ekran Dziś', x: 'Zadania, obiad, zakupy, zamrażarka i promocje tygodnia na jednym ekranie.', go: 'dzis' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'tasks', t: 'Obowiązki domowe', x: 'Zadania z podziałem między domowników, powtarzaniem i trybem „na zmianę”. Notatkę z iPhone’a wkleisz jako gotową listę.', go: 'zadania' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'cart', t: 'Ponad 600 produktów', x: 'Chemia, higiena, rzeczy dla dziecka i zwierząt, dom. Promocje z gazetek także dla nich.', go: 'lista' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'box', t: 'Zapasy domowe', x: '„Kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.', go: 'zapasy' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'cal', t: 'Plan obiadów', x: 'Tydzień z zamrażarki i przepisów, brakujące składniki jednym stuknięciem na liście.', go: 'plan' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'pin', t: 'Tablica domu', x: 'Wi‑Fi, telefony, wywóz śmieci i liczniki z zużyciem na dzień.', go: 'tablica' },
-  { d: '2026-12-06T11:30', hello: true, ic: 'bell', t: 'Powiadomienia', x: 'Rano: Twoje zadania na dziś i obiad z planu. Włączasz na swoim telefonie.', go: '@push' },
+  { d: '2026-12-19T11:00', ic: 'book', t: 'Składniki jak w oryginale', x: 'W przepisach ze strony z linku przełącz „Jak w oryginale”, żeby zobaczyć ilości dokładnie tak, jak podaje autor – bez przeliczania na porcje.', go: 'przepisy' },
 ];
-const latestChange = () => CHANGES.map(c => c.d).sort().pop() || '';
+// testy podstawiają własną listę (window.__changes), żeby nie zależeć od bieżących wpisów
+const NEWS = window.__changes || CHANGES;
+const latestChange = () => NEWS.map(c => c.d).sort().pop() || '';
 const newsNow = () => window.__newsNow || Date.now(); // testy mogą ustawić „teraz”
 // ostatnio widziany wpis; dawny zapis liczbowy (komunikat w wersji 1) = widziane wpisy z 6 grudnia do 12:00
 function newsSeen() { const v = lsGet('newsSeen', ''); return typeof v === 'number' ? (v >= 1 ? '2026-12-06T12:00' : '') : String(v || ''); }
@@ -1248,7 +1236,7 @@ function changeRow(c) { const k = c.go || ''; return `<button class="mitem" ${k[
 function newsSheet() {
   const st = ui.sheet, now = newsNow();
   if (st.all) { // Więcej → Ostatnie zmiany: wpisy z 7 dni, dniami
-    const list = L.recentChanges(CHANGES, now), days = [...new Set(list.map(c => c.d.slice(0, 10)))];
+    const list = L.recentChanges(NEWS, now), days = [...new Set(list.map(c => c.d.slice(0, 10)))];
     return `<div class="sheet-head"><div><h2>Ostatnie zmiany</h2><div class="sub" style="margin-top:4px">Nowości z ostatniego tygodnia</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
     ${days.map(d => `<div class="sec"><h4>${esc(L.dayLabel(d, today()))}</h4><div class="news">${list.filter(c => c.d.startsWith(d)).map(changeRow).join('')}</div></div>`).join('') || '<div class="sub">W ostatnim tygodniu nic się nie zmieniło.</div>'}`;
   }
@@ -1258,7 +1246,7 @@ function newsSheet() {
   <button class="btn pri" data-act="close" style="width:100%">${hello ? 'Zaczynamy' : 'Super'}</button>`;
 }
 function showNews(all) {
-  const list = L.unseenChanges(CHANGES, newsSeen(), newsNow());
+  const list = L.unseenChanges(NEWS, newsSeen(), newsNow());
   lsSet('newsSeen', latestChange());
   ui.sheet = all ? { type: 'news', all: true } : { type: 'news', list }; drawSheet(); renderMore();
 }
@@ -1699,6 +1687,7 @@ document.addEventListener('click', async e => {
     case 'go': closeSheet(); setTab(d.k); break;
     case 'task-tick': tickTask(d.id); break;
     case 'task-new': ui.sheet = { type: 'task' }; drawSheet(); break;
+    case 'ing-mode': if (ui.sheet?.type === 'recipe') { ui.sheet.ingOrig = d.k === 'orig'; lsSet('ingOrig', ui.sheet.ingOrig); drawRecipeDyn(); } break;
     case 'plan-toggle': ui.planOpen = !ui.planOpen; lsSet('planOpen', ui.planOpen); renderList(); break;
     case 'task-quick': ui.sheet = { type: 'taskq', when: '', who: '' }; drawSheet(); break;
     case 'tq-when': case 'tq-who': { const st = ui.sheet; if (st?.type !== 'taskq') break; if (a === 'tq-when') st.when = d.k || ''; else st.who = d.id || '';
@@ -2064,7 +2053,7 @@ async function start() {
   await chanTag(); subscribe(); sync(); heartbeat();
   if (SHARED_IN && !sharedTaken) { sharedTaken = true; takeShared(); }
   else if (lsGet('rotated', false)) { lsDel('rotated'); ui.sheet = { type: 'who', rotated: true }; drawSheet(); }
-  else if (!ui.sheet && L.unseenChanges(CHANGES, newsSeen(), newsNow()).length) showNews();
+  else if (!ui.sheet && L.unseenChanges(NEWS, newsSeen(), newsNow()).length) showNews();
   if (toastLater) toast(toastLater);
 }
 /* iOS (aplikacja z ekranu głównego): po pierwszym otwarciu klawiatury WebKit potrafi na stałe „zmniejszyć” ekran –
