@@ -1318,6 +1318,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-21T00:40', ic: 'receipt', t: 'Stałe promocje z Waszych paragonów', x: 'Jeśli coś kupujecie w sklepie stale taniej (np. filet „Mega Paka” w Biedronce), aplikacja liczy cenę, którą faktycznie płacicie, a nie cenę z półki.', go: 'ceny' },
   { d: '2026-12-21T00:20', ic: 'tag', t: 'Intermarché i Rossmann, ceny codziennie', x: 'Promocje pobieram teraz co noc, także z Intermarché i Rossmanna (chemia i kosmetyki). Przy ofertach widać gramaturę i warunki, np. „z aplikacją Lidl Plus” albo „przy zakupie 2”.', go: 'ceny' },
   { d: '2026-12-20T23:40', ic: 'cart', t: 'Zmiana ilości na liście', x: 'Stuknij nazwę pozycji na liście zakupów, żeby zmienić ilość (np. 0,5 kg albo 3 szt.) albo poprawić nazwę – bez usuwania i dopisywania od nowa.', go: 'lista' },
   { d: '2026-12-19T12:40', ic: 'book', t: 'Własne przepisy', x: 'W Przepisach stuknij + i wpisz swoje danie: składniki linijka po linijce, tak jak w zeszycie. Aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.', go: '@own-new' },
@@ -1392,7 +1393,7 @@ function renderPrices() {
       return `<div class="prow"><div class="nm">${esc(p.name)}<small>${p.loose ? 'za kg' : fmtPack(p)}</small></div>${vis.map((s, i) => {
         const v = vals[i];
         const cls = !v ? 'none' : v.promo ? 'promo' : (v.p === min && have.length > 1 ? 'cheap' : '');
-        const tag = !v ? '' : v.promo ? (v.until ? 'do ' + dPL(v.until) : v.src === 'paragon' ? 'promo z paragonu' : 'promo') : v.src === 'paragon' ? 'paragon' : v.own ? 'Wasza' : v.rsrc === 'gazetka' ? 'gazetka' : 'szac.';
+        const tag = !v ? '' : v.promo ? (v.until ? 'do ' + dPL(v.until) : v.habit ? 'stała promo' : v.src === 'paragon' ? 'promo z paragonu' : 'promo') : v.src === 'paragon' ? 'paragon' : v.own ? 'Wasza' : v.rsrc === 'gazetka' ? 'gazetka' : 'szac.';
         return `<button class="pc ${cls}" data-act="price" data-pid="${esc(p.id)}" data-s="${s}">${v ? zs(v.p) : '+'}<small>${tag}</small></button>`;
       }).join('')}</div>`;
     }).join('');

@@ -113,7 +113,16 @@ eq(R.categoryOf('Piwo Pilsner 0,5 l') + '|' + R.categoryOf('Chleb wiejski') + '|
   L.S.hhp = { xx: { b: { regular: 24.9, promo: 12.99, promo_on: t0, src: 'paragon', seen_on: t0 } }, yy: { b: { regular: 10, promo: 8, promo_on: L.addDays(t0, -9), src: 'paragon' } } };
   const a = L.priceOf('xx', 'b'), b = L.priceOf('yy', 'b');
   eq(`${a.p} ${a.promo} ${a.regular} | ${b.p} ${b.promo}`, '12.99 true 24.9 | 10 false', 'ceny: promocja z paragonu przez tydzień, potem cena regularna');
-  L.S.hhp = old;
+  // stała promocja: dwa zakupy w 60 dni, oba z rabatem ~48% → zwykła cena po rabacie, choć ostatni paragon ma 10 dni
+  const or = L.S.receipts, oi = L.S.receipt_items;
+  L.S.hhp = { xx: { b: { regular: 24.9, promo: 12.99, promo_on: L.addDays(t0, -10), src: 'paragon' } } };
+  L.S.receipts = [{ id: 'r1', store: 'b', bought_on: L.addDays(t0, -10) }, { id: 'r2', store: 'b', bought_on: L.addDays(t0, -18) }];
+  L.S.receipt_items = [{ receipt_id: 'r1', product_id: 'xx', qty: 1.545, unit_price: 24.9, total: 20.07 }, { receipt_id: 'r2', product_id: 'xx', qty: 1.53, unit_price: 24.9, total: 19.87 }];
+  const h = L.priceOf('xx', 'b');
+  eq(`${h.p} ${h.habit}`, '12.99 true', 'ceny: stała promocja z paragonów (2 zakupy z rabatem) zamiast ceny regularnej');
+  L.S.receipt_items = [...L.S.receipt_items, { receipt_id: 'r1', product_id: 'xx', qty: 1, unit_price: 24.9, total: 24.9 }];
+  eq(L.priceOf('xx', 'b').p, 24.9, 'ceny: zakup bez rabatu kończy stałą promocję');
+  L.S.receipts = or; L.S.receipt_items = oi; L.S.hhp = old;
 }
 { // waga rozbita przez OCR („0 400” zamiast „0,400”) i kontrola ilość × cena = wartość
   const r = R.parseReceipt(['Pomidory luz C 0 400 x16,99 6,80', 'Ziemniaki luz C 1 , 250 x3,99 4,99', 'Woda niegaz A 2 500 x1,99 3,98', 'Suma PLN 15,77'].join('\n'), '2026-12-10');

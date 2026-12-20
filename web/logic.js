@@ -34,6 +34,20 @@ export const daysSince = s => Math.max(0, Math.floor((new Date(today()) - new Da
 export const parsePL = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : null; };
 
 /* ceny: promocja z gazetki, jeśli trwa; inaczej cena regularna */
+// Stała promocja z Waszych paragonów: produkt kupiony w tym sklepie co najmniej 2 razy w ostatnich 60 dniach,
+// za każdym razem z rabatem (np. „Mega Paka” albo cena z aplikacją) → zwykle płacicie tyle, ile po rabacie.
+// Zwraca ułamek ceny regularnej (mediana) i datę ostatniego zakupu albo null.
+export function receiptHabit(pid, s) {
+  const items = S.receipt_items || []; if (!items.length) return null;
+  const rc = new Map((S.receipts || []).map(r => [r.id, r]));
+  const buys = items.filter(i => i.product_id === pid).map(i => ({ i, r: rc.get(i.receipt_id) }))
+    .filter(x => x.r && x.r.store === s && x.r.bought_on && daysSince(x.r.bought_on) <= 60 && +x.i.unit_price > 0 && +x.i.qty > 0)
+    .map(x => ({ on: x.r.bought_on, f: +x.i.total / (+x.i.unit_price * +x.i.qty) })).filter(x => x.f > 0 && x.f <= 1.02)
+    .sort((a, b) => b.on.localeCompare(a.on));
+  if (buys.length < 2 || buys.some(b => b.f > 0.9)) return null;
+  const fs = buys.map(b => b.f).sort((a, b) => a - b);
+  return { f: fs[Math.floor(fs.length / 2)], last: buys[0].on, n: buys.length };
+}
 export function priceOf(pid, s) {
   const r = S.prices[pid]?.[s], own = S.hhp[pid]?.[s]; const t = today();
   const regular = own ? +own.regular : r?.regular != null ? +r.regular : null;
@@ -41,6 +55,8 @@ export function priceOf(pid, s) {
   // cena promocyjna z Waszego paragonu: ważna 7 dni od zakupu (tyle zwykle trwa promocja z gazetki)
   const mine = own?.promo != null && own.promo_on && own.promo_on <= t && daysSince(own.promo_on) <= 6 && (regular == null || +own.promo < regular) ? +own.promo : null;
   if (mine != null && (flyer == null || mine < flyer)) return { p: mine, promo: true, until: null, note: `z paragonu ${dPL(own.promo_on)}`, regular, own: true, src: 'paragon', seen: own.promo_on };
+  const habit = regular != null && own ? receiptHabit(pid, s) : null, usual = habit ? Math.round(regular * habit.f * 100) / 100 : null;
+  if (usual != null && (flyer == null || usual < flyer)) return { p: usual, promo: true, until: null, note: `stała promocja – tyle płacicie (${habit.n} paragony)`, regular, own: true, src: 'paragon', seen: habit.last, habit: true };
   if (flyer != null) return { p: flyer, promo: true, until: r.promo_to, note: r.promo_note, regular };
   // rsrc: skąd cena regularna spoza domu – „gazetka” (cena przekreślona w gazetce) albo „szacunek” (katalog)
   if (regular != null) return { p: regular, promo: false, own: !!own, src: own?.src || null, seen: own?.seen_on || null, rsrc: own ? null : r?.regular_src || null };
