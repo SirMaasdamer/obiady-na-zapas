@@ -785,9 +785,9 @@ function listByCategory(rows, manual, chosen) {
     const xs = groups[c]; if (!xs) continue;
     xs.sort((a, b) => ((a.g || a.m).done - (b.g || b.m).done) || String(a.g?.p.name || a.m.name).localeCompare(String(b.g?.p.name || b.m.name), 'pl'));
     h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="sub">${xs.filter(x => !(x.g || x.m).done).length} do kupienia</span></div>${xs.map(({ g, m }) => {
-      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
+      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
       const a = chosen.assign[g.pid], pr = a ? L.priceOf(g.pid, a.s) : null;
-      return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+      return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
   }
   return h;
@@ -833,13 +833,13 @@ function renderList() {
       const sub = gs.filter(g => !g.done).reduce((t, g) => t + (chosen.assign[g.pid]?.c || 0), 0);
       h += `<div class="grp"><div class="grp-h"><h3 class="${s !== 'none' ? 'store ' + s : ''}">${s === 'none' ? 'Bez ceny' : SN[s]}</h3>${s !== 'none' ? `<span class="num" style="font-family:var(--f-mono)">${zs(sub)} zł</span>` : ''}</div>${gs.map(g => {
         const a = chosen.assign[g.pid], pr = a ? L.priceOf(g.pid, a.s) : null;
-        return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${pr?.note ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+        return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${pr?.note ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
       }).join('')}</div>`;
     }
   }
   if (!rows.length && manual.length) { h += viewChips(); if (ui.listView === 'kat') { h += listByCategory([], manual, { assign: {} }); manual.length = 0; } }
-  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.sort((a, b) => a.done - b.done).map(m => `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
-  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
+  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.sort((a, b) => a.done - b.done).map(m => `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
+  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
   box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>';
 }
 function tickGroup(pid) {
@@ -1316,6 +1316,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-20T23:40', ic: 'cart', t: 'Zmiana ilości na liście', x: 'Stuknij nazwę pozycji na liście zakupów, żeby zmienić ilość (np. 0,5 kg albo 3 szt.) albo poprawić nazwę – bez usuwania i dopisywania od nowa.', go: 'lista' },
   { d: '2026-12-19T12:40', ic: 'book', t: 'Własne przepisy', x: 'W Przepisach stuknij + i wpisz swoje danie: składniki linijka po linijce, tak jak w zeszycie. Aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.', go: '@own-new' },
   { d: '2026-12-19T12:00', ic: 'book', t: 'Ponad 40 nowych przepisów', x: 'Dania Ewy Szczęsnej oraz sałatki, pasty, śniadania i przekąski od Ani Gotuje. „Jak w oryginale” ma teraz prawie 190 przepisów, a lista zakupów bierze z niego ilości.', go: 'przepisy' },
   { d: '2026-12-19T11:00', ic: 'book', t: 'Składniki jak w oryginale', x: 'W przepisach ze strony z linku przełącz „Jak w oryginale”, żeby zobaczyć ilości dokładnie tak, jak podaje autor – bez przeliczania na porcje.', go: 'przepisy' },
@@ -1584,10 +1585,11 @@ function historyHtml(pid) {
 /* ---------- sheet & routing ---------- */
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
-  const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'own' ? ownSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
+  const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'own' ? ownSheet() : st.type === 'item' ? itemSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
   if (!ui.sheet) return; inn.innerHTML = html; inn.classList.toggle('qa', st.type === 'listq' || st.type === 'stockq'); el.hidden = false; document.body.style.overflow = 'hidden'; fitSheet();
   if (st.type === 'recipe') drawRecipeDyn();
   if (st.type === 'own') renderOwnPrev();
+  if (st.type === 'item' && st.pid) itemHint();
   const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
 }
 function whoSheet() {
@@ -1707,6 +1709,59 @@ function renderSugg() {
     + [...receiptDict().values()].filter(r => fold(r.name).includes(q) && !hits.some(h => fold(h.p.name) === fold(r.name))).sort((a, b) => b.n - a.n).slice(0, Math.max(0, 8 - hits.length))
       .map(r => `<button type="button" class="sg" data-act="pick-r" data-n="${esc(r.name + extra)}"><span><b>${esc(r.name)}${pq ? ` <i class="qtag">${esc(extra.slice(3))}</i>` : ''}</b><small>z Waszych paragonów · ${esc(r.category)}</small></span><span class="sg-p">${zl(r.price)}<small class="store ${esc(r.store)}">${esc(r.storeName)} · ${dPL(r.date)}</small></span></button>`).join('')
     + `<div class="sub" style="padding:4px 2px">${pq ? 'Ilość z wpisu dopiszę razem z produktem.' : 'Możesz od razu dopisać ilość, np. „cebula 0,4” albo „śmietanka 2”.'} Nie ma na liście? Stuknij „Dodaj”, dopiszę jako zwykłą pozycję.</div>`;
+}
+/* ---------- edycja pozycji listy zakupów (ilość bez usuwania i dopisywania od nowa) ---------- */
+const itemDocs = pid => S.list_items.filter(x => x.product_id === pid && !x.manual);
+const qtyLabel = (p, q) => p.unit === 'kg' ? (q < 1 ? `${Math.round(q * 1000)} g` : `${String(+q.toFixed(3)).replace('.', ',')} kg`) : p.unit === 'l' ? (q < 1 ? `${Math.round(q * 1000)} ml` : `${String(+q.toFixed(3)).replace('.', ',')} l`) : `${String(+q.toFixed(2)).replace('.', ',')} ${p.unit === 'szt' ? 'szt.' : p.unit}`;
+function readItemQty(p, v) {
+  if (!['kg', 'l', 'szt'].includes(p.unit)) v = String(v || '').replace(new RegExp('\\s*' + p.unit + '\\.?$', 'i'), '');
+  const m = String(v || '').trim().toLowerCase().replace(/\s+/g, ' ').match(/^(\d+(?:[.,]\d+)?|½|¼)\s*(kg|g|dag|dkg|l|ml|szt|sztuk\w*|op|opak\w*)?\.?$/);
+  if (!m) return null;
+  const n = m[1] === '½' ? 0.5 : m[1] === '¼' ? 0.25 : parseFloat(m[1].replace(',', '.'));
+  const u = !m[2] ? null : /^szt/.test(m[2]) ? 'szt' : /^op/.test(m[2]) ? 'op' : m[2] === 'dkg' ? 'dag' : m[2];
+  return L.qtyFor(p, { n, unit: u });
+}
+function itemSheet() {
+  const st = ui.sheet;
+  if (st.id) { // pozycja wpisana tekstem („Inne”)
+    const m = S.list_items.find(x => x.id === st.id); if (!m) return '<div class="sub">Tej pozycji już nie ma na liście.</div>';
+    return `<div class="sheet-head"><div><h2>Zmień pozycję</h2></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+    <form id="f-item-m" class="sec" style="gap:12px"><div class="field"><label for="it-name">Co kupić</label><input class="input" id="it-name" maxlength="200" value="${esc(m.name || '')}" autocomplete="off"></div>
+    <div class="row" style="gap:8px"><button class="btn pri" type="submit" style="flex:1">Zapisz</button><button class="btn" type="button" data-act="del-item" data-id="${esc(m.id)}">Usuń z listy</button></div></form>`;
+  }
+  const p = S.products[st.pid], docs = itemDocs(st.pid); if (!p || !docs.length) return '<div class="sub">Tej pozycji już nie ma na liście.</div>';
+  const total = docs.reduce((t, x) => t + (+x.qty || 0), 0), rec = docs.filter(x => x.recipe_id);
+  const step = +p.pack || (p.unit === 'szt' ? 1 : 0.1);
+  return `<div class="sheet-head"><div><h2>${esc(p.name)}</h2><div class="sub" style="margin-top:4px">Teraz na liście: ${total > 0 ? buyText(p, total) : 'bez ilości'}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
+  <form id="f-item" class="sec" style="gap:12px">
+   <div class="field"><label for="it-q">Ile kupić</label>
+    <div class="row" style="gap:8px;align-items:center"><button class="round" type="button" data-act="it-step" data-k="-1" aria-label="Mniej">−</button><input class="input" id="it-q" inputmode="decimal" autocomplete="off" value="${total > 0 ? esc(qtyLabel(p, total)) : ''}" placeholder="${p.unit === 'kg' ? 'np. 0,5 kg albo 400 g' : p.unit === 'l' ? 'np. 1 l albo 500 ml' : 'np. 2'}" style="flex:1;text-align:center"><button class="round" type="button" data-act="it-step" data-k="1" aria-label="Więcej">+</button></div>
+    <div class="sub" id="it-hint"></div></div>
+   ${rec.length ? `<div class="sub">W tym z przepisów: ${rec.map(x => `${esc(x.recipe_name || 'przepis')} – ${qtyLabel(p, +x.qty || 0)}`).join(', ')}. Mniejsza ilość zmniejszy je po równo.</div>` : ''}
+   <div class="row" style="gap:8px"><button class="btn pri" type="submit" style="flex:1">Zapisz</button><button class="btn" type="button" data-act="it-del" data-pid="${esc(p.id)}">Usuń z listy</button></div>
+  </form>`.replace('data-k="1"', `data-k="1" data-step="${step}"`).replace('data-k="-1"', `data-k="-1" data-step="${step}"`);
+}
+function itemHint() {
+  const p = S.products[ui.sheet?.pid], box = $('#it-hint'); if (!p || !box) return;
+  const v = $('#it-q').value.trim(), q = readItemQty(p, v);
+  box.textContent = !v ? 'Puste pole: pozycja zostanie bez ilości.' : q ? `Kupisz: ${buyText(p, q.qty)}` : 'Nie rozumiem tej ilości – wpisz np. 2, 0,5 kg albo 400 g.';
+}
+function saveItem() {
+  const p = S.products[ui.sheet.pid], docs = itemDocs(p.id), v = $('#it-q').value.trim();
+  const q = v ? readItemQty(p, v) : { qty: 0 }; if (!q) { toast('Nie rozumiem tej ilości'); $('#it-q').focus(); return; }
+  const T = q.qty, rec = docs.filter(x => x.recipe_id), own = docs.filter(x => !x.recipe_id);
+  const R = rec.reduce((t, x) => t + (+x.qty || 0), 0), ops = [];
+  if (T >= R || !R) {
+    const rest = Math.round((T - R) * 1000) / 1000;
+    if (rest > 0) {
+      if (own.length) { ops.push({ t: 'list_items', kind: 'update', values: { qty: rest }, match: { id: own[0].id } }); if (own.length > 1) ops.push({ t: 'list_items', kind: 'delete', match: { id: own.slice(1).map(x => x.id) } }); }
+      else ops.push({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: p.id, qty: rest, pantry: !!p.pantry, name: p.name.slice(0, 200), member: ui.member || null, done: docs.every(x => x.done) }] });
+    } else if (own.length) ops.push({ t: 'list_items', kind: 'delete', match: { id: own.map(x => x.id) } });
+  } else {
+    if (own.length) ops.push({ t: 'list_items', kind: 'delete', match: { id: own.map(x => x.id) } });
+    for (const x of rec) ops.push({ t: 'list_items', kind: 'update', values: { qty: Math.round((+x.qty || 0) * T / R * 1000) / 1000 }, match: { id: x.id } });
+  }
+  closeSheet(); if (ops.length) write(ops, `${p.name}: ${T > 0 ? buyText(p, T) : 'bez ilości'}`);
 }
 function addOwn(pid, qty, label) { const p = S.products[pid]; if (!p) return; write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), product_id: pid, qty: qty > 0 ? qty : (p.pack || 1), pantry: false, name: p.name.slice(0, 200), member: ui.member || null }] }, `Dodano: ${p.name}${label ? ' · ' + label : ''}`); }
 function renderAll() { costCache = new Map(); syncFab();
@@ -1831,7 +1886,11 @@ document.addEventListener('click', async e => {
     case 'pick': addOwn(d.pid, +d.q || 0, d.l || ''); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
     case 'own-inc': addOwn(d.pid); break;
     case 'own-dec': { const own = S.list_items.filter(x => x.product_id === d.pid && !x.recipe_id && !x.manual); const last = own[own.length - 1]; if (last) write({ t: 'list_items', kind: 'delete', match: { id: last.id } }); break; }
-    case 'del-item': write({ t: 'list_items', kind: 'delete', match: { id: d.id } }); break;
+    case 'del-item': if (ui.sheet?.type === 'item') closeSheet(); write({ t: 'list_items', kind: 'delete', match: { id: d.id } }); break;
+    case 'item-edit': ui.sheet = { type: 'item', pid: d.pid }; drawSheet(); break;
+    case 'item-edit-m': ui.sheet = { type: 'item', id: d.id }; drawSheet(); break;
+    case 'it-del': { const ids = itemDocs(d.pid).map(x => x.id); closeSheet(); if (ids.length) write({ t: 'list_items', kind: 'delete', match: { id: ids } }, 'Usunięto z listy'); break; }
+    case 'it-step': { const p = S.products[ui.sheet?.pid]; if (!p) break; const cur = readItemQty(p, $('#it-q').value)?.qty || 0, st = +t.dataset.step || 1; const nx = Math.max(0, Math.round((cur + (+d.k) * st) * 1000) / 1000); $('#it-q').value = nx > 0 ? qtyLabel(p, nx) : ''; itemHint(); break; }
     case 'del-batch': write({ t: 'list_items', kind: 'delete', match: { batch: d.k } }, 'Usunięto z listy'); break;
     case 'clear-done': { const ids = S.list_items.filter(x => x.done).map(x => x.id); if (!ids.length) return toast('Nic jeszcze nie jest odhaczone.'); write({ t: 'list_items', kind: 'delete', match: { id: ids } }, `Usunięto ${ids.length} kupionych`); break; }
     case 'fz-dec': fzChange(d.id, -1); break;
@@ -1904,6 +1963,8 @@ document.addEventListener('submit', async e => {
   }
   else if (id === 'f-ask') sendAsk();
   else if (id === 'f-own') saveOwn();
+  else if (id === 'f-item') saveItem();
+  else if (id === 'f-item-m') { const v = ($('#it-name').value || '').replace(/[<>{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200); const sid = ui.sheet.id; closeSheet(); if (v) write({ t: 'list_items', kind: 'update', values: { name: v }, match: { id: sid } }, 'Zapisano'); }
   else if (id === 'f-manual') { const v = $('#manual').value.trim().slice(0, 200); if (!v) return; $('#manual').value = ''; renderSugg(); $('#manual').focus();
     const { q: vq, pq } = readEntry(v), vq0 = vq.replace(/%/g, '').trim(), exact = Object.values(S.products).find(p => !p.pantry && (fold(p.name) === vq || fold(p.name).replace(/%/g, '').trim() === vq0 || (p.kw || []).includes(vq) || (p.kw || []).includes(vq0)));
     if (exact) { const qf = pq && L.qtyFor(exact, pq); addOwn(exact.id, qf?.qty || 0, qf?.label || ''); return; } write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: v, member: ui.member || null }] }); }
@@ -1924,6 +1985,7 @@ document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderRecipes, 220); }
   else if (e.target.id === 'manual') renderSugg();
+  else if (e.target.id === 'it-q') itemHint();
   else if (e.target.id === 'own-ing') { clearTimeout(ownT); ownT = setTimeout(renderOwnPrev, 250); }
   else if (e.target.id === 'stock-q') renderStockSugg();
   else if (e.target.id === 'ml-q') { ui.sheet.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { const r = $('#ml-res'); if (r) r.innerHTML = mealResults(); }, 150); }
