@@ -1,0 +1,63 @@
+{
+  "opis": "Prośba z aplikacji: ryba po grecku (Ania Gotuje)",
+  "recipes": [
+    {
+      "id": "ryba-po-grecku-ania-gotuje",
+      "category": "wege",
+      "name": "Ryba po grecku z marchewką i pietruszką",
+      "minutes": 60,
+      "freezer": false,
+      "sides": "chleb, ziemniaki gotowane",
+      "thaw": "Podawaj na zimno albo odgrzej delikatnie na patelni. W lodówce, pod przykryciem, wytrzyma do 4 dni.",
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/ryba-po-grecku",
+      "orig": {
+        "yield": "6 porcji",
+        "items": [
+          "1 kg filetów z lekkiej białej ryby (mrożonych) lub 700 g świeżych",
+          "80 g mąki pszennej (ok. pół szklanki)",
+          "1 łyżeczka soli",
+          "1 łyżeczka pieprzu",
+          "1 łyżeczka suszonego oregano",
+          "ok. 4 łyżki oleju do smażenia",
+          "500 g marchewki (ok. 4 średnie)",
+          "300 g korzenia pietruszki (2 sztuki)",
+          "1 kawałek pora, ok. 25 cm (ok. 180 g) lub duża cebula",
+          "125 ml wody (pół szklanki)",
+          "4 łyżki koncentratu lub przecieru pomidorowego",
+          "1/5 szklanki oleju roślinnego (ok. 50 ml)",
+          "3 ziarna ziela angielskiego",
+          "2 liście laurowe",
+          "1 łyżeczka soli",
+          "1 łyżeczka papryki słodkiej"
+        ]
+      },
+      "ingredients": [
+        { "pid": "mintaj", "amt": 330, "unit": "g" },
+        { "pid": "maka", "amt": 3, "unit": "łyżka" },
+        { "pid": "sol", "amt": 1, "unit": "łyżeczka" },
+        { "pid": "pieprz", "amt": 1, "unit": "szczypta" },
+        { "pid": "oregano", "amt": 1, "unit": "szczypta" },
+        { "pid": "olej", "amt": 3, "unit": "łyżka" },
+        { "pid": "marchew", "amt": 170, "unit": "g" },
+        { "pid": "pietruszka", "amt": 100, "unit": "g" },
+        { "pid": "por", "amt": 0.5, "unit": "szt" },
+        { "pid": "koncentrat", "amt": 25, "unit": "g" },
+        { "pid": "ziele", "amt": 1, "unit": "szt" },
+        { "pid": "lisc_laurowy", "amt": 1, "unit": "szt" },
+        { "pid": "papryka_slodka", "amt": 1, "unit": "szczypta" }
+      ],
+      "steps": [
+        "Rozmroź filety (jeśli były mrożone), osusz je ręcznikiem papierowym i pokrój na porcje. Dopraw solą, pieprzem i oregano z każdej strony.",
+        "Obtocz kawałki ryby w mące i smaż na rozgrzanym oleju na średnim ogniu po 3–4 minuty z każdej strony, aż lekko się zrumienią. Między partiami wytrzyj patelnię z przypalonej mąki. Odłóż rybę na bok.",
+        "Pora posiekaj drobno i zeszklij w garnku na odrobinie oleju.",
+        "Marchewkę i korzeń pietruszki zetrzyj na tarce o grubych oczkach, dodaj do pora razem z zielem, liściem laurowym, papryką, solą i odrobiną wody. Przykryj i duś na małym ogniu ok. 20 minut.",
+        "Wmieszaj koncentrat pomidorowy i gotuj jeszcze krótko bez przykrycia, aż warzywa będą miękkie.",
+        "Połowę warzyw przełóż do naczynia, połóż na nich rybę i przykryj resztą warzyw. Podawaj na ciepło albo na zimno, np. z chlebem."
+      ]
+    }
+  ],
+  "prosby": [
+    { "id": "515061ef-3557-4d61-8b5c-54683bde2fe8", "status": "gotowe", "recipe_ids": ["ryba-po-grecku-ania-gotuje"] }
+  ]
+}
