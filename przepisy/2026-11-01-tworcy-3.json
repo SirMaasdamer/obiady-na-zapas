@@ -3951,8 +3951,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 20,
-     "unit": "łyżka"
+     "amt": 415,
+     "unit": "g"
     },
     {
      "pid": "jajka",
@@ -4555,8 +4555,8 @@
     },
     {
      "pid": "grzyby_suszone",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 33,
+     "unit": "g"
     },
     {
      "pid": "cebula",
@@ -4664,8 +4664,8 @@
     },
     {
      "pid": "maka",
-     "amt": 10,
-     "unit": "łyżka"
+     "amt": 100,
+     "unit": "g"
     },
     {
      "pid": "maslo",

@@ -905,23 +905,23 @@
     },
     {
      "pid": "skrobia",
-     "amt": 1,
-     "unit": "łyżka"
+     "amt": 10,
+     "unit": "g"
     },
     {
      "pid": "sos_sojowy",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 10,
+     "unit": "ml"
     },
     {
      "pid": "miod",
-     "amt": 1.5,
-     "unit": "łyżka"
+     "amt": 35,
+     "unit": "g"
     },
     {
      "pid": "ketchup",
-     "amt": 1,
-     "unit": "łyżka"
+     "amt": 25,
+     "unit": "g"
     },
     {
      "pid": "ocet",
@@ -1096,8 +1096,8 @@
     },
     {
      "pid": "sos_sojowy",
-     "amt": 3,
-     "unit": "łyżka"
+     "amt": 31,
+     "unit": "g"
     },
     {
      "pid": "limonka",
@@ -2018,8 +2018,8 @@
     },
     {
      "pid": "ocet",
-     "amt": 1,
-     "unit": "łyżka"
+     "amt": 33,
+     "unit": "ml"
     },
     {
      "pid": "imbir",

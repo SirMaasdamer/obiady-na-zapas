@@ -476,8 +476,8 @@
     },
     {
      "pid": "maka",
-     "amt": 5,
-     "unit": "łyżka"
+     "amt": 42,
+     "unit": "g"
     },
     {
      "pid": "papryka_slodka",
@@ -1578,8 +1578,8 @@
     },
     {
      "pid": "maka",
-     "amt": 1,
-     "unit": "łyżka"
+     "amt": 14,
+     "unit": "g"
     },
     {
      "pid": "kostka_rosolowa",
@@ -2232,8 +2232,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 20,
-     "unit": "łyżka"
+     "amt": 100,
+     "unit": "g"
     },
     {
      "pid": "jajka",
@@ -2312,8 +2312,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 6,
-     "unit": "łyżka"
+     "amt": 100,
+     "unit": "g"
     },
     {
      "pid": "mleko",
@@ -2408,8 +2408,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 18,
-     "unit": "łyżka"
+     "amt": 230,
+     "unit": "g"
     },
     {
      "pid": "jajka",
@@ -3738,8 +3738,8 @@
     },
     {
      "pid": "wino_czerwone",
-     "amt": 8,
-     "unit": "łyżka"
+     "amt": 250,
+     "unit": "ml"
     },
     {
      "pid": "tymianek",
@@ -3753,8 +3753,8 @@
     },
     {
      "pid": "maka",
-     "amt": 1,
-     "unit": "łyżka"
+     "amt": 15,
+     "unit": "g"
     },
     {
      "pid": "olej",
@@ -4417,8 +4417,8 @@
     },
     {
      "pid": "musztarda",
-     "amt": 3,
-     "unit": "łyżka"
+     "amt": 90,
+     "unit": "g"
     },
     {
      "pid": "smietana18",
@@ -4892,8 +4892,8 @@
     },
     {
      "pid": "wino_biale",
-     "amt": 3,
-     "unit": "łyżka"
+     "amt": 64,
+     "unit": "ml"
     },
     {
      "pid": "tymianek",
@@ -4980,8 +4980,8 @@
     },
     {
      "pid": "maka",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 30,
+     "unit": "g"
     },
     {
      "pid": "olej",
@@ -5215,8 +5215,8 @@
     },
     {
      "pid": "bulka_tarta",
-     "amt": 5,
-     "unit": "łyżka"
+     "amt": 30,
+     "unit": "g"
     },
     {
      "pid": "cebula",
@@ -5280,8 +5280,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 6,
-     "unit": "łyżka"
+     "amt": 96,
+     "unit": "g"
     },
     {
      "pid": "mleko",
@@ -5556,8 +5556,8 @@
     },
     {
      "pid": "bulka_tarta",
-     "amt": 4,
-     "unit": "łyżka"
+     "amt": 24,
+     "unit": "g"
     },
     {
      "pid": "jajka",
@@ -5995,8 +5995,8 @@
    "ingredients": [
     {
      "pid": "maka",
-     "amt": 8,
-     "unit": "łyżka"
+     "amt": 65,
+     "unit": "g"
     },
     {
      "pid": "mleko",
@@ -6441,8 +6441,8 @@
     },
     {
      "pid": "maka",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 24,
+     "unit": "g"
     },
     {
      "pid": "ser_zolty",
@@ -6676,8 +6676,8 @@
     },
     {
      "pid": "maka",
-     "amt": 1.5,
-     "unit": "łyżka"
+     "amt": 23,
+     "unit": "g"
     },
     {
      "pid": "ser_zolty",

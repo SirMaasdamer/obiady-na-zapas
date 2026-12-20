@@ -147,7 +147,7 @@
       "thaw": "Rozmroź w lodówce, odgrzewaj na patelni pod przykryciem z łyżką wody albo w piekarniku.",
       "ingredients": [
         { "pid": "mielone_wol", "amt": 300, "unit": "g" },
-        { "pid": "bulka_tarta", "amt": 3, "unit": "łyżka" },
+        { "pid": "bulka_tarta", "amt": 30, "unit": "g" },
         { "pid": "mleko", "amt": 50, "unit": "ml" },
         { "pid": "jajka", "amt": 1, "unit": "szt" },
         { "pid": "cebula", "amt": 50, "unit": "g" },

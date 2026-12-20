@@ -197,13 +197,13 @@
         },
         {
           "pid": "majonez",
-          "amt": 7,
-          "unit": "łyżka"
+          "amt": 160,
+          "unit": "g"
         },
         {
           "pid": "musztarda",
-          "amt": 1,
-          "unit": "łyżka"
+          "amt": 15,
+          "unit": "g"
         },
         {
           "pid": "czosnek",
@@ -370,8 +370,8 @@
         },
         {
           "pid": "przyprawa_gyros",
-          "amt": 3,
-          "unit": "łyżka"
+          "amt": 30,
+          "unit": "g"
         },
         {
           "pid": "majonez",
@@ -696,13 +696,13 @@
         },
         {
           "pid": "jogurt_naturalny_g",
-          "amt": 3,
-          "unit": "łyżka"
+          "amt": 50,
+          "unit": "g"
         },
         {
           "pid": "majonez",
-          "amt": 1,
-          "unit": "łyżka"
+          "amt": 30,
+          "unit": "g"
         },
         {
           "pid": "szczypiorek",
@@ -841,8 +841,8 @@
         },
         {
           "pid": "majonez",
-          "amt": 1,
-          "unit": "łyżka"
+          "amt": 20,
+          "unit": "g"
         },
         {
           "pid": "koperek",
@@ -974,8 +974,8 @@
         },
         {
           "pid": "majonez",
-          "amt": 9,
-          "unit": "łyżka"
+          "amt": 200,
+          "unit": "g"
         },
         {
           "pid": "cytryna",
@@ -1256,8 +1256,8 @@
         },
         {
           "pid": "tahini",
-          "amt": 4,
-          "unit": "łyżka"
+          "amt": 100,
+          "unit": "g"
         },
         {
           "pid": "czosnek",
@@ -1384,8 +1384,8 @@
         },
         {
           "pid": "sezam",
-          "amt": 3,
-          "unit": "łyżka"
+          "amt": 30,
+          "unit": "g"
         },
         {
           "pid": "oliwa",
@@ -1522,8 +1522,8 @@
         },
         {
           "pid": "maka_pszenna",
-          "amt": 1,
-          "unit": "łyżka"
+          "amt": 25,
+          "unit": "g"
         },
         {
           "pid": "papryka",
@@ -2057,8 +2057,8 @@
         },
         {
           "pid": "sezam",
-          "amt": 4,
-          "unit": "łyżka"
+          "amt": 40,
+          "unit": "g"
         },
         {
           "pid": "slonecznik",
@@ -2137,8 +2137,8 @@
         },
         {
           "pid": "maka_pszenna",
-          "amt": 1.5,
-          "unit": "szklanka"
+          "amt": 240,
+          "unit": "g"
         },
         {
           "pid": "maslo",

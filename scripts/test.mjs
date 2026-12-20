@@ -259,6 +259,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(f('woda'), '-', 'własny: woda nie trafia na listę');
 }
 
+// ---------- przepis z oryginałem: miary jak w oryginale ----------
+{
+  const { origUnitErrors } = await import('./batches.mjs');
+  const prods = new Map([['maka', { id: 'maka', name: 'Mąka', unit: 'łyżka', pantry: true, kw: ['maka'] }], ['marchew', { id: 'marchew', name: 'Marchew', unit: 'kg', kw: ['marchew'] }], ['olej', { id: 'olej', name: 'Olej', unit: 'łyżka', pantry: true }]]);
+  const r = { base: 2, orig: { items: ['500 g marchewki', '80 g mąki pszennej (ok. pół szklanki)', '4 łyżki oleju do smażenia'] },
+    ingredients: [{ pid: 'marchew', amt: 170, unit: 'g' }, { pid: 'maka', amt: 3, unit: 'łyżka' }, { pid: 'olej', amt: 3, unit: 'łyżka' }] };
+  eq(origUnitErrors(r, prods).length === 1 && origUnitErrors(r, prods)[0].startsWith('maka: oryginał podaje „80 g mąki'), true, 'walidator: mąka w łyżkach, gdy oryginał podaje gramy');
+  eq(origUnitErrors({ ...r, ingredients: [r.ingredients[0], { pid: 'maka', amt: 27, unit: 'g' }, r.ingredients[2]] }, prods).length, 0, 'walidator: mąka w gramach jak w oryginale, olej do smażenia w łyżkach');
+}
+
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------
 {
   const P = await import('../supabase/functions/paragon/plik.mjs');

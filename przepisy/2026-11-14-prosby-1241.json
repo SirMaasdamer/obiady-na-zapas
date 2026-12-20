@@ -78,7 +78,7 @@
         { "pid": "cebula", "amt": 80, "unit": "g" },
         { "pid": "maslo", "amt": 30, "unit": "g" },
         { "pid": "smietana18", "amt": 125, "unit": "ml" },
-        { "pid": "maka", "amt": 1, "unit": "łyżka" },
+        { "pid": "maka", "amt": 10, "unit": "g" },
         { "pid": "kostka_rosolowa", "amt": 0.5, "unit": "szt" },
         { "pid": "papryka_slodka", "amt": 1, "unit": "łyżeczka" },
         { "pid": "sol", "amt": 0.5, "unit": "łyżeczka" },

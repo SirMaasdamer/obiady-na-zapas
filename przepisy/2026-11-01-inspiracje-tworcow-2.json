@@ -808,8 +808,8 @@
     },
     {
      "pid": "smalec",
-     "amt": 1.5,
-     "unit": "łyżka"
+     "amt": 32,
+     "unit": "g"
     },
     {
      "pid": "cebula",
@@ -1407,8 +1407,8 @@
     },
     {
      "pid": "bulka_tarta",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 25,
+     "unit": "g"
     },
     {
      "pid": "mleko",
@@ -1591,8 +1591,8 @@
     },
     {
      "pid": "maka",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 50,
+     "unit": "g"
     },
     {
      "pid": "platki_kukurydziane",
@@ -1849,8 +1849,8 @@
     },
     {
      "pid": "sos_sojowy",
-     "amt": 2,
-     "unit": "łyżeczka"
+     "amt": 10,
+     "unit": "ml"
     },
     {
      "pid": "przyprawa_kurczak",
@@ -2596,8 +2596,8 @@
     },
     {
      "pid": "maka",
-     "amt": 2,
-     "unit": "łyżka"
+     "amt": 50,
+     "unit": "g"
     },
     {
      "pid": "olej",
@@ -2674,8 +2674,8 @@
     },
     {
      "pid": "maka",
-     "amt": 5,
-     "unit": "łyżka"
+     "amt": 180,
+     "unit": "g"
     },
     {
      "pid": "cebula",
@@ -2850,8 +2850,8 @@
     },
     {
      "pid": "maka",
-     "amt": 3,
-     "unit": "łyżka"
+     "amt": 98,
+     "unit": "g"
     },
     {
      "pid": "bulka_tarta",

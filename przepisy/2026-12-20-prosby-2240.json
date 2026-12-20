@@ -34,7 +34,7 @@
       },
       "ingredients": [
         { "pid": "mintaj", "amt": 330, "unit": "g" },
-        { "pid": "maka", "amt": 3, "unit": "łyżka" },
+        { "pid": "maka", "amt": 27, "unit": "g" },
         { "pid": "sol", "amt": 1, "unit": "łyżeczka" },
         { "pid": "pieprz", "amt": 1, "unit": "szczypta" },
         { "pid": "oregano", "amt": 1, "unit": "szczypta" },

@@ -3,6 +3,7 @@
 // supabase/functions/ingest/walidacja.mjs. Tutaj dochodzą reguły, które wymagają całego katalogu.
 import { readFile, readdir } from 'node:fs/promises';
 import { factor } from '../web/logic.js';
+import { S as LS, origPlan, origQty } from '../web/logic.js';
 import { CATEGORIES, INGREDIENT_UNITS, PRODUCT_ID, RECIPE_ID, productErrors, recipeErrors, requestResultErrors } from '../supabase/functions/ingest/walidacja.mjs';
 
 export { CATEGORIES };
@@ -21,6 +22,28 @@ export async function loadAll() {
 }
 
 // Zwraca listę błędów (pustą, gdy wszystko jest w porządku).
+// Przepis z oryginałem: gdy strona podaje gramy lub mililitry (np. „80 g mąki”), składnik ma być w tej samej mierze,
+// a nie w łyżkach czy szklankach (domownicy porównują oba widoki). Małe ilości przypraw i olej do smażenia mogą zostać w łyżkach.
+export function origUnitErrors(r, products) {
+  if (!r?.orig?.items?.length || !Array.isArray(r.ingredients)) return [];
+  const keep = LS.products; LS.products = Object.fromEntries(products);
+  try {
+    const pl = origPlan(r); if (!pl.scale) return [];
+    const out = [], seen = new Set();
+    for (const l of pl.lines) {
+      if (l.i < 0 || seen.has(l.i)) continue; seen.add(l.i);
+      const ing = r.ingredients[l.i], p = products.get(ing.pid), spoon = { 'łyżka': 15, 'łyżeczka': 5, szklanka: 250 }[ing.unit];
+      if (!p || !spoon || ['olej', 'oliwa'].includes(ing.pid) || /do smażenia|z oleju/i.test(l.text)) continue;
+      const want = p.unit === 'l' ? 'ml' : p.unit === 'kg' ? 'g' : null;
+      const qs = origQty(l.text).filter(x => x.u === 'g' || x.u === 'ml'), q = qs.find(x => x.u === want) || (p.pantry ? qs[0] : null); if (!q) continue;
+      const target = Math.round(q.n / pl.scale), ratio = target / (ing.amt * spoon);
+      if (target < 10 || ratio > 3 || ratio < 0.3) continue;
+      out.push(`${ing.pid}: oryginał podaje „${l.text}” – wpisz w ${q.u} jak w oryginale (ok. ${target} ${q.u}), nie w „${ing.unit}”`);
+    }
+    return out;
+  } finally { LS.products = keep; }
+}
+
 export function validate({ seedProducts, seedRecipes, batches }) {
   const errors = [], products = new Map(seedProducts.map(p => [p.id, p])), recipeIds = new Set(seedRecipes.map(r => r.id));
   for (const b of batches) {
@@ -54,6 +77,7 @@ export function validate({ seedProducts, seedRecipes, batches }) {
         if (!INGREDIENT_UNITS.includes(i.unit)) continue; // już zgłoszone wyżej
         if (!p.pantry && factor(i.unit, p) == null) rr(`${i.pid}: jednostki "${i.unit}" nie da się przeliczyć na ${p.unit}`);
       }
+      origUnitErrors(r, products).forEach(rr);
     }
   }
   // wyniki próśb z aplikacji (pole „prosby” w paczce) – po przepisach, bo mogą wskazywać przepisy z dowolnej paczki
