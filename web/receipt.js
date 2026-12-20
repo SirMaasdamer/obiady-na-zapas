@@ -13,10 +13,10 @@ export function norm(s) {
 const num = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
 const r2 = v => Math.round(v * 100) / 100;
 
-export const STORE_NAMES = { b: 'Biedronka', l: 'Lidl', k: 'Kaufland', z: 'Żabka', d: 'Dino', a: 'Aldi', n: 'Netto', au: 'Auchan', c: 'Carrefour', s: 'Stokrotka', r: 'Rossmann', inne: 'Inny sklep' };
+export const STORE_NAMES = { b: 'Biedronka', l: 'Lidl', k: 'Kaufland', z: 'Żabka', d: 'Dino', a: 'Aldi', n: 'Netto', au: 'Auchan', c: 'Carrefour', s: 'Stokrotka', r: 'Rossmann', i: 'Intermarché', inne: 'Inny sklep' };
 export function detectStore(text) {
   const t = norm(text);
-  const rules = [['b', /jeronimo martins|biedronk/], ['l', /\blidl\b/], ['k', /kaufland/], ['z', /zabka|zappka/], ['d', /\bdino\b/], ['a', /\baldi\b/], ['n', /\bnetto\b/], ['au', /auchan/], ['c', /carrefour/], ['s', /stokrotk/], ['r', /rossmann/]];
+  const rules = [['b', /jeronimo martins|biedronk/], ['l', /\blidl\b/], ['k', /kaufland/], ['z', /zabka|zappka/], ['d', /\bdino\b/], ['a', /\baldi\b/], ['n', /\bnetto\b/], ['au', /auchan/], ['c', /carrefour/], ['s', /stokrotk/], ['r', /rossmann/], ['i', /intermarch|\bitm\b|les mousquetaires/]];
   for (const [k, re] of rules) if (re.test(t)) return k;
   return 'inne';
 }

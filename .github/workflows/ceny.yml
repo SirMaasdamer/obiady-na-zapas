@@ -8,12 +8,13 @@ on:
     branches: [main]
     paths: ["scripts/scrape.mjs", "scripts/extract.mjs", ".github/workflows/ceny.yml"]
   schedule:
-    - cron: "30 4 * * 1,4"
+    # codziennie w nocy (02:13 w Polsce zimą): nowe gazetki pojawiają się kilka dni przed startem, więc promocje są gotowe rano
+    - cron: "13 1 * * *"
   workflow_dispatch:
     inputs:
       stores:
-        description: "Sklepy (b = Biedronka, l = Lidl, k = Kaufland)"
-        default: "b,l,k"
+        description: "Sklepy (b = Biedronka, l = Lidl, k = Kaufland, i = Intermarché, r = Rossmann)"
+        default: "b,l,k,i,r"
 
 permissions: {}
 
@@ -28,7 +29,7 @@ jobs:
     permissions:
       contents: read
     env:
-      STORES: ${{ inputs.stores || 'b,l,k' }}
+      STORES: ${{ inputs.stores || 'b,l,k,i,r' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

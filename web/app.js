@@ -5,7 +5,7 @@ import * as RC from './receipt.js';
 import * as D from './dane.js';
 
 const CFG = window.APP_CONFIG || {};
-const STORES = L.STORES, SK = L.SK, SN = L.SN;
+const STORES = L.STORES, SK = L.SK, SN = L.SN, MAIN_STORES = ['b', 'l', 'k'];
 export const CATEGORIES = [
   ['drob', 'Drób'], ['mielone', 'Mielone'], ['wieprzowina', 'Wieprzowina'], ['wolowina', 'Wołowina'],
   ['zupy', 'Zupy'], ['wege', 'Bez mięsa'], ['makaron', 'Sosy do makaronu'],
@@ -464,7 +464,9 @@ function drawRecipeDyn() {
   const md = recipeMode(r), n = md.n, m = md.m, c = L.recipeCost(r, n), re = reactFor(r.id), whole = !scalable(r), per = mealOf(r) === 'deser' ? '/kaw.' : '/porc.';
   const liked = re.like.includes(ui.member), wanted = re.want.includes(ui.member);
   if (r.own) $('#rd-react').innerHTML = ''; else $('#rd-react').innerHTML = `<div class="row"><button class="btn sm ${liked ? 'pri' : ''}" data-act="like" data-id="${esc(r.id)}">${liked ? '♥ W ulubionych' : '♡ Do ulubionych'}</button><button class="btn sm ${wanted ? 'pri' : ''}" data-act="want" data-id="${esc(r.id)}">${wanted ? '✓ Chcę to zrobić' : 'Zróbmy to'}</button>${re.like.length ? `<span class="sub">lubi: ${faces(re.like)}</span>` : ''}${re.want.length ? `<span class="sub">chce: ${faces(re.want)}</span>` : ''}</div>`;
-  const cols = [...SK.map(s => ({ k: s, n: SN[s], v: c.tot[s], miss: c.miss[s] })), { k: 'mix', n: 'Mix', v: c.mix, miss: c.mixMiss }];
+  // Intermarché i Rossmann tylko wtedy, gdy mają ceny większości składników (inaczej to głównie „brak cen”)
+  const nPriced = (r.ingredients || []).filter(i => !S.products[i.pid]?.pantry).length;
+  const cols = [...SK.filter(s => MAIN_STORES.includes(s) || c.miss[s] <= nPriced / 2).map(s => ({ k: s, n: SN[s], v: c.tot[s], miss: c.miss[s] })), { k: 'mix', n: 'Mix', v: c.mix, miss: c.mixMiss }];
   const bestK = cols.filter(x => !x.miss && x.k !== 'mix').sort((a, b) => a.v - b.v)[0]?.k;
   const promoSet = new Set(c.promos.map(x => x.pid + '|' + x.s));
   const info = (r.ingredients || []).map(i => {
@@ -475,7 +477,7 @@ function drawRecipeDyn() {
   });
   const ing = info.map(x => `<li><span class="nm">${esc(x.name)}${x.tag ? `<small>${x.tag}</small>` : ''}</span><span class="q">${x.amt}${x.buy ? `<small>${x.buy}</small>` : ''}</span></li>`).join('');
   $('#rd-dyn').innerHTML = `
-  <div class="sec"><h4>${md.origOk ? `${r.own ? 'Koszt' : 'Koszt jak w oryginale'} (${esc(r.orig.yield || origPortions(n))})` : whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
+  <div class="sec"><h4>${md.origOk ? `${r.own ? 'Koszt' : 'Koszt jak w oryginale'} (${esc(r.orig.yield || origPortions(n))})` : whole ? `Koszt całego przepisu (${yieldText(r)})` : `Koszt ${n} porcji`}</h4><div class="costgrid" style="grid-template-columns:repeat(${Math.min(cols.length, 4)},1fr)">${cols.map(x => `<div class="cost ${x.k === bestK ? 'best' : ''}"><span class="lbl ${x.k !== 'mix' ? 'store ' + x.k : ''}">${x.n}</span><b class="num">${zs(x.v)}</b><small>${x.miss ? `bez ${x.miss} cen` : zs(x.v / n) + per}</small></div>`).join('')}</div>
    <div class="sub">„Mix” to każdy składnik w najtańszym sklepie. Liczone proporcjonalnie, bez przypraw.</div></div>
   <div class="row"><button class="btn pri" data-act="to-list" style="flex:1">${md.origOk ? (r.own ? 'Dodaj składniki do listy' : 'Dodaj składniki z oryginału do listy') : whole ? 'Dodaj składniki do listy' : `Dodaj ${n} porcji do listy`}</button>${r.freezer === false ? '' : `<button class="btn" data-act="to-freezer">${whole ? 'Gotowe' : 'Ugotowane'} → do zamrażarki</button>`}</div>
   ${ingSection(r, whole ? yieldText(r) : n + ' porcji', ing, md, info)}
@@ -1316,6 +1318,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-21T00:20', ic: 'tag', t: 'Intermarché i Rossmann, ceny codziennie', x: 'Promocje pobieram teraz co noc, także z Intermarché i Rossmanna (chemia i kosmetyki). Przy ofertach widać gramaturę i warunki, np. „z aplikacją Lidl Plus” albo „przy zakupie 2”.', go: 'ceny' },
   { d: '2026-12-20T23:40', ic: 'cart', t: 'Zmiana ilości na liście', x: 'Stuknij nazwę pozycji na liście zakupów, żeby zmienić ilość (np. 0,5 kg albo 3 szt.) albo poprawić nazwę – bez usuwania i dopisywania od nowa.', go: 'lista' },
   { d: '2026-12-19T12:40', ic: 'book', t: 'Własne przepisy', x: 'W Przepisach stuknij + i wpisz swoje danie: składniki linijka po linijce, tak jak w zeszycie. Aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.', go: '@own-new' },
   { d: '2026-12-19T12:00', ic: 'book', t: 'Ponad 40 nowych przepisów', x: 'Dania Ewy Szczęsnej oraz sałatki, pasty, śniadania i przekąski od Ani Gotuje. „Jak w oryginale” ma teraz prawie 190 przepisów, a lista zakupów bierze z niego ilości.', go: 'przepisy' },
@@ -1378,13 +1381,15 @@ function renderPrices() {
   }
   const all = Object.values(S.products).filter(p => !q || p.name.toLowerCase().includes(q));
   const priced = all.filter(p => !p.pantry), pantry = all.filter(p => p.pantry);
-  let h = `<div class="sub">Czerwone ceny pochodzą z aktualnych ofert sklepów. „Gazetka” to cena regularna przekreślona w ostatniej gazetce, a „szac.” to cena orientacyjna: stuknij, żeby wpisać prawdziwą. Wpisane ceny widzi tylko Wasz dom.</div><div class="ptable"><div class="prow head"><span>Produkt</span>${STORES.map(s => `<span class="store ${s.k}" style="text-align:center">${s.n}</span>`).join('')}</div>`;
+  // kolumny: trzy główne sklepy oraz Intermarché i Rossmann, jeśli mają ceny któregoś z pokazanych produktów
+  const vis = SK.filter(s => MAIN_STORES.includes(s) || priced.some(p => L.priceOf(p.id, s)));
+  let h = `<div class="sub">Czerwone ceny pochodzą z aktualnych ofert sklepów. „Gazetka” to cena regularna przekreślona w ostatniej gazetce, a „szac.” to cena orientacyjna: stuknij, żeby wpisać prawdziwą. Wpisane ceny widzi tylko Wasz dom.</div><div class="ptable" style="--nst:${vis.length};--stw:${vis.length > 3 ? 52 : 64}px"><div class="prow head"><span>Produkt</span>${vis.map(k => `<span class="store ${k}" style="text-align:center">${k === 'i' ? 'Inter­marché' : SN[k]}</span>`).join('')}</div>`;
   const cats = [...new Set([...PCATS, ...priced.map(p => p.cat || 'inne')])];
   for (const c of cats) {
     const ps = priced.filter(p => (p.cat || 'inne') === c).sort((a, b) => a.name.localeCompare(b.name, 'pl')); if (!ps.length) continue;
     h += `<div class="prow cat">${esc(c)}</div>` + ps.map(p => {
-      const vals = SK.map(s => L.priceOf(p.id, s)), have = vals.filter(Boolean), min = Math.min(...have.map(v => v.p));
-      return `<div class="prow"><div class="nm">${esc(p.name)}<small>${p.loose ? 'za kg' : fmtPack(p)}</small></div>${SK.map((s, i) => {
+      const vals = vis.map(s => L.priceOf(p.id, s)), have = vals.filter(Boolean), min = Math.min(...have.map(v => v.p));
+      return `<div class="prow"><div class="nm">${esc(p.name)}<small>${p.loose ? 'za kg' : fmtPack(p)}</small></div>${vis.map((s, i) => {
         const v = vals[i];
         const cls = !v ? 'none' : v.promo ? 'promo' : (v.p === min && have.length > 1 ? 'cheap' : '');
         const tag = !v ? '' : v.promo ? (v.until ? 'do ' + dPL(v.until) : v.src === 'paragon' ? 'promo z paragonu' : 'promo') : v.src === 'paragon' ? 'paragon' : v.own ? 'Wasza' : v.rsrc === 'gazetka' ? 'gazetka' : 'szac.';

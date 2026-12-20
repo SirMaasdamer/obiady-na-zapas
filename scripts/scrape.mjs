@@ -16,14 +16,19 @@ import { join } from 'node:path';
 import { sleep, today, env } from './lib.mjs';
 import { loadAll, buildKatalog } from './batches.mjs';
 import { matchOffers, findValidity, scoreLink, scoreOfferLink, aggOffers } from './extract.mjs';
+import { lidlLeaflets, kauflandLeaflets, intermarcheLeaflets, getBuffer, pdfPagesText, matchPdf, mergeOffers, rossmannOffers } from './gazetki.mjs';
 
 const run = promisify(execFile);
 const STORES = {
   b: { name: 'Biedronka', home: 'https://www.biedronka.pl/pl', start: ['https://www.biedronka.pl/pl/gazetki'] },
   l: { name: 'Lidl', home: 'https://www.lidl.pl/', start: ['https://www.lidl.pl/c/nasze-gazetki/s10008614', 'https://www.lidl.pl/'] },
   k: { name: 'Kaufland', home: 'https://www.kaufland.pl/', start: ['https://sklep.kaufland.pl/gazeta-reklamowa.html'] },
+  i: { name: 'Intermarché', home: 'https://www.intermarche.pl/', start: ['https://www.intermarche.pl/gazetka'], noBrowser: true },
+  r: { name: 'Rossmann', home: 'https://www.rossmann.pl/promocje', start: [], noBrowser: true, online: true },
 };
-const ONLY = (env('STORES', false) || 'b,l,k').split(',').map(s => s.trim()).filter(s => STORES[s]); // STORES=blix: tylko próba Blix
+// gazetki z warstwą tekstu (PDF) pobierane wprost, bez przeglądarki: gramatura, cena jednostkowa, warunki promocji
+const PDF_LEAFLETS = { l: lidlLeaflets, k: kauflandLeaflets, i: intermarcheLeaflets };
+const ONLY = (env('STORES', false) || 'b,l,k,i,r').split(',').map(s => s.trim()).filter(s => STORES[s]); // STORES=blix: tylko próba Blix
 const MAX_PAGES = +(env('MAX_PAGES', false) || 60);
 const PAUSE = +(env('PAUSE_MS', false) || 1200); // przerwa między stronami agregatora (uprzejmość wobec serwisu)
 const log = (...a) => console.log(...a);
@@ -93,13 +98,13 @@ ctx.on('response', async r => {
 });
 
 // ---------- agregatory gazetek: wyszukiwanie produktu w ofertach danego sklepu (tekst, nie obrazy) ----------
-const AGG_SLUG = { b: 'biedronka', l: 'lidl', k: 'kaufland' };
+const AGG_SLUG = { b: 'biedronka', l: 'lidl', k: 'kaufland', i: 'intermarche' };
 // strona /oferty/<słowo> nie istnieje dla żadnego sklepu, jeśli nie istnieje dla pierwszego: kolejne sklepy jej nie sprawdzają
 const MISSING_KW = new Set();
 // Kolejka słów: najpierw składniki przepisów (do 4 nazw), potem zakupy domowe (1 nazwa); kilka kart równolegle
 // i limit czasu na sklep, żeby cały przebieg zmieścił się w godzinie limitu GitHub Actions.
 const WORKERS = +(env('AGG_WORKERS', false) || 3);
-const AGG_MIN = +(env('AGG_MIN', false) || 14);
+const AGG_MIN = +(env('AGG_MIN', false) || 12);
 function aggKeywords() {
   const out = [], seen = new Set();
   const add = (p, n) => { for (const kw of p.kw.slice(0, n).map(k => k.trim())) if (kw && !seen.has(kw)) { seen.add(kw); out.push(kw); } };
@@ -272,44 +277,80 @@ async function leafletPages(page, url) {
 }
 
 const OUT = { offers: [], promos: [], runs: [] };
-function collect(store, leaflet, pages, agg = []) {
+function collect(store, leaflet, pages, agg = [], pdf = []) {
   const all = pages.map(p => p.text).join('\n');
   const v = findValidity(all, today()) || { valid_from: today(), valid_to: new Date(Date.now() + 6 * 864e5).toLocaleDateString('sv-SE') };
   // tekst (www, PDF) ma pierwszeństwo; OCR tylko dla produktów, których tam nie było, i z węższym zakresem cen
   // gazetki.pl: dane strukturalne, sklep i daty podane wprost → najpewniejsze; strony sklepu uzupełniają resztę
-  const fromAgg = aggOffers(agg, catalog, AGG_SLUG[store], STORES[store].name, today());
+  const fromAgg0 = aggOffers(agg, catalog, AGG_SLUG[store], STORES[store].name, today());
+  const fromAgg = mergeOffers(fromAgg0, pdf, { minConf: 3 }), fromPdf = fromAgg.length - fromAgg0.length;
   const own = matchOffers(pages.filter(p => p.src !== 'ocr'), catalog.filter(p => !fromAgg.some(o => o.product_id === p.id)));
   const exact = [...fromAgg, ...own];
   const got = new Set(exact.map(o => o.product_id));
   const fromOcr = matchOffers(pages.filter(p => p.src === 'ocr'), catalog.filter(p => !got.has(p.id)))
     .filter(o => { const p = catalog.find(c => c.id === o.product_id); return o.price_for_pack >= p.ref * 0.5 && o.price_for_pack <= p.ref * 1.1; })
     .map(o => ({ ...o, note: 'odczyt OCR, sprawdź w sklepie' }));
-  const rows = [...exact, ...fromOcr].map(o => ({ store, leaflet: o.page === 'gazetki.pl' ? `https://www.gazetki.pl/sklepy/${AGG_SLUG[store]}/gazetka` : leaflet, valid_from: v.valid_from, valid_to: v.valid_to, ...o, page: o.page == null ? null : String(o.page) }));
+  const rows = [...exact, ...fromOcr].map(o => ({ store, leaflet: o.leaflet || (o.page === 'gazetki.pl' ? `https://www.gazetki.pl/sklepy/${AGG_SLUG[store]}/gazetka` : leaflet), valid_from: v.valid_from, valid_to: v.valid_to, ...o, page: o.page == null ? null : String(o.page) }));
   const name = Object.fromEntries(catalog.map(p => [p.id, p.name]));
   OUT.offers.push(...rows);
   dbg(store, `\n===== DOPASOWANE (${rows.length}):`); rows.forEach(r => dbg(store, `  ${r.product_id}: ${r.price_for_pack} zł ← „${r.name}” (${r.unit_info || ''})`));
   for (const pg of pages) dbg(store, `źródło ${pg.src}/${pg.page}: ${pg.text.length} znaków`);
   OUT.promos.push(...rows.map(r => ({ product_id: r.product_id, name: name[r.product_id], store, store_name: STORES[store].name, promo: r.price_for_pack, regular: r.regular, from: r.valid_from, to: r.valid_to, note: [r.name, r.note].filter(Boolean).join(' · ').slice(0, 200) })));
   const chars = all.replace(/\s/g, '').length, ok = chars > 500 || fromAgg.length > 0;
-  OUT.runs.push({ store, ran_at: new Date().toISOString(), status: ok ? 'ok' : 'error', valid_from: v.valid_from, valid_to: v.valid_to, matched: rows.length, message: ok ? `gazetki.pl: ${fromAgg.length} · strony sklepu: ${own.length} · OCR: ${fromOcr.length}` : 'Nie udało się odczytać tekstu ofert.' });
+  OUT.runs.push({ store, ran_at: new Date().toISOString(), status: ok ? 'ok' : 'error', valid_from: v.valid_from, valid_to: v.valid_to, matched: rows.length, message: ok ? `gazetki.pl: ${fromAgg0.length} · PDF: ${fromPdf} (+ gramatura/warunki: ${fromAgg.slice(0, fromAgg0.length).filter(a => a.unit_info || a.note).length}) · strony sklepu: ${own.length} · OCR: ${fromOcr.length}` : 'Nie udało się odczytać tekstu ofert.' });
   return { matched: rows.length, exact: exact.length, ocr: fromOcr.length, valid: v, ok };
 }
 
 let failed = 0;
+// PDF gazetek: oferty z datami danej gazetki (tylko spożywcze i chemia; katalogi z ubraniami itp. pomijamy)
+async function pdfOffers(store) {
+  if (!PDF_LEAFLETS[store]) return [];
+  let list = [];
+  try { list = (await PDF_LEAFLETS[store]()).filter(g => g.food && g.from && g.to && g.to >= today()); } catch (e) { log(`   lista gazetek PDF: ${e.message}`); return []; }
+  const out = [];
+  for (const g of list.slice(0, 6)) {
+    try {
+      const pages = await pdfPagesText(await getBuffer(g.pdf), run);
+      const found = matchPdf(pages, catalog, { store }).map(o => ({ ...o, valid_from: g.from || today(), valid_to: g.to || null, leaflet: g.url }));
+      log(`   PDF ${g.name} (${g.from} – ${g.to}): ${pages.length} stron, ${found.length} produktów`);
+      dbg(store, `PDF ${g.pdf}: ${found.length}`); found.forEach(o => dbg(store, `  pdf ${o.product_id}: ${o.price_for_pack} (${o.unit_info || ''}) ${o.note || ''} pewność ${o.conf} ← „${o.name}”`));
+      out.push(...found);
+    } catch (e) { log(`   PDF ${g.name}: ${e.message}`); }
+  }
+  // ten sam produkt w kilku gazetkach: najpewniejsza, potem najtańsza oferta
+  const best = new Map();
+  for (const o of out) { const c = best.get(o.product_id); if (!c || o.conf > c.conf || (o.conf === c.conf && o.price_for_pack < c.price_for_pack)) best.set(o.product_id, o); }
+  return [...best.values()];
+}
+
+// Rossmann: promocje ze sklepu online (chemia, higiena) – dane strony, bez przeglądarki
+async function rossmann() {
+  const nonFood = catalog.filter(p => ['chemia', 'higiena', 'dziecko', 'dom'].includes(p.cat));
+  const { offers } = await rossmannOffers(nonFood, { log });
+  const from = today(), to = new Date(Date.now() + 6 * 864e5).toLocaleDateString('sv-SE');
+  const rows = offers.map(o => ({ store: 'r', leaflet: 'https://www.rossmann.pl/promocje', valid_from: from, valid_to: to, ...o }));
+  OUT.offers.push(...rows);
+  OUT.promos.push(...rows.map(r => ({ product_id: r.product_id, name: catalog.find(p => p.id === r.product_id)?.name, store: 'r', store_name: 'Rossmann', promo: r.price_for_pack, regular: r.regular, from, to, note: [r.name, r.note].filter(Boolean).join(' · ').slice(0, 200) })));
+  OUT.runs.push({ store: 'r', ran_at: new Date().toISOString(), status: 'ok', valid_from: from, valid_to: to, matched: rows.length, message: `sklep online: ${rows.length}` });
+  log(`  produkty z katalogu: ${rows.length}`);
+}
+
 for (const store of ONLY) {
   log(`\n▶ ${STORES[store].name}`);
+  if (store === 'r') { try { await rossmann(); } catch (e) { failed++; log(`  ✗ ${e.message}`); OUT.runs.push({ store, ran_at: new Date().toISOString(), status: 'error', message: e.message.slice(0, 500) }); } continue; }
   const page = await ctx.newPage();
   try {
     curStore = store;
-    const pages = await offerPages(store, page);
-    const leaflets = await findLeaflets(store, page);
+    const pages = STORES[store].noBrowser ? [] : await offerPages(store, page);
+    const leaflets = STORES[store].noBrowser ? [] : await findLeaflets(store, page);
     for (const url of leaflets) { log(`  gazetka: ${url}`); pages.push(...await leafletPages(page, url)); }
+    const pdf = await pdfOffers(store);
     const agg = await aggregatorPages(store, page);
     const js = [...(JSON_LINES[store]?.values() || [])].flat();
     if (js.length) { pages.push({ page: 'json', text: js.join('\n\n'), src: 'json' }); log(`   dane JSON: ${js.length} pozycji`); }
     curStore = null;
-    if (!pages.length && !agg.length) throw new Error('Nie znalazłem ani ofert, ani gazetki na stronie sklepu.');
-    const s = collect(store, leaflets[0] || STORES[store].home, pages, agg);
+    if (!pages.length && !agg.length && !pdf.length) throw new Error('Nie znalazłem ani ofert, ani gazetki na stronie sklepu.');
+    const s = collect(store, leaflets[0] || STORES[store].home, pages, agg, pdf);
     if (!s.ok) failed++;
     log(`  ważne ${s.valid.valid_from} – ${s.valid.valid_to}; produkty z katalogu: ${s.exact} z tekstu, ${s.ocr} z OCR`);
   } catch (e) {
@@ -354,7 +395,7 @@ async function blixProbe() {
     await page.close();
   }
 }
-if (env('BLIX_PROBE', false) !== '0') { log('\n▶ Blix (próba)'); await blixProbe().catch(e => log('  blix: ' + e.message)); }
+if (env('BLIX_PROBE', false) === '1') { log('\n▶ Blix (próba)'); await blixProbe().catch(e => log('  blix: ' + e.message)); }
 // tanszykoszyk.pl: sprawdzone 2.11.2026 – regulamin serwisu zabrania automatycznego pobierania danych bez zgody operatora,
 // a robots.txt blokuje /api/. Nie pobieramy stamtąd danych, dopóki operator się nie zgodzi.
 

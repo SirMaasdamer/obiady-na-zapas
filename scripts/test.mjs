@@ -17,7 +17,7 @@ eq(L.priceOf('kurczak_filet', 'l').p, 14.99, 'aktywna promocja');
 eq(L.priceOf('mascarpone', 'b').p, 6.99, 'wygasła promocja → cena regularna');
 const r = L.S.recipes['kurczak-mascarpone'], c = L.recipeCost(r, 8);
 eq(c.promos.some(x => x.pid === 'kurczak_filet' && x.s === 'l'), true, 'promocja widoczna w koszcie');
-eq(Object.values(c.miss).every(v => v === 0), true, 'wszystkie składniki mają ceny');
+eq(['b', 'l', 'k'].every(s => c.miss[s] === 0), true, 'wszystkie składniki mają ceny');
 for (const rr of recipes) for (const i of rr.ingredients) { const p = L.S.products[i.pid]; if (!p.pantry && L.factor(i.unit, p) == null) { fails++; console.log('✗ jednostka', rr.id, i.pid, i.unit); } }
 console.log('✓ jednostki składników zgodne z produktami');
 L.S.list_items = r.ingredients.map((i, k) => ({ id: 'x' + k, product_id: i.pid, qty: L.needOf(i, 4, L.S.products[i.pid]) }));
@@ -267,6 +267,29 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
     ingredients: [{ pid: 'marchew', amt: 170, unit: 'g' }, { pid: 'maka', amt: 3, unit: 'łyżka' }, { pid: 'olej', amt: 3, unit: 'łyżka' }] };
   eq(origUnitErrors(r, prods).length === 1 && origUnitErrors(r, prods)[0].startsWith('maka: oryginał podaje „80 g mąki'), true, 'walidator: mąka w łyżkach, gdy oryginał podaje gramy');
   eq(origUnitErrors({ ...r, ingredients: [r.ingredients[0], { pid: 'maka', amt: 27, unit: 'g' }, r.ingredients[2]] }, prods).length, 0, 'walidator: mąka w gramach jak w oryginale, olej do smażenia w łyżkach');
+}
+
+// ---------- gazetki PDF: cena jednostkowa, gramatura, warunki; łączenie z agregatorem ----------
+{
+  const G = await import('./gazetki.mjs');
+  const u = t => G.unitPrices(norm(t)).map(x => `${x.v}/${x.per}${x.reg ? ' reg' : ''}`).join(', ');
+  eq(u('285/340 g puszka\n(=100 g 1,54)'), '15.4/kg', 'PDF: cena za 100 g (Kaufland)');
+  eq(u('1 L = 4,99'), '4.99/l', 'PDF: cena za litr (Lidl)');
+  eq(u('cena poza promocją: 1 kg = 15,95'), '15.95/kg reg', 'PDF: cena regularna za kg');
+  eq(u('200 g, 17,50 zł / 1 kg'), '17.5/kg', 'PDF: cena za kg (Intermarché)');
+  eq(JSON.stringify(G.packSize('czterosztuk, 4 x 2 l')), JSON.stringify({ n: 2, unit: 'l', count: 4, text: '4 x 2 l' }), 'PDF: wielopak 4 × 2 l');
+  const prods = [{ id: 't_kuk', name: 'Kukurydza konserwowa', unit: 'kg', pack: 0.34, kw: ['kukurydza'], ref: 4.5 }, { id: 't_ogk', name: 'Ogórki kiszone', unit: 'kg', pack: 1, kw: ['ogorki kiszone'], ref: 8 }, { id: 't_og', name: 'Ogórki', unit: 'kg', pack: 1, loose: true, kw: ['ogorki'], ref: 7 }];
+  const pages = [{ page: 3, text: 'BONDUELLE\nKukurydza\nzłocista\n285/340 g\npuszka\n(=100 g 1,54)\n\nTYLKO\nZ KARTĄ\n\n4\n\n39\n\nOgórki kiszone\n1 kg\n1 kg = 5,99\n5,99\n' }];
+  const of = G.matchPdf(pages, prods, { store: 'k' });
+  const kuk = of.find(o => o.product_id === 't_kuk');
+  eq(kuk && kuk.price_for_pack === 5.24 && /Kaufland Card/.test(kuk.note || ''), true, 'PDF: kukurydza z ceny za 100 g × opakowanie z katalogu, z kartą');
+  eq(of.some(o => o.product_id === 't_og'), false, 'PDF: „Ogórki kiszone” nie są ogórkami świeżymi');
+  const m = G.mergeOffers([{ product_id: 't_ogk', price_for_pack: 6.0, note: null }], [{ product_id: 't_ogk', price_for_pack: 5.99, unit_info: '1 kg', note: 'z aplikacją Lidl Plus', conf: 3 }, { product_id: 't_kuk', price_for_pack: 5.24, conf: 2 }]);
+  eq(m.length === 1 && m[0].unit_info === '1 kg' && m[0].note === 'z aplikacją Lidl Plus', true, 'PDF: zgodna oferta agregatora dostaje gramaturę i uwagę; niepewna oferta z PDF pominięta');
+  const html = '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { items: [{ type: 'Product', brand: 'Velvet', name: '', caption: 'papier toaletowy, 8 rolek', price: 9.99, oldPrice: 13.49, unit: '8 szt.', pricePerUnit: '1 szt. = 1,25 zł' }] } }) + '</script>';
+  const ri = G.rossmannItems(html);
+  eq(ri.length === 1 && ri[0].price === 9.99 && ri[0].name.startsWith('Velvet papier toaletowy'), true, 'Rossmann: pozycja z danych strony');
+  eq(G.matchRossmann(ri, [{ id: 'pt', name: 'Papier toaletowy', kw: ['papier toaletowy'], ref: 12 }])[0]?.regular, 13.49, 'Rossmann: dopasowanie z ceną przed obniżką');
 }
 
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------

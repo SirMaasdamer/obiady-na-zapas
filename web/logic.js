@@ -1,5 +1,5 @@
 // Czysta logika: ceny, ilości, koszt przepisu, plan zakupów. Bez DOM, testowalna w Node.
-export const STORES = [{ k: 'b', n: 'Biedronka' }, { k: 'l', n: 'Lidl' }, { k: 'k', n: 'Kaufland' }];
+export const STORES = [{ k: 'b', n: 'Biedronka' }, { k: 'l', n: 'Lidl' }, { k: 'k', n: 'Kaufland' }, { k: 'i', n: 'Intermarché' }, { k: 'r', n: 'Rossmann' }];
 export const SK = STORES.map(s => s.k);
 export const SN = Object.fromEntries(STORES.map(s => [s.k, s.n]));
 
@@ -240,9 +240,16 @@ export function aggList() {
   return { rows: fin(rows), pantry: fin(pantry), manual };
 }
 
-/* warianty zakupów: 1, 2 lub 3 sklepy; każdy produkt w najtańszym z wybranych */
-export function plans(rows) {
-  const todo = rows.filter(g => !g.done), subs = [['b'], ['l'], ['k'], ['b', 'l'], ['b', 'k'], ['l', 'k'], ['b', 'l', 'k']];
+/* warianty zakupów: 1, 2 lub 3 sklepy (spośród tych, które mają ceny produktów z listy); każdy produkt w najtańszym z wybranych */
+export function storeSubsets(keys, max = 3) {
+  const out = [];
+  const go = (i, cur) => { if (cur.length) out.push(cur); if (cur.length === max) return; for (let j = i; j < keys.length; j++) go(j + 1, [...cur, keys[j]]); };
+  go(0, []); return out;
+}
+export function plans(rows, stores = SK) {
+  const todo = rows.filter(g => !g.done);
+  const live = stores.filter(s => rows.some(g => costBuy(g.p, s, g.q) != null));
+  const subs = storeSubsets(live.length ? live : stores.slice(0, 3));
   return subs.map(st => {
     let total = 0, missing = 0; const assign = {};
     for (const g of rows) {

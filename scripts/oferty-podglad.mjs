@@ -13,7 +13,7 @@ const t = today();
 const { data } = checkOffers({ offers: run.offers || [], runs: run.runs || [] });
 const okStores = new Set(data.runs.filter(r => r.status === 'ok').map(r => r.store));
 const keep = (arr, toKey) => (arr || []).filter(x => !okStores.has(x.store) && (x[toKey] || '9999') >= t);
-const promos = (run.promos || []).filter(p => /^[a-z0-9_]{1,60}$/.test(p?.product_id || '') && ['b', 'l', 'k'].includes(p.store)).map(p => ({
+const promos = (run.promos || []).filter(p => /^[a-z0-9_]{1,60}$/.test(p?.product_id || '') && ['b', 'l', 'k', 'i', 'r'].includes(p.store)).map(p => ({
   product_id: p.product_id, name: cleanText(p.name, 120), store: p.store, store_name: cleanText(p.store_name, 30),
   promo: num(p.promo, 0.01, 9999), regular: num(p.regular, 0.01, 9999), from: p.from || null, to: p.to || null, note: cleanText(p.note, 200),
 }));
