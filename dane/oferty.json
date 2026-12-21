@@ -1,6 +1,51 @@
 {
- "updated": "2026-12-20T23:34:46.013Z",
+ "updated": "2026-12-21T01:05:56.828Z",
  "runs": [
+  {
+   "store": "b",
+   "ran_at": "2026-12-21T00:36:51.469Z",
+   "status": "ok",
+   "message": "gazetki.pl: 3 · PDF: 0 (+ gramatura/warunki: 0) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-20",
+   "valid_to": "2026-12-23",
+   "matched": 3
+  },
+  {
+   "store": "l",
+   "ran_at": "2026-12-21T00:47:48.322Z",
+   "status": "ok",
+   "message": "gazetki.pl: 25 · PDF: 44 (+ gramatura/warunki: 1) · strony sklepu: 4 · OCR: 0",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-23",
+   "matched": 73
+  },
+  {
+   "store": "k",
+   "ran_at": "2026-12-21T00:57:32.309Z",
+   "status": "ok",
+   "message": "gazetki.pl: 121 · PDF: 20 (+ gramatura/warunki: 31) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-17",
+   "valid_to": "2026-12-23",
+   "matched": 141
+  },
+  {
+   "store": "i",
+   "ran_at": "2026-12-21T01:02:55.243Z",
+   "status": "ok",
+   "message": "gazetki.pl: 78 · PDF: 11 (+ gramatura/warunki: 5) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-27",
+   "matched": 89
+  },
+  {
+   "store": "r",
+   "ran_at": "2026-12-21T01:05:56.748Z",
+   "status": "ok",
+   "message": "sklep online: 41",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-27",
+   "matched": 41
+  },
   {
    "store": "b",
    "ran_at": "2026-12-20T23:08:25.358Z",
@@ -225,51 +270,6 @@
    "valid_from": "2026-11-30",
    "valid_to": "2026-12-06",
    "matched": 24
-  },
-  {
-   "store": "k",
-   "ran_at": "2026-11-30T06:26:05.705Z",
-   "status": "ok",
-   "message": "gazetki.pl: 49 · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-11-26",
-   "valid_to": "2026-12-02",
-   "matched": 49
-  },
-  {
-   "store": "b",
-   "ran_at": "2026-11-26T05:49:57.610Z",
-   "status": "ok",
-   "message": "gazetki.pl: 27 · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-11-26",
-   "valid_to": "2026-11-28",
-   "matched": 27
-  },
-  {
-   "store": "l",
-   "ran_at": "2026-11-26T06:02:22.154Z",
-   "status": "ok",
-   "message": "gazetki.pl: 31 · strony sklepu: 1 · OCR: 0",
-   "valid_from": "2026-11-26",
-   "valid_to": "2026-11-28",
-   "matched": 32
-  },
-  {
-   "store": "k",
-   "ran_at": "2026-11-26T06:14:35.891Z",
-   "status": "ok",
-   "message": "gazetki.pl: 49 · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-11-26",
-   "valid_to": "2026-12-02",
-   "matched": 49
-  },
-  {
-   "store": "b",
-   "ran_at": "2026-11-23T05:57:39.947Z",
-   "status": "ok",
-   "message": "gazetki.pl: 20 · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-11-19",
-   "valid_to": "2026-11-25",
-   "matched": 20
   }
  ],
  "promos": [
@@ -305,6 +305,17 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "Awokado zielone sztuka"
+  },
+  {
+   "product_id": "bagietka",
+   "name": "Bagietka",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 2.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Bagietka z masłem · warunek: przy zakupie 2 szt."
   },
   {
    "product_id": "bagietka",
@@ -347,7 +358,7 @@
    "promo": 14.99,
    "regular": 21.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "AA Help balsam do ciała, Awokado, kuracja nawilżająca, skóra sucha i odwodniona · 100 ml = 3,75 zł"
   },
   {
@@ -358,7 +369,7 @@
    "promo": 1,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Baton Crush caramel white chocolate & salted peanuts E.Wedel"
   },
   {
@@ -380,7 +391,7 @@
    "promo": 21.9,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Boczek surowy wędzony"
   },
   {
@@ -435,7 +446,7 @@
    "promo": 7,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Borówka amerykańska Hortex"
   },
   {
@@ -507,6 +518,17 @@
   {
    "product_id": "chipsy",
    "name": "Chipsy",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 6.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Chipsy"
+  },
+  {
+   "product_id": "chipsy",
+   "name": "Chipsy",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 4.99,
@@ -523,7 +545,7 @@
    "promo": 3,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Chipsy Fromage Lay's"
   },
   {
@@ -567,7 +589,7 @@
    "promo": 2,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Chrupki kukurydziane Cheese Cheetos"
   },
   {
@@ -600,7 +622,7 @@
    "promo": 4.79,
    "regular": 5.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "A…psik Chusteczki higieniczne chusteczki higieniczne, 3-warstwowe · 1 szt. = 0,05 zł"
   },
   {
@@ -611,7 +633,7 @@
    "promo": 5.49,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Chusteczki nawilżane dla dzieci 100% bawełny Ultra Sensitive Lupilu"
   },
   {
@@ -624,6 +646,17 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "Chusteczki nawilżane dla dzieci Pure Kindii"
+  },
+  {
+   "product_id": "ciastka",
+   "name": "Ciastka",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 6.39,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Ciastka z kremem"
   },
   {
    "product_id": "ciastka",
@@ -670,15 +703,26 @@
    "note": "Ciasto na tartę Henglein"
   },
   {
+   "product_id": "cielecina",
+   "name": "Cielęcina",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 19.98,
+   "regular": 23.98,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Cielęcina · z aplikacją Lidl Plus"
+  },
+  {
    "product_id": "cola",
    "name": "Cola 2 l",
    "store": "l",
    "store_name": "Lidl",
-   "promo": 4,
+   "promo": 5.99,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
-   "note": "-Cola"
+   "to": "2026-12-24",
+   "note": "Cola"
   },
   {
    "product_id": "cola",
@@ -714,6 +758,17 @@
    "note": "Cukier puder 500 g"
   },
   {
+   "product_id": "cukierki",
+   "name": "Cukierki",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 2.89,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Cukierki kokosowe"
+  },
+  {
    "product_id": "cytryny_siatka",
    "name": "Cytryny (siatka)",
    "store": "k",
@@ -747,6 +802,17 @@
    "note": "czekolada z wiśnią,"
   },
   {
+   "product_id": "czekolada_mleczna",
+   "name": "Czekolada mleczna",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 5.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Wedel · warunek: za grosz"
+  },
+  {
    "product_id": "czosnek",
    "name": "Czosnek",
    "store": "i",
@@ -754,7 +820,7 @@
    "promo": 1,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Przyprawa czosnek granulowany Kotanyi"
   },
   {
@@ -798,7 +864,7 @@
    "promo": 9.99,
    "regular": 12.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "STR8 Original dezodorant w sprayu dla mężczyzn, 48h · 100 ml = 6,66 zł"
   },
   {
@@ -842,7 +908,7 @@
    "promo": 15.99,
    "regular": 24.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Syoss Permanent Color farba do włosów, trwała, nr 3_1 Ciemny Brąz · 1 szt. = 15,99 zł"
   },
   {
@@ -855,6 +921,17 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "Fasolka po bretońsku Pudliszki"
+  },
+  {
+   "product_id": "losos",
+   "name": "Filet z łososia",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 18.72,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Łosoś atlantycki,"
   },
   {
    "product_id": "losos",
@@ -930,7 +1007,7 @@
    "promo": 4.69,
    "regular": 6.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "viGO! Folia aluminiowa folia aluminiowa, mocna, 10m · 1 szt. = 4,69 zł"
   },
   {
@@ -1055,6 +1132,17 @@
    "note": "Herbata czarna aromatyzowana Dilmah"
   },
   {
+   "product_id": "herbata_mrozona",
+   "name": "Herbata mrożona 1,5 l",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 2.62,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "LIPTON"
+  },
+  {
    "product_id": "jablka",
    "name": "Jabłka",
    "store": "k",
@@ -1101,6 +1189,17 @@
   {
    "product_id": "kaczka",
    "name": "Kaczka / udka z kaczki",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 29.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Kaczka"
+  },
+  {
+   "product_id": "kaczka",
+   "name": "Kaczka / udka z kaczki",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 15.99,
@@ -1139,7 +1238,7 @@
    "promo": 29.99,
    "regular": 46.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Persil Deep Clean Color kapsułki do prania tkanin kolorowych, 4w1 Discs · 1 szt. = 1,36 zł"
   },
   {
@@ -1216,8 +1315,19 @@
    "promo": 11.99,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Karma dla ptaków, mieszanka"
+  },
+  {
+   "product_id": "karp",
+   "name": "Karp",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 17.9,
+   "regular": 64.9,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "karp, płat ze skórą · z aplikacją Lidl Plus"
   },
   {
    "product_id": "karp",
@@ -1271,8 +1381,8 @@
    "promo": 14.99,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
-   "note": "kawałku, XXL"
+   "to": "2026-12-23",
+   "note": "kawałku, XXL dla 7.99 PLN"
   },
   {
    "product_id": "kawa_mielona",
@@ -1293,7 +1403,7 @@
    "promo": 10,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kawa rozpuszczalna Mocca Fix Gold Woseba"
   },
   {
@@ -1315,7 +1425,7 @@
    "promo": 10,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kawa rozpuszczalna Mocca Fix Gold Woseba"
   },
   {
@@ -1348,7 +1458,7 @@
    "promo": 5.49,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "PIKOK Kiełbasa krakowska sucha"
   },
   {
@@ -1396,6 +1506,17 @@
    "note": "Kiełbasa śląska"
   },
   {
+   "product_id": "kompot",
+   "name": "Kompot / napój owocowy",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.19,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Napój owocowy"
+  },
+  {
    "product_id": "kostka_wc",
    "name": "Kostka do WC",
    "store": "k",
@@ -1414,7 +1535,7 @@
    "promo": 6.99,
    "regular": 9.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kret Color Power kostka do WC, barwiąca wodę na niebiesko, Ocean Fresh · 100 g = 4,66 zł"
   },
   {
@@ -1447,7 +1568,7 @@
    "promo": 5.39,
    "regular": 6.69,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Ziaja Krem do rąk i stóp krem do rąk i stóp, głęboko odżywczy · 100 ml = 10,78 zł"
   },
   {
@@ -1480,7 +1601,7 @@
    "promo": 6.79,
    "regular": 11.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Soraya Kolagen Ceramidy krem do twarzy, odżywczy, regenerujący, dzień/noc · 100 ml = 13,58 zł"
   },
   {
@@ -1491,7 +1612,7 @@
    "promo": 11.49,
    "regular": 19.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "NIVEA Soft Daily UV krem uniwersalny, nawilżający, SPF15 · 100 ml = 11,49 zł"
   },
   {
@@ -1524,7 +1645,7 @@
    "promo": 7.29,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Chef Select Krokiety"
   },
   {
@@ -1548,6 +1669,17 @@
    "from": "2026-12-21",
    "to": "2026-12-23",
    "note": "Krokiety Z Dobrej Kuchni"
+  },
+  {
+   "product_id": "krolik",
+   "name": "Królik",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 21.98,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "królik –"
   },
   {
    "product_id": "kukurydza",
@@ -1579,7 +1711,7 @@
    "promo": 12,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Lakier do włosów Taft Power"
   },
   {
@@ -1590,7 +1722,7 @@
    "promo": 10.99,
    "regular": 13.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Schwarzkopf Taft Power lakier do włosów, poziom utrwalenia 5 · 100 ml = 14,65 zł"
   },
   {
@@ -1656,7 +1788,7 @@
    "promo": 2,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Makaron udon pszenny House of Asia"
   },
   {
@@ -1682,6 +1814,17 @@
    "note": "Makaron orzo z pszenicy durum"
   },
   {
+   "product_id": "makaron_penne",
+   "name": "Makaron penne",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.99,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "penne"
+  },
+  {
    "product_id": "makaron_spaghetti",
    "name": "Makaron spaghetti",
    "store": "l",
@@ -1691,6 +1834,28 @@
    "from": "2026-12-21",
    "to": "2026-12-31",
    "note": "Makaron spaghetti"
+  },
+  {
+   "product_id": "makaron_swiderki",
+   "name": "Makaron świderki",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.99,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "fusilli express"
+  },
+  {
+   "product_id": "mandarynki",
+   "name": "Mandarynki",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 5.21,
+   "regular": 10.87,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Mandarynki, skrzynka · z aplikacją Lidl Plus"
   },
   {
    "product_id": "mandarynki",
@@ -1785,11 +1950,11 @@
    "name": "Masło 82%",
    "store": "l",
    "store_name": "Lidl",
-   "promo": 4.49,
-   "regular": 5.99,
+   "promo": 4.5,
+   "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
-   "note": "Masło ekstra 82% dla 4.49 PLN"
+   "to": "2026-12-24",
+   "note": "Masło ekstra 82% · z aplikacją Lidl Plus · warunek: przy zakupie 2 opak."
   },
   {
    "product_id": "maslo",
@@ -1814,6 +1979,17 @@
    "note": "Masło Ekstra · z kartą Intermarché"
   },
   {
+   "product_id": "maslo_klarowane",
+   "name": "Masło klarowane",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 14.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Masło klarowane"
+  },
+  {
    "product_id": "maszynki",
    "name": "Maszynki do golenia",
    "store": "k",
@@ -1832,7 +2008,7 @@
    "promo": 4.99,
    "regular": 5.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Gillette Venus Simply Smooth maszynka do golenia dla kobiet, 2 ostrzowa · 1 szt. = 4,99 zł"
   },
   {
@@ -1880,6 +2056,17 @@
    "note": "Mąka tortowa Basia"
   },
   {
+   "product_id": "migdaly",
+   "name": "Migdały",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 5.44,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Migdały"
+  },
+  {
    "product_id": "mleko",
    "name": "Mleko 3,2%",
    "store": "l",
@@ -1887,7 +2074,7 @@
    "promo": 1.99,
    "regular": 3.99,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Mleko UHT 3,2% dla 1.99 PLN"
   },
   {
@@ -1920,7 +2107,7 @@
    "promo": 43.99,
    "regular": 67.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Nestlé NAN OPTIpro Plus 2 mleko następne w proszku, dla niemowląt po 6. m-cu życia · 100 g = 5,50 zł"
   },
   {
@@ -1942,7 +2129,7 @@
    "promo": 1.99,
    "regular": 2.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kubuś Mus owocowy mus owocowy, Jabłko, Arbuz, Aronia · 100 g = 1,99 zł"
   },
   {
@@ -1953,7 +2140,7 @@
    "promo": 2.59,
    "regular": 3.29,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Palmolive Naturals mydło w kostce, do rąk, Rumianek · 100 g = 2,88 zł"
   },
   {
@@ -1975,7 +2162,7 @@
    "promo": 2.59,
    "regular": 3.29,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Palmolive Naturals mydło w kostce, do rąk, Rumianek · 100 g = 2,88 zł"
   },
   {
@@ -2009,7 +2196,7 @@
    "regular": null,
    "from": "2026-12-17",
    "to": "2026-12-23",
-   "note": "Napój gazowany Hellena"
+   "note": "HELLENA napój gazowany"
   },
   {
    "product_id": "napoj_gazowany",
@@ -2025,6 +2212,17 @@
   {
    "product_id": "napoj_izotoniczny",
    "name": "Napój izotoniczny",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.79,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "OSHEE"
+  },
+  {
+   "product_id": "napoj_izotoniczny",
+   "name": "Napój izotoniczny",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 2.99,
@@ -2032,6 +2230,39 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "OSHEE"
+  },
+  {
+   "product_id": "napoj_roslinny_kokos",
+   "name": "Napój kokosowy",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.49,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Napój kokosowy bez"
+  },
+  {
+   "product_id": "mleko_owsiane",
+   "name": "Napój owsiany 1 l",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.49,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Napój owsiany**"
+  },
+  {
+   "product_id": "mleko_sojowe",
+   "name": "Napój sojowy 1 l",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.99,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Napój sojowy"
   },
   {
    "product_id": "odplamiacz",
@@ -2052,7 +2283,7 @@
    "promo": 13.99,
    "regular": 18.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Dr. Beckmann Original odplamiacz do tkanin ze szczoteczką, do wszystkich kolorów i rodzajów tkanin · 100 ml = 5,60 zł"
   },
   {
@@ -2063,7 +2294,7 @@
    "promo": 13.49,
    "regular": 18.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Ambi Pur Bathroom odświeżacz powietrza, Lenor Spring Awakening · 100 ml = 168,63 zł"
   },
   {
@@ -2085,7 +2316,7 @@
    "promo": 12,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Odżywka do włosów Syoss Intense Glaze"
   },
   {
@@ -2096,8 +2327,19 @@
    "promo": 11.49,
    "regular": 17.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "L'Oréal Paris Elseve Hyaluron Plump odżywka do włosów, nawilżająco-scalająca, 72H, Kwas Hialuronowy, włosy odwodnione · 100 ml = 5,75 zł"
+  },
+  {
+   "product_id": "ogorki_kiszone",
+   "name": "Ogórki kiszone",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 2.99,
+   "regular": 3.59,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Ogórki kiszone · z aplikacją Lidl Plus · warunek: drugi, tanszy"
   },
   {
    "product_id": "ogorki_kiszone",
@@ -2217,7 +2459,7 @@
    "promo": 11.99,
    "regular": 13.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Johnson's Baby oliwka dla dzieci · 100 ml = 6,00 zł"
   },
   {
@@ -2250,7 +2492,7 @@
    "promo": 10,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Paluszki rybne złote Frosta"
   },
   {
@@ -2316,7 +2558,7 @@
    "promo": 7,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Papier toaletowy Regina Delicate Odświeżający Aloes 3-warstwowy 8-pak"
   },
   {
@@ -2327,7 +2569,7 @@
    "promo": 4,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Papryka jalapeno krojona czerwona Casa Del Sur"
   },
   {
@@ -2371,7 +2613,7 @@
    "promo": 8,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Pasta do zębów ProSzkliwo codzienna ochrona Sensodyne"
   },
   {
@@ -2382,8 +2624,19 @@
    "promo": 3.99,
    "regular": 5.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Colgate Total Original pasta do zębów, multiochronna z fluorem · 100 ml = 19,95 zł"
+  },
+  {
+   "product_id": "pasztet",
+   "name": "Pasztet",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.99,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "pasztet z gęsi"
   },
   {
    "product_id": "pasztet",
@@ -2404,7 +2657,7 @@
    "promo": 4.19,
    "regular": 5.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kindii Linen Care patyczki higieniczne dla niemowląt i dzieci · 1 szt. = 0,07 zł"
   },
   {
@@ -2426,7 +2679,7 @@
    "promo": 12.99,
    "regular": 18.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Gillette Original pianka do golenia dla mężczyzn · 100 ml = 5,20 zł"
   },
   {
@@ -2434,11 +2687,11 @@
    "name": "Pieczarki",
    "store": "l",
    "store_name": "Lidl",
-   "promo": 5.99,
+   "promo": 7.99,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
-   "note": "Pieczarki brązowe dla 5.99 PLN"
+   "to": "2026-12-24",
+   "note": "pieczarki"
   },
   {
    "product_id": "pieczarki",
@@ -2481,7 +2734,7 @@
    "promo": 39.99,
    "regular": 46.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Huggies Little Movers Pants pieluchomajtki, rozm.5, 12-17 kg · 1 szt. = 1,18 zł"
   },
   {
@@ -2509,6 +2762,17 @@
   {
    "product_id": "pierogi",
    "name": "Pierogi",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 5.99,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Pierogi"
+  },
+  {
+   "product_id": "pierogi",
+   "name": "Pierogi",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 5.99,
@@ -2525,7 +2789,7 @@
    "promo": 4,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Pierogi po wiejsku Proste Historie"
   },
   {
@@ -2569,8 +2833,30 @@
    "promo": 6.39,
    "regular": 8.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Bielenda Carbo Detox plastry na nos, węglowe, oczyszczające · 1 szt. = 3,20 zł"
+  },
+  {
+   "product_id": "platki_kukurydziane",
+   "name": "Płatki kukurydziane",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 5,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Płatki kukurydziane, XXL"
+  },
+  {
+   "product_id": "platki_czekoladowe",
+   "name": "Płatki śniadaniowe czekoladowe",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 6.49,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Płatki czekoladowe Psi Patrol"
   },
   {
    "product_id": "plyn_naczynia",
@@ -2586,13 +2872,24 @@
   {
    "product_id": "plyn_plukania",
    "name": "Płyn do płukania",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 16.49,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "LENOR"
+  },
+  {
+   "product_id": "plyn_plukania",
+   "name": "Płyn do płukania",
    "store": "k",
    "store_name": "Kaufland",
-   "promo": 10.99,
+   "promo": 9.99,
    "regular": null,
-   "from": "2026-11-26",
+   "from": "2026-12-17",
    "to": "2026-12-23",
-   "note": "LENOR"
+   "note": "Płyn do płukania tkanin"
   },
   {
    "product_id": "plyn_plukania",
@@ -2602,7 +2899,7 @@
    "promo": 12.99,
    "regular": 19.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Lenor Płyn do płukania tkanin płyn do płukania tkanin, Gold Orchid & Vanilla · 100 ml = 1,32 zł"
   },
   {
@@ -2613,7 +2910,7 @@
    "promo": 6.79,
    "regular": 8.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Listerine Cool Mint płyn do higieny jamy ustnej, Łagodny Smak · 100 ml = 8,49 zł"
   },
   {
@@ -2635,7 +2932,7 @@
    "promo": 7.99,
    "regular": 10.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Clin Streak free płyn do mycia okien i powierzchni szklanych, 2w1, zapobiegający parowaniu · 100 ml = 1,60 zł"
   },
   {
@@ -2657,7 +2954,7 @@
    "promo": 14.99,
    "regular": 17.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Bielenda Fresh Juice płyn micelarny, z bioaktywną wodą cytrusową, nawilżający · 100 ml = 3,00 zł"
   },
   {
@@ -2679,8 +2976,19 @@
    "promo": 4.99,
    "regular": 7.29,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Naturella Maxi podpaski higieniczne, ze skrzydełkami, Maxi 3 · 1 szt. = 0,31 zł"
+  },
+  {
+   "product_id": "poledwica_sopocka",
+   "name": "Polędwica sopocka",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.75,
+   "regular": 6,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Polędwica sopocka"
   },
   {
    "product_id": "poledwiczka",
@@ -2764,11 +3072,11 @@
    "name": "Praliny / bombonierka",
    "store": "l",
    "store_name": "Lidl",
-   "promo": 23.99,
+   "promo": 5.99,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
-   "note": "Merci dla 23.99 PLN"
+   "to": "2026-12-24",
+   "note": "Praliny Suprême"
   },
   {
    "product_id": "praliny",
@@ -2815,17 +3123,6 @@
    "note": "Proszek do prania Ariel"
   },
   {
-   "product_id": "proszek_prania",
-   "name": "Proszek do prania",
-   "store": "r",
-   "store_name": "Rossmann",
-   "promo": 37.99,
-   "regular": 57.99,
-   "from": "2026-12-21",
-   "to": "2026-12-26",
-   "note": "Ariel Fast Dissolving Ultra Oxi Effect proszek do prania białych i jasnych tkanin · 100 g = 1,97 zł"
-  },
-  {
    "product_id": "przedluzacz",
    "name": "Przedłużacz",
    "store": "i",
@@ -2855,8 +3152,19 @@
    "promo": 8,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Ręcznik papierowy Almusso Lemon XXL 2-warstwowy"
+  },
+  {
+   "product_id": "ricotta",
+   "name": "Ricotta",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.4,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Ricotta · z aplikacją Lidl Plus · warunek: przy zakupie 2 opak."
   },
   {
    "product_id": "ricotta",
@@ -2868,6 +3176,28 @@
    "from": "2026-12-10",
    "to": "2026-12-23",
    "note": "ricottą"
+  },
+  {
+   "product_id": "rogal",
+   "name": "Rogal maślany",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 1.59,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Croissant"
+  },
+  {
+   "product_id": "ryz",
+   "name": "Ryż długoziarnisty",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.98,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Ryż biały"
   },
   {
    "product_id": "ryz",
@@ -2932,7 +3262,7 @@
    "promo": 5.99,
    "regular": 3.99,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Sałata rzymska"
   },
   {
@@ -2943,7 +3273,7 @@
    "promo": 15.95,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Schab wieprzowy bez kości dla 7.99 PLN"
   },
   {
@@ -2991,6 +3321,17 @@
    "note": "Seler"
   },
   {
+   "product_id": "ser_gouda_kawalek",
+   "name": "Ser gouda (kawałek)",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 7.19,
+   "regular": 10.19,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Ser gouda · z aplikacją Lidl Plus · warunek: 1 + 1 gratis"
+  },
+  {
    "product_id": "ser_tarty",
    "name": "Ser mozzarella tarty",
    "store": "k",
@@ -3024,6 +3365,17 @@
    "note": "Ser pleśniowy Camembert aksamitny Valbon"
   },
   {
+   "product_id": "ser_salami",
+   "name": "Ser salami w plastrach",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.5,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Ser salami"
+  },
+  {
    "product_id": "ser_topiony",
    "name": "Ser topiony",
    "store": "k",
@@ -3037,6 +3389,17 @@
   {
    "product_id": "ser_zolty",
    "name": "Ser żółty gouda",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.6,
+   "regular": 5.1,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Ser gouda · z aplikacją Lidl Plus · warunek: 1 + 1 gratis"
+  },
+  {
+   "product_id": "ser_zolty",
+   "name": "Ser żółty gouda",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 5.99,
@@ -3044,6 +3407,17 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "Ser żółty · z Kaufland Card"
+  },
+  {
+   "product_id": "ser_plastry",
+   "name": "Ser żółty w plastrach",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 4.59,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "Ser w plastrach"
   },
   {
    "product_id": "serek_homogenizowany",
@@ -3065,7 +3439,7 @@
    "regular": null,
    "from": "2026-12-17",
    "to": "2026-12-23",
-   "note": "ALMETTE Puszysty serek twarogowy"
+   "note": "Puszysty serek twarogowy śmietankowy Almette"
   },
   {
    "product_id": "skyr",
@@ -3077,6 +3451,17 @@
    "from": "2026-12-17",
    "to": "2026-12-23",
    "note": "Skyr jogurt"
+  },
+  {
+   "product_id": "sok_dzieci",
+   "name": "Sok / soczek dla dzieci",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 2.39,
+   "regular": null,
+   "from": "2026-12-13",
+   "to": "2027-01-31",
+   "note": "KUBUŚ PLAY"
   },
   {
    "product_id": "sok_jablkowy",
@@ -3141,7 +3526,7 @@
    "promo": 8.99,
    "regular": 13.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Schauma For Men szampon do włosów dla mężczyzn, do codziennego stosowania · 100 ml = 2,25 zł"
   },
   {
@@ -3163,8 +3548,19 @@
    "promo": 8.29,
    "regular": 11.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Colgate ZigZag Charcoal szczoteczka do zębów, Medium · 1 szt. = 4,15 zł"
+  },
+  {
+   "product_id": "szynka_parmenska",
+   "name": "Szynka dojrzewająca",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 12.43,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Szynka parmeńska"
   },
   {
    "product_id": "szynka_konserwowa",
@@ -3196,7 +3592,7 @@
    "promo": 7.49,
    "regular": 10.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Vileda Sponge Cloth ściereczki gąbkowe · 1 szt. = 2,50 zł"
   },
   {
@@ -3262,7 +3658,7 @@
    "promo": 6.99,
    "regular": 9.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kotex Tampony higieniczne tampony higieniczne, Normal UltraSorb · 1 szt. = 0,44 zł"
   },
   {
@@ -3350,7 +3746,7 @@
    "promo": 10.99,
    "regular": 15.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Kret Granulki granulki do udrażniania rur · 100 g = 1,96 zł"
   },
   {
@@ -3438,7 +3834,7 @@
    "promo": 7.79,
    "regular": 9.49,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Ziaja Witamina C.B3 tonik do twarzy, kwasowy 1%, AHA+PHA · 100 ml = 6,49 zł"
   },
   {
@@ -3449,7 +3845,7 @@
    "promo": 6.29,
    "regular": 8.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Bella Panty Classic wkładki higieniczne, Normal · 1 szt. = 0,10 zł"
   },
   {
@@ -3462,6 +3858,17 @@
    "from": "2026-12-21",
    "to": "2026-12-23",
    "note": "Włoszczyzna polska tacka Z Sadów i Pól"
+  },
+  {
+   "product_id": "woda",
+   "name": "Woda mineralna 1,5 l",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 1.79,
+   "regular": 2.9,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Woda mineralna · z aplikacją Lidl Plus"
   },
   {
    "product_id": "woda",
@@ -3486,6 +3893,17 @@
    "note": "Woda mineralna O La La!"
   },
   {
+   "product_id": "wolowina_gul",
+   "name": "Wołowina gulaszowa",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 42.78,
+   "regular": 54.98,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "Wołowina · z aplikacją Lidl Plus · warunek: przy zakupie 2 kg"
+  },
+  {
    "product_id": "worki_smieci",
    "name": "Worki na śmieci",
    "store": "r",
@@ -3493,7 +3911,7 @@
    "promo": 4.99,
    "regular": 6.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Jan Niezbędny Worki na śmieci worki na śmieci, łazienkowe, zawiązywane, poj. 15 L, zapachowe · 1 szt. = 0,19 zł"
   },
   {
@@ -3543,6 +3961,17 @@
   {
    "product_id": "ziemniaki",
    "name": "Ziemniaki",
+   "store": "l",
+   "store_name": "Lidl",
+   "promo": 3.33,
+   "regular": null,
+   "from": "2026-12-21",
+   "to": "2026-12-24",
+   "note": "ziemniaki"
+  },
+  {
+   "product_id": "ziemniaki",
+   "name": "Ziemniaki",
    "store": "k",
    "store_name": "Kaufland",
    "promo": 1.2,
@@ -3559,7 +3988,7 @@
    "promo": 16.79,
    "regular": null,
    "from": "2026-12-21",
-   "to": "2027-01-03",
+   "to": "2026-12-23",
    "note": "Miotła zewnętrzna lub grabie do liści Miotła zewnętrzna lub grabie do liści"
   },
   {
@@ -3603,7 +4032,7 @@
    "promo": 29.99,
    "regular": 49.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Coccolino Wonder Wash żel do prania, Fruity Fiesta · 100 ml = 2,03 zł"
   },
   {
@@ -3625,7 +4054,7 @@
    "promo": 8.99,
    "regular": 12.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Cillit Bang Power Cleaner WC: Kamień i Brud żel do WC · 100 ml = 1,20 zł"
   },
   {
@@ -3647,19 +4076,8 @@
    "promo": 8.29,
    "regular": 9.99,
    "from": "2026-12-21",
-   "to": "2026-12-26",
+   "to": "2026-12-27",
    "note": "Ziaja Żel pod prysznic żel pod prysznic, Mięta Herbaciana · 100 ml = 1,66 zł"
-  },
-  {
-   "product_id": "zurawina_suszona",
-   "name": "Żurawina suszona",
-   "store": "k",
-   "store_name": "Kaufland",
-   "promo": 5.99,
-   "regular": null,
-   "from": "2026-12-17",
-   "to": "2026-12-23",
-   "note": "Żurawina Suszona i Słodzona Classic 200 g"
   },
   {
    "product_id": "zwirek",
@@ -3728,7 +4146,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -3758,7 +4176,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -3861,7 +4279,7 @@
    "price": 25.99,
    "price_for_pack": 25.99,
    "regular": 51.98,
-   "unit_info": null,
+   "unit_info": "500 ml",
    "valid_from": "2026-11-02",
    "valid_to": "2026-12-31",
    "note": null,
@@ -3923,7 +4341,7 @@
    "regular": 3.99,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -3998,7 +4416,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4058,7 +4476,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4088,11 +4506,671 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
    "leaflet": "https://www.gazetki.pl/sklepy/lidl/gazetka"
+  },
+  {
+   "store": "l",
+   "product_id": "mandarynki",
+   "name": "Mandarynki, skrzynka",
+   "price": null,
+   "price_for_pack": 5.21,
+   "regular": 10.87,
+   "unit_info": "2,3 kg",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus",
+   "source": "pdf",
+   "page": "43",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "cola",
+   "name": "Cola",
+   "price": 23.96,
+   "price_for_pack": 5.99,
+   "regular": null,
+   "unit_info": "4 × 2 l",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "10",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "karp",
+   "name": "karp, płat ze skórą",
+   "price": null,
+   "price_for_pack": 17.9,
+   "regular": 64.9,
+   "unit_info": "100 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus",
+   "source": "pdf",
+   "page": "2",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "maslo",
+   "name": "Masło ekstra 82%",
+   "price": null,
+   "price_for_pack": 4.5,
+   "regular": null,
+   "unit_info": "200 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: przy zakupie 2 opak.",
+   "source": "pdf",
+   "page": "6",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "czekolada_mleczna",
+   "name": "Wedel",
+   "price": 5.99,
+   "price_for_pack": 5.99,
+   "regular": null,
+   "unit_info": "20 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "warunek: za grosz",
+   "source": "pdf",
+   "page": "11",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ser_zolty",
+   "name": "Ser gouda",
+   "price": null,
+   "price_for_pack": 3.6,
+   "regular": 5.1,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: 1 + 1 gratis",
+   "source": "pdf",
+   "page": "62",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ser_gouda_kawalek",
+   "name": "Ser gouda",
+   "price": null,
+   "price_for_pack": 7.19,
+   "regular": 10.19,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: 1 + 1 gratis",
+   "source": "pdf",
+   "page": "62",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "poledwica_sopocka",
+   "name": "Polędwica sopocka",
+   "price": null,
+   "price_for_pack": 3.75,
+   "regular": 6,
+   "unit_info": "400 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "16",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "losos",
+   "name": "Łosoś atlantycki,",
+   "price": 7.49,
+   "price_for_pack": 18.72,
+   "regular": null,
+   "unit_info": "100 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "60",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "woda",
+   "name": "Woda mineralna",
+   "price": null,
+   "price_for_pack": 1.79,
+   "regular": 2.9,
+   "unit_info": "1,5 l",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus",
+   "source": "pdf",
+   "page": "21",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ciastka",
+   "name": "Ciastka z kremem",
+   "price": 6.39,
+   "price_for_pack": 6.39,
+   "regular": null,
+   "unit_info": "200 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "76",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ziemniaki",
+   "name": "ziemniaki",
+   "price": null,
+   "price_for_pack": 3.33,
+   "regular": null,
+   "unit_info": "1,5 kg",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "44",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "pieczarki",
+   "name": "pieczarki",
+   "price": null,
+   "price_for_pack": 7.99,
+   "regular": null,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "45",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "bagietka",
+   "name": "Bagietka z masłem",
+   "price": 2.99,
+   "price_for_pack": 2.99,
+   "regular": null,
+   "unit_info": "165 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "warunek: przy zakupie 2 szt.",
+   "source": "pdf",
+   "page": "53",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "krolik",
+   "name": "królik –",
+   "price": null,
+   "price_for_pack": 21.98,
+   "regular": null,
+   "unit_info": "1 kg",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "54",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "wolowina_gul",
+   "name": "Wołowina",
+   "price": null,
+   "price_for_pack": 42.78,
+   "regular": 54.98,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: przy zakupie 2 kg",
+   "source": "pdf",
+   "page": "56",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "cielecina",
+   "name": "Cielęcina",
+   "price": null,
+   "price_for_pack": 19.98,
+   "regular": 23.98,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus",
+   "source": "pdf",
+   "page": "56",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "kaczka",
+   "name": "Kaczka",
+   "price": null,
+   "price_for_pack": 29.99,
+   "regular": null,
+   "unit_info": "1 kg",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "57",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "maslo_klarowane",
+   "name": "Masło klarowane",
+   "price": 14.99,
+   "price_for_pack": 14.99,
+   "regular": null,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "63",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ricotta",
+   "name": "Ricotta",
+   "price": null,
+   "price_for_pack": 4.4,
+   "regular": null,
+   "unit_info": "250 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: przy zakupie 2 opak.",
+   "source": "pdf",
+   "page": "64",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "szynka_parmenska",
+   "name": "Szynka parmeńska",
+   "price": null,
+   "price_for_pack": 12.43,
+   "regular": null,
+   "unit_info": "90 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "68",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ogorki_kiszone",
+   "name": "Ogórki kiszone",
+   "price": 4.99,
+   "price_for_pack": 2.99,
+   "regular": 3.59,
+   "unit_info": "1,5 kg",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": "z aplikacją Lidl Plus · warunek: drugi, tanszy",
+   "source": "pdf",
+   "page": "69",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "pasztet",
+   "name": "pasztet z gęsi",
+   "price": 4.99,
+   "price_for_pack": 4.99,
+   "regular": null,
+   "unit_info": "100 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "71",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "praliny",
+   "name": "Praliny Suprême",
+   "price": 5.99,
+   "price_for_pack": 5.99,
+   "regular": null,
+   "unit_info": "100 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "75",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "cukierki",
+   "name": "Cukierki kokosowe",
+   "price": 2.89,
+   "price_for_pack": 2.89,
+   "regular": null,
+   "unit_info": "100 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "75",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "kompot",
+   "name": "Napój owocowy",
+   "price": null,
+   "price_for_pack": 3.19,
+   "regular": null,
+   "unit_info": "1,25 l",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "82",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "migdaly",
+   "name": "Migdały",
+   "price": null,
+   "price_for_pack": 5.44,
+   "regular": null,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "86",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "chipsy",
+   "name": "Chipsy",
+   "price": 6.99,
+   "price_for_pack": 6.99,
+   "regular": null,
+   "unit_info": "75 g",
+   "valid_from": "2026-12-21",
+   "valid_to": "2026-12-24",
+   "note": null,
+   "source": "pdf",
+   "page": "87",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/gazetka-21-12-pon-kw52/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "plyn_plukania",
+   "name": "LENOR",
+   "price": 16.49,
+   "price_for_pack": 16.49,
+   "regular": null,
+   "unit_info": "987 ml",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "23",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ser_plastry",
+   "name": "Ser w plastrach",
+   "price": null,
+   "price_for_pack": 4.59,
+   "regular": null,
+   "unit_info": "130 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "5",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ser_salami",
+   "name": "Ser salami",
+   "price": null,
+   "price_for_pack": 4.5,
+   "regular": null,
+   "unit_info": "300 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "5",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "mleko_owsiane",
+   "name": "Napój owsiany**",
+   "price": null,
+   "price_for_pack": 4.49,
+   "regular": null,
+   "unit_info": "1 l",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "8",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "napoj_roslinny_kokos",
+   "name": "Napój kokosowy bez",
+   "price": null,
+   "price_for_pack": 4.49,
+   "regular": null,
+   "unit_info": "1 l",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "9",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "mleko_sojowe",
+   "name": "Napój sojowy",
+   "price": null,
+   "price_for_pack": 4.99,
+   "regular": null,
+   "unit_info": "1 l",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "9",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "sok_dzieci",
+   "name": "KUBUŚ PLAY",
+   "price": 2.39,
+   "price_for_pack": 2.39,
+   "regular": null,
+   "unit_info": "400 ml",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "10",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "rogal",
+   "name": "Croissant",
+   "price": 1.59,
+   "price_for_pack": 1.59,
+   "regular": null,
+   "unit_info": "60 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "12",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "pierogi",
+   "name": "Pierogi",
+   "price": 5.99,
+   "price_for_pack": 5.99,
+   "regular": null,
+   "unit_info": "400 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "14",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "herbata_mrozona",
+   "name": "LIPTON",
+   "price": 3.49,
+   "price_for_pack": 2.62,
+   "regular": null,
+   "unit_info": "2 l",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "19",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "napoj_izotoniczny",
+   "name": "OSHEE",
+   "price": 3.79,
+   "price_for_pack": 3.79,
+   "regular": null,
+   "unit_info": "555 ml",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "19",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "makaron_swiderki",
+   "name": "fusilli express",
+   "price": null,
+   "price_for_pack": 3.99,
+   "regular": null,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "29",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "makaron_penne",
+   "name": "penne",
+   "price": null,
+   "price_for_pack": 3.99,
+   "regular": null,
+   "unit_info": null,
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "29",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "ryz",
+   "name": "Ryż biały",
+   "price": null,
+   "price_for_pack": 4.98,
+   "regular": null,
+   "unit_info": "4 × 150 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "31",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "platki_czekoladowe",
+   "name": "Płatki czekoladowe Psi Patrol",
+   "price": null,
+   "price_for_pack": 6.49,
+   "regular": null,
+   "unit_info": "500 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "37",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
+  },
+  {
+   "store": "l",
+   "product_id": "platki_kukurydziane",
+   "name": "Płatki kukurydziane, XXL",
+   "price": null,
+   "price_for_pack": 5,
+   "regular": null,
+   "unit_info": "800 g",
+   "valid_from": "2026-12-13",
+   "valid_to": "2027-01-31",
+   "note": null,
+   "source": "pdf",
+   "page": "37",
+   "leaflet": "https://www.lidl.pl/l/pl/gazetki/rewolucja-cenowa-oszczedzaj-kazdego-dnia-13122026/ar/0?_ab=1"
   },
   {
    "store": "l",
@@ -4103,22 +5181,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
-   "note": null,
-   "source": "www",
-   "page": "www",
-   "leaflet": "https://www.lidl.pl/informacje-dla-klienta/nasze-gazetki"
-  },
-  {
-   "store": "l",
-   "product_id": "pieczarki",
-   "name": "Pieczarki brązowe dla 5.99 PLN",
-   "price": 5.99,
-   "price_for_pack": 5.99,
-   "regular": null,
-   "unit_info": null,
-   "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "www",
    "page": "www",
@@ -4133,22 +5196,7 @@
    "regular": 3.99,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
-   "note": null,
-   "source": "www",
-   "page": "www",
-   "leaflet": "https://www.lidl.pl/informacje-dla-klienta/nasze-gazetki"
-  },
-  {
-   "store": "l",
-   "product_id": "maslo",
-   "name": "Masło ekstra 82% dla 4.49 PLN",
-   "price": 4.49,
-   "price_for_pack": 4.49,
-   "regular": 5.99,
-   "unit_info": null,
-   "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "www",
    "page": "www",
@@ -4157,43 +5205,13 @@
   {
    "store": "l",
    "product_id": "kawa_mielona",
-   "name": "kawałku, XXL",
+   "name": "kawałku, XXL dla 7.99 PLN",
    "price": 14.99,
    "price_for_pack": 14.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
-   "note": null,
-   "source": "www",
-   "page": "www",
-   "leaflet": "https://www.lidl.pl/informacje-dla-klienta/nasze-gazetki"
-  },
-  {
-   "store": "l",
-   "product_id": "praliny",
-   "name": "Merci dla 23.99 PLN",
-   "price": 23.99,
-   "price_for_pack": 23.99,
-   "regular": null,
-   "unit_info": null,
-   "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
-   "note": null,
-   "source": "www",
-   "page": "www",
-   "leaflet": "https://www.lidl.pl/informacje-dla-klienta/nasze-gazetki"
-  },
-  {
-   "store": "l",
-   "product_id": "cola",
-   "name": "-Cola",
-   "price": 2,
-   "price_for_pack": 4,
-   "regular": null,
-   "unit_info": "1 l",
-   "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "www",
    "page": "www",
@@ -4208,7 +5226,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2027-01-03",
+   "valid_to": "2026-12-23",
    "note": null,
    "source": "json",
    "page": "json",
@@ -4291,10 +5309,10 @@
   },
   {
    "store": "k",
-   "product_id": "mascarpone",
-   "name": "Ser mascarpone Galbani",
-   "price": 7.99,
-   "price_for_pack": 7.99,
+   "product_id": "smietanka30",
+   "name": "Śmietanka Piątnica 30%",
+   "price": 5.99,
+   "price_for_pack": 5.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
@@ -4306,10 +5324,10 @@
   },
   {
    "store": "k",
-   "product_id": "smietanka30",
-   "name": "Śmietanka Piątnica 30%",
-   "price": 5.99,
-   "price_for_pack": 5.99,
+   "product_id": "mascarpone",
+   "name": "Ser mascarpone Galbani",
+   "price": 7.99,
+   "price_for_pack": 7.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
@@ -4667,7 +5685,7 @@
   {
    "store": "k",
    "product_id": "serek_kanapkowy",
-   "name": "ALMETTE Puszysty serek twarogowy",
+   "name": "Puszysty serek twarogowy śmietankowy Almette",
    "price": 4.49,
    "price_for_pack": 4.49,
    "regular": null,
@@ -4688,6 +5706,21 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
+   "valid_to": "2026-12-23",
+   "note": null,
+   "source": "gazetki.pl",
+   "page": "gazetki.pl",
+   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
+  },
+  {
+   "store": "k",
+   "product_id": "ogorki",
+   "name": "Ogórki kiszone 1,7 - 3 kg",
+   "price": 16.99,
+   "price_for_pack": 5.66,
+   "regular": 22.99,
+   "unit_info": null,
+   "valid_from": "2026-12-10",
    "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
@@ -4718,21 +5751,6 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
-   "valid_to": "2026-12-23",
-   "note": null,
-   "source": "gazetki.pl",
-   "page": "gazetki.pl",
-   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
-  },
-  {
-   "store": "k",
-   "product_id": "ogorki",
-   "name": "Ogórki kiszone 1,7 - 3 kg",
-   "price": 16.99,
-   "price_for_pack": 5.66,
-   "regular": 22.99,
-   "unit_info": null,
-   "valid_from": "2026-12-10",
    "valid_to": "2026-12-23",
    "note": null,
    "source": "gazetki.pl",
@@ -4876,21 +5894,6 @@
   },
   {
    "store": "k",
-   "product_id": "zurawina_suszona",
-   "name": "Żurawina Suszona i Słodzona Classic 200 g",
-   "price": 5.99,
-   "price_for_pack": 5.99,
-   "regular": null,
-   "unit_info": null,
-   "valid_from": "2026-12-17",
-   "valid_to": "2026-12-23",
-   "note": null,
-   "source": "gazetki.pl",
-   "page": "gazetki.pl",
-   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
-  },
-  {
-   "store": "k",
    "product_id": "ogorki_konserwowe",
    "name": "Ogórki konserwowe Urbanek",
    "price": 6.49,
@@ -4966,12 +5969,12 @@
   },
   {
    "store": "k",
-   "product_id": "herbata",
-   "name": "Herbata czarna aromatyzowana Dilmah",
-   "price": 6.99,
-   "price_for_pack": 6.99,
+   "product_id": "winogrona",
+   "name": "Winogrona czerwone luzem 1 kg",
+   "price": 12.99,
+   "price_for_pack": 6.5,
    "regular": null,
-   "unit_info": "20 × 2 g",
+   "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
    "note": null,
@@ -4981,12 +5984,12 @@
   },
   {
    "store": "k",
-   "product_id": "winogrona",
-   "name": "Winogrona czerwone luzem 1 kg",
-   "price": 12.99,
-   "price_for_pack": 6.5,
+   "product_id": "herbata",
+   "name": "Herbata czarna aromatyzowana Dilmah",
+   "price": 6.99,
+   "price_for_pack": 6.99,
    "regular": null,
-   "unit_info": null,
+   "unit_info": "20 × 2 g",
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
    "note": null,
@@ -5356,12 +6359,12 @@
   },
   {
    "store": "k",
-   "product_id": "frytki",
-   "name": "Frytki proste Hortex",
-   "price": 6.99,
-   "price_for_pack": 6.99,
+   "product_id": "pierogi",
+   "name": "Pierogi",
+   "price": 5.99,
+   "price_for_pack": 5.99,
    "regular": null,
-   "unit_info": "750 g",
+   "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
    "note": null,
@@ -5371,12 +6374,12 @@
   },
   {
    "store": "k",
-   "product_id": "pierogi",
-   "name": "Pierogi",
-   "price": 5.99,
-   "price_for_pack": 5.99,
+   "product_id": "frytki",
+   "name": "Frytki proste Hortex",
+   "price": 6.99,
+   "price_for_pack": 6.99,
    "regular": null,
-   "unit_info": null,
+   "unit_info": "750 g",
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
    "note": null,
@@ -5521,21 +6524,6 @@
   },
   {
    "store": "k",
-   "product_id": "ciasto",
-   "name": "Ciasto francuskie light Henglein",
-   "price": 3.99,
-   "price_for_pack": 3.99,
-   "regular": null,
-   "unit_info": null,
-   "valid_from": "2026-12-17",
-   "valid_to": "2026-12-23",
-   "note": null,
-   "source": "gazetki.pl",
-   "page": "gazetki.pl",
-   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
-  },
-  {
-   "store": "k",
    "product_id": "praliny",
    "name": "Praliny mleczne orzechowe Goplana",
    "price": 7.99,
@@ -5551,8 +6539,23 @@
   },
   {
    "store": "k",
-   "product_id": "sok_jablkowy",
-   "name": "Sok jabłkowy Hortex 100%",
+   "product_id": "ciasto",
+   "name": "Ciasto francuskie light Henglein",
+   "price": 3.99,
+   "price_for_pack": 3.99,
+   "regular": null,
+   "unit_info": null,
+   "valid_from": "2026-12-17",
+   "valid_to": "2026-12-23",
+   "note": null,
+   "source": "gazetki.pl",
+   "page": "gazetki.pl",
+   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
+  },
+  {
+   "store": "k",
+   "product_id": "napoj_gazowany",
+   "name": "HELLENA napój gazowany",
    "price": 2.99,
    "price_for_pack": 2.99,
    "regular": null,
@@ -5566,8 +6569,8 @@
   },
   {
    "store": "k",
-   "product_id": "napoj_gazowany",
-   "name": "Napój gazowany Hellena",
+   "product_id": "sok_jablkowy",
+   "name": "Sok jabłkowy Hortex 100%",
    "price": 2.99,
    "price_for_pack": 2.99,
    "regular": null,
@@ -5656,11 +6659,11 @@
   },
   {
    "store": "k",
-   "product_id": "plyn_uniwersalny",
-   "name": "SIDOLUX Płyn uniwersalny",
-   "price": 4.99,
-   "price_for_pack": 4.99,
-   "regular": 6.99,
+   "product_id": "wodka",
+   "name": "Krupnik Premium Wódka",
+   "price": 24.99,
+   "price_for_pack": 24.99,
+   "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
@@ -5671,11 +6674,11 @@
   },
   {
    "store": "k",
-   "product_id": "wodka",
-   "name": "Krupnik Premium Wódka",
-   "price": 24.99,
-   "price_for_pack": 24.99,
-   "regular": null,
+   "product_id": "plyn_uniwersalny",
+   "name": "SIDOLUX Płyn uniwersalny",
+   "price": 4.99,
+   "price_for_pack": 4.99,
+   "regular": 6.99,
    "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
@@ -5701,10 +6704,10 @@
   },
   {
    "store": "k",
-   "product_id": "proszek_prania",
-   "name": "Ariel kapsulki,Plyn lub Proszek do prania",
-   "price": 29.99,
-   "price_for_pack": 29.99,
+   "product_id": "plyn_plukania",
+   "name": "Płyn do płukania tkanin",
+   "price": 9.99,
+   "price_for_pack": 9.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
@@ -5720,6 +6723,21 @@
    "name": "Żel do prania E",
    "price": 36.99,
    "price_for_pack": 36.99,
+   "regular": null,
+   "unit_info": null,
+   "valid_from": "2026-12-17",
+   "valid_to": "2026-12-23",
+   "note": null,
+   "source": "gazetki.pl",
+   "page": "gazetki.pl",
+   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
+  },
+  {
+   "store": "k",
+   "product_id": "proszek_prania",
+   "name": "Ariel kapsulki,Plyn lub Proszek do prania",
+   "price": 29.99,
+   "price_for_pack": 29.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-17",
@@ -5791,6 +6809,21 @@
   },
   {
    "store": "k",
+   "product_id": "dezodorant",
+   "name": "Dezodorant Rexona",
+   "price": 12.99,
+   "price_for_pack": 12.99,
+   "regular": 17.49,
+   "unit_info": null,
+   "valid_from": "2026-12-17",
+   "valid_to": "2026-12-23",
+   "note": null,
+   "source": "gazetki.pl",
+   "page": "gazetki.pl",
+   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
+  },
+  {
+   "store": "k",
    "product_id": "szczoteczka",
    "name": "Jordan Szczoteczka do zębów dla dzieci",
    "price": 6.99,
@@ -5806,11 +6839,11 @@
   },
   {
    "store": "k",
-   "product_id": "dezodorant",
-   "name": "Dezodorant Rexona",
-   "price": 12.99,
-   "price_for_pack": 12.99,
-   "regular": 17.49,
+   "product_id": "krem_twarz",
+   "name": "Krem do twarzy Nivea",
+   "price": 13.99,
+   "price_for_pack": 13.99,
+   "regular": 19.49,
    "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
@@ -5827,21 +6860,6 @@
    "price_for_pack": 7.99,
    "regular": null,
    "unit_info": "50 ml",
-   "valid_from": "2026-12-17",
-   "valid_to": "2026-12-23",
-   "note": null,
-   "source": "gazetki.pl",
-   "page": "gazetki.pl",
-   "leaflet": "https://www.gazetki.pl/sklepy/kaufland/gazetka"
-  },
-  {
-   "store": "k",
-   "product_id": "krem_twarz",
-   "name": "Krem do twarzy Nivea",
-   "price": 13.99,
-   "price_for_pack": 13.99,
-   "regular": 19.49,
-   "unit_info": null,
    "valid_from": "2026-12-17",
    "valid_to": "2026-12-23",
    "note": null,
@@ -6211,21 +7229,6 @@
   },
   {
    "store": "k",
-   "product_id": "plyn_plukania",
-   "name": "LENOR",
-   "price": 10.99,
-   "price_for_pack": 10.99,
-   "regular": null,
-   "unit_info": "760 ml",
-   "valid_from": "2026-11-26",
-   "valid_to": "2026-12-23",
-   "note": null,
-   "source": "pdf",
-   "page": "25",
-   "leaflet": "https://sklep.kaufland.pl/gazeta-reklamowa.html"
-  },
-  {
-   "store": "k",
    "product_id": "mleko_modyfikowane",
    "name": "BEBILON",
    "price": 59.29,
@@ -6443,7 +7446,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6623,7 +7626,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6713,7 +7716,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6766,10 +7769,10 @@
   },
   {
    "store": "i",
-   "product_id": "mandarynki",
-   "name": "Mandarynki luz",
-   "price": 2.99,
-   "price_for_pack": 2.99,
+   "product_id": "parowki",
+   "name": "Parówki Sokoliki drobiowo-cielęce Sokołów",
+   "price": 2.79,
+   "price_for_pack": 2.79,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
@@ -6781,10 +7784,10 @@
   },
   {
    "store": "i",
-   "product_id": "parowki",
-   "name": "Parówki Sokoliki drobiowo-cielęce Sokołów",
-   "price": 2.79,
-   "price_for_pack": 2.79,
+   "product_id": "mandarynki",
+   "name": "Mandarynki luz",
+   "price": 2.99,
+   "price_for_pack": 2.99,
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
@@ -6803,7 +7806,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6833,7 +7836,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6848,7 +7851,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6878,7 +7881,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -6998,7 +8001,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7073,7 +8076,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7193,7 +8196,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7238,7 +8241,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7268,7 +8271,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7328,7 +8331,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7373,7 +8376,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7448,7 +8451,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7493,7 +8496,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -7688,7 +8691,7 @@
    "regular": 13.49,
    "unit_info": "400 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 2,25 zł",
    "source": "www",
    "page": null,
@@ -7703,7 +8706,7 @@
    "regular": 11.49,
    "unit_info": "50 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 13,58 zł",
    "source": "www",
    "page": null,
@@ -7718,7 +8721,7 @@
    "regular": 17.49,
    "unit_info": "200 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 5,75 zł",
    "source": "www",
    "page": null,
@@ -7733,7 +8736,7 @@
    "regular": 8.49,
    "unit_info": "80 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 8,49 zł",
    "source": "www",
    "page": null,
@@ -7748,7 +8751,7 @@
    "regular": 5.99,
    "unit_info": "60 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,07 zł",
    "source": "www",
    "page": null,
@@ -7763,7 +8766,7 @@
    "regular": 9.49,
    "unit_info": "120 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 6,49 zł",
    "source": "www",
    "page": null,
@@ -7778,7 +8781,7 @@
    "regular": 3.29,
    "unit_info": "90 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 2,88 zł",
    "source": "www",
    "page": null,
@@ -7793,7 +8796,7 @@
    "regular": 6.69,
    "unit_info": "50 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 10,78 zł",
    "source": "www",
    "page": null,
@@ -7808,7 +8811,7 @@
    "regular": 9.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 1,66 zł",
    "source": "www",
    "page": null,
@@ -7823,7 +8826,7 @@
    "regular": 46.99,
    "unit_info": "22 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 1,36 zł",
    "source": "www",
    "page": null,
@@ -7838,7 +8841,7 @@
    "regular": 11.49,
    "unit_info": "2 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 4,15 zł",
    "source": "www",
    "page": null,
@@ -7853,7 +8856,7 @@
    "regular": 24.99,
    "unit_info": "1 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 15,99 zł",
    "source": "www",
    "page": null,
@@ -7868,7 +8871,7 @@
    "regular": 9.99,
    "unit_info": "16 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,44 zł",
    "source": "www",
    "page": null,
@@ -7883,7 +8886,7 @@
    "regular": 7.29,
    "unit_info": "16 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,31 zł",
    "source": "www",
    "page": null,
@@ -7898,7 +8901,7 @@
    "regular": 12.99,
    "unit_info": "750 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 1,20 zł",
    "source": "www",
    "page": null,
@@ -7913,7 +8916,7 @@
    "regular": 5.99,
    "unit_info": "20 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 19,95 zł",
    "source": "www",
    "page": null,
@@ -7928,7 +8931,7 @@
    "regular": 5.99,
    "unit_info": "1 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 4,99 zł",
    "source": "www",
    "page": null,
@@ -7943,7 +8946,7 @@
    "regular": 3.29,
    "unit_info": "90 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 2,88 zł",
    "source": "www",
    "page": null,
@@ -7958,7 +8961,7 @@
    "regular": 8.99,
    "unit_info": "60 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,10 zł",
    "source": "www",
    "page": null,
@@ -7973,7 +8976,7 @@
    "regular": 10.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 1,60 zł",
    "source": "www",
    "page": null,
@@ -7988,7 +8991,7 @@
    "regular": 19.49,
    "unit_info": "100 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 11,49 zł",
    "source": "www",
    "page": null,
@@ -8003,7 +9006,7 @@
    "regular": 13.99,
    "unit_info": "75 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 14,65 zł",
    "source": "www",
    "page": null,
@@ -8018,7 +9021,7 @@
    "regular": 21.49,
    "unit_info": "400 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 3,75 zł",
    "source": "www",
    "page": null,
@@ -8033,7 +9036,7 @@
    "regular": 8.49,
    "unit_info": "2 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 3,20 zł",
    "source": "www",
    "page": null,
@@ -8048,7 +9051,7 @@
    "regular": 6.99,
    "unit_info": "26 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,19 zł",
    "source": "www",
    "page": null,
@@ -8063,7 +9066,7 @@
    "regular": 15.99,
    "unit_info": "560 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 1,96 zł",
    "source": "www",
    "page": null,
@@ -8078,7 +9081,7 @@
    "regular": 19.99,
    "unit_info": "987 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 1,32 zł",
    "source": "www",
    "page": null,
@@ -8093,7 +9096,7 @@
    "regular": 18.49,
    "unit_info": "250 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 5,60 zł",
    "source": "www",
    "page": null,
@@ -8108,7 +9111,7 @@
    "regular": 6.99,
    "unit_info": "1 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 4,69 zł",
    "source": "www",
    "page": null,
@@ -8123,7 +9126,7 @@
    "regular": 12.49,
    "unit_info": "150 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 6,66 zł",
    "source": "www",
    "page": null,
@@ -8138,7 +9141,7 @@
    "regular": 49.99,
    "unit_info": "1 480 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 2,03 zł",
    "source": "www",
    "page": null,
@@ -8153,7 +9156,7 @@
    "regular": 9.99,
    "unit_info": "3 x 50 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 4,66 zł",
    "source": "www",
    "page": null,
@@ -8168,7 +9171,7 @@
    "regular": 2.49,
    "unit_info": "100 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 1,99 zł",
    "source": "www",
    "page": null,
@@ -8183,7 +9186,7 @@
    "regular": 13.99,
    "unit_info": "200 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 6,00 zł",
    "source": "www",
    "page": null,
@@ -8198,7 +9201,7 @@
    "regular": 5.49,
    "unit_info": "9 x 10 szt",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 0,05 zł",
    "source": "www",
    "page": null,
@@ -8213,7 +9216,7 @@
    "regular": 67.99,
    "unit_info": "800 g",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 g = 5,50 zł",
    "source": "www",
    "page": null,
@@ -8228,7 +9231,7 @@
    "regular": 10.99,
    "unit_info": "3 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 2,50 zł",
    "source": "www",
    "page": null,
@@ -8243,7 +9246,7 @@
    "regular": 18.99,
    "unit_info": "8 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 168,63 zł",
    "source": "www",
    "page": null,
@@ -8258,7 +9261,7 @@
    "regular": 17.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 3,00 zł",
    "source": "www",
    "page": null,
@@ -8273,7 +9276,7 @@
    "regular": 18.99,
    "unit_info": "250 ml",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "100 ml = 5,20 zł",
    "source": "www",
    "page": null,
@@ -8288,23 +9291,8 @@
    "regular": 46.99,
    "unit_info": "34 szt.",
    "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
+   "valid_to": "2026-12-27",
    "note": "1 szt. = 1,18 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "proszek_prania",
-   "name": "Ariel Fast Dissolving Ultra Oxi Effect proszek do prania białych i jasnych tkanin",
-   "price": 37.99,
-   "price_for_pack": 37.99,
-   "regular": 57.99,
-   "unit_info": "1 925 g",
-   "valid_from": "2026-12-21",
-   "valid_to": "2026-12-26",
-   "note": "100 g = 1,97 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
