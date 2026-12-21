@@ -30,6 +30,8 @@ jobs:
       contents: read
     env:
       STORES: ${{ inputs.stores || 'b,l,k,i,r' }}
+      # lidl.pl wysyła bardzo długie nagłówki (ciasteczka); domyślny limit Node (16 KB) kończy się błędem „fetch failed”
+      NODE_OPTIONS: --max-http-header-size=131072
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

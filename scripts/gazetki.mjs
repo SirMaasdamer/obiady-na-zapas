@@ -15,7 +15,9 @@ export async function getText(url, { tries = 2 } = {}) {
       const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'pl' }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`);
       return await r.text();
-    } catch (e) { if (i + 1 >= tries) throw e; await new Promise(r => setTimeout(r, 2000)); }
+    } catch (e) {
+      if (e.cause?.code === 'UND_ERR_HEADERS_OVERFLOW') e.message = `zbyt długie nagłówki odpowiedzi (uruchom z NODE_OPTIONS=--max-http-header-size=131072): ${url}`;
+      if (i + 1 >= tries) throw e; await new Promise(r => setTimeout(r, 2000)); }
   }
 }
 export async function getBuffer(url) {
@@ -35,7 +37,7 @@ export async function lidlLeaflets() {
       const j = JSON.parse(await getText(`https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=${slug}&region_id=0`)).flyer;
       if (!j?.pdfUrl) continue;
       out.push({ store: 'l', id: j.id, name: `${j.name} ${j.title}`.trim(), pdf: j.pdfUrl, url: j.flyerUrlAbsolute || `https://www.lidl.pl/l/pl/gazetki/${slug}/ar/0`,
-        from: j.offerStartDate || j.startDate, to: j.offerEndDate || j.endDate, food: !/katalog|zabawek|ogród|ogrod|moda|dom/i.test(`${j.name} ${j.category} ${slug}`) || /gazetka/i.test(j.name) });
+        from: j.offerStartDate || j.startDate, to: j.offerEndDate || j.endDate, food: !/katalog|zabawek|ogród|ogrod|moda|dom/i.test(`${j.name} ${j.category} ${slug}`) || /gazetka|tanio|cenow|codzienn/i.test(j.name) });
     } catch { /* jedna gazetka niedostępna – reszta dalej */ }
   }
   return out;
