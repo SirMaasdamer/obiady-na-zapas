@@ -42,6 +42,57 @@ export async function lidlLeaflets() {
   }
   return out;
 }
+/** Biedronka: gazetki są obrazami (API gazetek Biedronki) → OCR stron. Daty: nagłówek strony („20.12-23.12”) albo tytuł („od 20.12”). */
+export async function biedronkaLeaflets() {
+  const html = await getText('https://www.biedronka.pl/pl/gazetki');
+  const paths = [...new Set([...html.matchAll(/\/pl\/press,id,[a-z0-9]+,title,[a-z0-9-]+/g)].map(m => m[0]))];
+  const out = [];
+  for (const path of paths.slice(0, 12)) {
+    const slug = path.split(',title,')[1], od = slug.match(/od-(\d{1,2})-(\d{1,2})/);
+    if (!od || /home|zabawek|good-to-go|ubran|moda/.test(slug)) continue;
+    try {
+      const id = (await getText('https://www.biedronka.pl' + path)).match(/galleryLeaflet\.init\("([0-9a-f-]{36})"\)/)?.[1]; if (!id) continue;
+      const j = JSON.parse(await getText(`https://leaflet-api.prod.biedronka.cloud/api/leaflets/${id}?ctx=web`));
+      const images = (j.images_desktop || []).map(p => (p.images || []).filter(Boolean).pop()).filter(Boolean);
+      const from = dmIso(+od[1], +od[2]);
+      if (images.length && from) out.push({ store: 'b', id, name: slug.replace(/-/g, ' '), images, url: 'https://www.biedronka.pl' + path, from, to: isoPlus(from, 6), food: true, ocr: true });
+    } catch { /* jedna gazetka niedostępna – reszta dalej */ }
+  }
+  return out;
+}
+const isoPlus = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+/** Dzień i miesiąc → data ISO w najbliższym sensownym roku (grudzień → styczeń przechodzi na kolejny rok). */
+export function dmIso(d, m, now = new Date()) {
+  if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12)) return null;
+  let y = now.getFullYear(); const cm = now.getMonth() + 1;
+  if (m - cm > 6) y--; else if (cm - m > 6) y++;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+/** Zakres dat z nagłówka strony gazetki („20.12-23.12”, „20.12 – 23.12”). */
+export function pageDates(text, now = new Date()) {
+  for (const m of text.matchAll(/(\d{1,2})[.,](\d{2})\s*[-–]\s*(\d{1,2})[.,](\d{2})/g)) {
+    const from = dmIso(+m[1], +m[2], now), to = dmIso(+m[3], +m[4], now);
+    if (from && to && to >= from && Date.parse(to) - Date.parse(from) <= 21 * 864e5) return { from, to };
+  }
+  return null;
+}
+/** OCR stron gazetki (obrazy) – po dwie naraz; zwraca [{ page, text, dates }]. */
+export async function ocrImages(urls, run, { lang = 'pol' } = {}) {
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'ocr-')), out = [];
+  try {
+    const one = async (u, i) => {
+      try {
+        const f = join(dir, `p${i}.png`); await writeFile(f, await getBuffer(u));
+        const { stdout } = await run('tesseract', [f, 'stdout', '-l', lang, '--psm', '11'], { maxBuffer: 20e6, timeout: 120000 });
+        return { page: i + 1, text: stdout, dates: pageDates(stdout) };
+      } catch { return null; }
+    };
+    for (let i = 0; i < urls.length; i += 2) out.push(...(await Promise.all(urls.slice(i, i + 2).map((u, k) => one(u, i + k)))).filter(Boolean));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+  return out;
+}
 /** Kaufland: linki do PDF na stronie gazet (data w nazwie pliku: Nazwa-DD-MM-RRRR-DD-MM-RRRR-00.pdf). */
 export async function kauflandLeaflets() {
   const html = await getText('https://sklep.kaufland.pl/gazeta-reklamowa.html');
@@ -100,7 +151,7 @@ export function unitPrices(w) {
 }
 /** Gramatura opakowania: { n w kg albo l, count } – „4 x 2 l”, „285/340 g”, „500 g”. */
 export function packSize(w) {
-  const m = w.match(/(?:(\d{1,2})\s*x\s*)?(\d+(?:[,.]\d+)?)(?:\s*\/\s*\d+(?:[,.]\d+)?)?\s*(kg|g|ml|l)\b(?!\s*=)/);
+  const m = w.match(/(?<!\/\s{0,2}|\d)(?:(\d{1,2})\s*x\s*)?(\d+(?:[,.]\d+)?)(?:\s*\/\s*\d+(?:[,.]\d+)?)?\s*(kg|g|ml|l)\b(?!\s*=)/);
   if (!m) return null;
   const b = BASE[m[3]]; return { n: num(m[2]) * b[1], unit: b[0], count: m[1] ? +m[1] : 1, text: m[0] };
 }
@@ -125,7 +176,8 @@ const COND_RE = /(\d\s*\+\s*\d\s*(?:gratis|za grosz)?|drugi[^\n]{0,20}(?:taniej|
  * Oferty produktów z katalogu w tekście stron gazetki.
  * products: [{ id, name, unit, pack, loose, kw, ref }]; zwraca jedną ofertę na produkt (najtańszą wiarygodną).
  */
-export function matchPdf(pages, products, { store } = {}) {
+const PROCESSED = /marynowan|wedzon|w sosie|pasta |salatk|pieczon|gotowan|panierowan|w galarecie|konserw|pasztet/;
+export function matchPdf(pages, products, { store, strict = false } = {}) {
   const res = {};
   const allKw = products.flatMap(p => (p.kw || []).map(k => ({ k: norm(k), id: p.id }))).filter(x => x.k.length >= 3);
   for (const pg of pages) {
@@ -143,7 +195,10 @@ export function matchPdf(pages, products, { store } = {}) {
       // okno: od nazwy do następnego produktu z katalogu, najwyżej ~420 znaków; plus odrobina wstecz (marka nad nazwą)
       const start = Math.max(0, t.lastIndexOf('\n\n', h.i) + 1), end = Math.min(next ? next.i : t.length, h.i + 420);
       const w = t.slice(start, end);
-      const size = packSize(t.slice(h.i, end));
+      // OCR (strict): nazwa produktu bywa rozbita na kilka linii, a nagłówek („ŁOSOŚ”) stoi nad właściwą nazwą –
+      // „Łosoś marynowany” w oknie oferty to inny produkt niż świeży łosoś
+      if (strict) { const pr = t.slice(h.i, end).match(PROCESSED); if (pr && !norm(p.name).includes(pr[0].trim())) continue; }
+      const size = packSize(t.slice(h.i, end).replace(/limit[^\n]*/g, ''));
       const ups = unitPrices(w), big = bigPrices(t.slice(h.i, end));
       const lo = p.ref * 0.3, hi = p.ref * 1.3;
       const cands = [];
@@ -168,8 +223,8 @@ export function matchPdf(pages, products, { store } = {}) {
       const regular = regU ? Math.round((p.loose ? regU.v : regU.v * (+p.pack || 1)) * 100) / 100 : regBig && size && size.unit === p.unit ? Math.round(regBig.v / (size.n * size.count) * (p.loose ? 1 : +p.pack || 1) * 100) / 100 : null;
       const app = APP_RE.test(w), cond = (w.match(COND_RE) || [])[1]?.replace(/\s+/g, ' ');
       const line = pg.text.slice(h.i, pg.text.indexOf('\n', h.i + h.k.length) > 0 ? pg.text.indexOf('\n', h.i + h.k.length) : undefined).replace(/\s+/g, ' ').trim().slice(0, 90);
-      const unitInfo = size ? `${size.count > 1 ? size.count + ' × ' : ''}${size.n >= 1 ? String(+size.n.toFixed(3)).replace('.', ',') + ' ' + size.unit : Math.round(size.n * 1000) + (size.unit === 'kg' ? ' g' : ' ml')}` : p.loose ? 'za kg' : null;
-      const note = [app ? (store === 'l' ? 'z aplikacją Lidl Plus' : store === 'i' ? 'z kartą Intermarché' : store === 'k' ? 'z Kaufland Card' : 'z aplikacją') : null, cond ? 'warunek: ' + cond.trim() : null].filter(Boolean).join(' · ') || null;
+      const unitInfo = p.loose && best.how === 'unit' ? 'za kg' : size ? `${size.count > 1 ? size.count + ' × ' : ''}${size.n >= 1 ? String(+size.n.toFixed(3)).replace('.', ',') + ' ' + size.unit : Math.round(size.n * 1000) + (size.unit === 'kg' ? ' g' : ' ml')}` : p.loose ? 'za kg' : null;
+      const note = [app ? (store === 'l' ? 'z aplikacją Lidl Plus' : store === 'i' ? 'z kartą Intermarché' : store === 'k' ? 'z Kaufland Card' : store === 'b' ? 'z kartą lub aplikacją Moja Biedronka' : 'z aplikacją') : null, cond ? 'warunek: ' + cond.trim() : null].filter(Boolean).join(' · ') || null;
       const o = { product_id: p.id, name: line || p.name, price: best.price ?? null, price_for_pack: best.forPack, regular: regular && regular > best.forPack ? regular : null, unit_info: unitInfo, page: pg.page, source: 'pdf', note, conf: best.conf };
       const cur = res[p.id];
       if (!cur || o.conf > cur.conf || (o.conf === cur.conf && o.price_for_pack < cur.price_for_pack)) res[p.id] = o;

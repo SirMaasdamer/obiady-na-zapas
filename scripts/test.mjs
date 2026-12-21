@@ -299,6 +299,14 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   const ri = G.rossmannItems(html);
   eq(ri.length === 1 && ri[0].price === 9.99 && ri[0].name.startsWith('Velvet papier toaletowy'), true, 'Rossmann: pozycja z danych strony');
   eq(G.matchRossmann(ri, [{ id: 'pt', name: 'Papier toaletowy', kw: ['papier toaletowy'], ref: 12 }])[0]?.regular, 13.49, 'Rossmann: dopasowanie z ceną przed obniżką');
+  // Biedronka: OCR obrazów gazetki (tekst syntetyczny, układ jak po tesseract)
+  const dec = new Date('2026-12-20T12:00:00Z');
+  eq(JSON.stringify(G.pageDates('NIEDZIELA — ŚRODA 20.12-23.12', dec)), JSON.stringify({ from: '2026-12-20', to: '2026-12-23' }), 'OCR: daty z nagłówka strony');
+  eq(G.dmIso(2, 1, dec), '2027-01-02', 'OCR: styczeń w grudniu to kolejny rok');
+  eq(G.packSize('mega paka\n1,30 zł/100 g'), null, 'PDF: „zł/100 g” to cena jednostkowa, nie gramatura');
+  const bp = [{ id: 't_fil', name: 'Filet z piersi kurczaka', unit: 'kg', pack: 1, loose: true, kw: ['filet z piersi'], ref: 24 }, { id: 't_los', name: 'Łosoś świeży', unit: 'kg', pack: 0.25, kw: ['losos'], ref: 20 }];
+  const bo = G.matchPdf([{ page: 5, text: 'Świeży filet z piersi\n\nkurczaka Kraina Mięs,\n\nMega Paka\n\n1,30 zł/100 g\n\nLimit dzienny 5 kg na kartę MB.\n\nŁOSOŚ\n\n20\n\nŁosoś marynowany\n\n100g\n\n133,25 zł/kg\n' }], bp, { store: 'b', strict: true });
+  eq(bo.map(o => `${o.product_id} ${o.price_for_pack} ${o.unit_info}`).join(' | '), 't_fil 13 za kg', 'OCR: filet z ceny za 100 g (bez „5 kg” z limitu), łosoś marynowany to nie świeży łosoś');
 }
 
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------

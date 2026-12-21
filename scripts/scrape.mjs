@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { sleep, today, env } from './lib.mjs';
 import { loadAll, buildKatalog } from './batches.mjs';
 import { matchOffers, findValidity, scoreLink, scoreOfferLink, aggOffers } from './extract.mjs';
-import { lidlLeaflets, kauflandLeaflets, intermarcheLeaflets, getBuffer, pdfPagesText, matchPdf, mergeOffers, rossmannOffers } from './gazetki.mjs';
+import { lidlLeaflets, kauflandLeaflets, intermarcheLeaflets, biedronkaLeaflets, ocrImages, getBuffer, pdfPagesText, matchPdf, mergeOffers, rossmannOffers } from './gazetki.mjs';
 
 const run = promisify(execFile);
 const STORES = {
@@ -27,7 +27,7 @@ const STORES = {
   r: { name: 'Rossmann', home: 'https://www.rossmann.pl/promocje', start: [], noBrowser: true, online: true },
 };
 // gazetki z warstwą tekstu (PDF) pobierane wprost, bez przeglądarki: gramatura, cena jednostkowa, warunki promocji
-const PDF_LEAFLETS = { l: lidlLeaflets, k: kauflandLeaflets, i: intermarcheLeaflets };
+const PDF_LEAFLETS = { b: biedronkaLeaflets, l: lidlLeaflets, k: kauflandLeaflets, i: intermarcheLeaflets }; // Biedronka: obrazy → OCR
 const ONLY = (env('STORES', false) || 'b,l,k,i,r').split(',').map(s => s.trim()).filter(s => STORES[s]); // STORES=blix: tylko próba Blix
 const MAX_PAGES = +(env('MAX_PAGES', false) || 60);
 const PAUSE = +(env('PAUSE_MS', false) || 1200); // przerwa między stronami agregatora (uprzejmość wobec serwisu)
@@ -310,10 +310,19 @@ async function pdfOffers(store) {
   const out = [];
   for (const g of list.slice(0, 6)) {
     try {
-      const pages = await pdfPagesText(await getBuffer(g.pdf), run);
-      const found = matchPdf(pages, catalog, { store }).map(o => ({ ...o, valid_from: g.from || today(), valid_to: g.to || null, leaflet: g.url }));
-      log(`   PDF ${g.name} (${g.from} – ${g.to}): ${pages.length} stron, ${found.length} produktów`);
-      dbg(store, `PDF ${g.pdf}: ${found.length}`); found.forEach(o => dbg(store, `  pdf ${o.product_id}: ${o.price_for_pack} (${o.unit_info || ''}) ${o.note || ''} pewność ${o.conf} ← „${o.name}”`));
+      const pages = g.ocr ? await ocrImages(g.images, run) : await pdfPagesText(await getBuffer(g.pdf), run);
+      let found = matchPdf(pages, catalog, { store, strict: !!g.ocr }).map(o => ({ ...o, valid_from: g.from || today(), valid_to: g.to || null, leaflet: g.url }));
+      if (g.ocr) {
+        // OCR: tylko oferty, w których cena za kg/l zgadza się z gramaturą, w rozsądnym zakresie ceny, bez wielopaków saszetek; daty z nagłówka strony
+        // (bez nagłówka: najkrótszy zakres z tej gazetki – ostrożnie, żeby promocja nie wisiała za długo)
+        const ranges = pages.map(p => p.dates).filter(Boolean).sort((a, b) => a.to.localeCompare(b.to));
+        const fallback = ranges[0] || { from: g.from, to: g.from };
+        found = found.filter(o => { const p = catalog.find(c => c.id === o.product_id); return o.conf >= 3 && p?.ref && o.price_for_pack >= p.ref * 0.3 && o.price_for_pack <= p.ref * 1.1 && !/^\d{2,} ×/.test(o.unit_info || ''); })
+          .map(o => { const d = pages.find(p => p.page === o.page)?.dates || fallback; return { ...o, valid_from: d.from, valid_to: d.to, note: [o.note, 'odczyt z gazetki (OCR)'].filter(Boolean).join(' · ') }; })
+          .filter(o => o.valid_to >= today());
+      }
+      log(`   ${g.ocr ? 'OCR' : 'PDF'} ${g.name} (${g.from} – ${g.to}): ${pages.length} stron, ${found.length} produktów`);
+      dbg(store, `${g.ocr ? 'OCR' : 'PDF'} ${g.pdf || g.url}: ${found.length}`); if (g.ocr) pages.forEach(p => dbg(store, `--- OCR s. ${p.page} ${p.dates ? p.dates.from + '–' + p.dates.to : ''}\n${p.text.slice(0, 1500)}`)); found.forEach(o => dbg(store, `  pdf ${o.product_id}: ${o.price_for_pack} (${o.unit_info || ''}) ${o.note || ''} pewność ${o.conf} ← „${o.name}”`));
       out.push(...found);
     } catch (e) { log(`   PDF ${g.name}: ${e.message}`); }
   }
