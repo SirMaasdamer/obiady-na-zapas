@@ -90,10 +90,10 @@ export function ocrLines(tsv) {
   }
   return ls.sort((a, b) => a.y - b.y || a.x - b.x);
 }
-/** OCR stron gazetki (obrazy powiększone 2×, jeśli jest ImageMagick) – po dwie naraz; zwraca [{ page, text, lines, zoom, dates }]. */
-export async function ocrImages(urls, run, { lang = 'pol' } = {}) {
+/** OCR stron gazetki (obrazy powiększone 2×, jeśli jest ImageMagick) – równolegle; zwraca [{ page, text, lines, zoom, dates }]. */
+export async function ocrImages(urls, run, { lang = 'pol', jobs = 0 } = {}) {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
-  const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const { tmpdir, availableParallelism } = await import('node:os'); jobs ||= Math.max(2, availableParallelism()); const { join } = await import('node:path');
   const dir = await mkdtemp(join(tmpdir(), 'ocr-')), out = [];
   try {
     const one = async (u, i) => {
@@ -118,7 +118,10 @@ export async function ocrImages(urls, run, { lang = 'pol' } = {}) {
         return { page: i + 1, text, lines, zoom, dates: dates || pageDates(text) };
       } catch { return null; }
     };
-    for (let i = 0; i < urls.length; i += 2) out.push(...(await Promise.all(urls.slice(i, i + 2).map((u, k) => one(u, i + k)))).filter(Boolean));
+    // tyle stron naraz, ile rdzeni; każdy tesseract na jednym wątku (OMP_THREAD_LIMIT=1 w workflow), inaczej wątki się blokują
+    let next = 0; const res = [];
+    await Promise.all(Array.from({ length: jobs }, async () => { while (next < urls.length) { const i = next++; res[i] = await one(urls[i], i); } }));
+    out.push(...res.filter(Boolean));
   } finally { await rm(dir, { recursive: true, force: true }); }
   return out;
 }

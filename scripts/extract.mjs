@@ -149,6 +149,8 @@ export function plDate(s) { const m = norm(s || '').match(/(\d{1,2})\s+([a-z]+)\
 const zlv = s => [...norm(String(s || '')).matchAll(/(\d{1,4}),(\d{2})\s*zl/g)].map(m => +(m[1] + '.' + m[2]));
 
 // Czy nazwa oferty to ten produkt: słowo kluczowe jako osobne słowo(a), bez oznak innego produktu.
+// jak wyżej, ale wszystkie wystąpienia i tylko od początku słowa („sos ” w „łosoś ” to nie sos), plus przetwory i odmiany produktu
+const OTHER_ALL = new RegExp('(?<![a-z])(?:' + OTHER.source.replace('|krain[ay] wedlin', '') + '|konserwow|kiszon|suszon|puder|rozpuszczaln|ziarnist|granulowan|w czekolad|ze sliwk|do zapiec|w marynac|w masle|z maslem|w panierc|grzaniec|francusk|na tart|z indyka|bbq)', 'g');
 export function aggNameFits(name, p) {
   const n = norm(name);
   const kw = (p.kw || []).find(k => { const i = n.indexOf(k); return i !== -1 && !/[a-z]/.test(n[i - 1] || '') && !/[a-z]/.test(n[i + k.length] || ''); });
@@ -156,8 +158,11 @@ export function aggNameFits(name, p) {
   // „Bułka z dynią”, „Oliwki z serem feta”, „Lemoniada o smaku cytryny” – produkt jest tylko dodatkiem
   const before = ' ' + n.slice(0, n.indexOf(kw));
   if (/ (z|ze|o smaku|w|na|do|dla) /.test(before) && !/ (z|ze|w) /.test(' ' + kw + ' ')) return false;
-  const bad = n.match(OTHER);
-  return !bad || (p.kw || []).some(k => k.includes(bad[0].trim()));
+  // każde słowo zmieniające produkt musi pasować do katalogu (nie tylko pierwsze: „łosoś pieczony”, „owoce mrożone w czekoladzie”)
+  const own = [p.name || '', ...(p.kw || [])].map(norm);
+  if (n.match(OTHER_ALL)?.some(b => !own.some(k => k.includes(b.trim())))) return false;
+  if ((p.cat === 'warzywa' || p.cat === 'owoce') && /(?<![a-z])(hortex|poltino|argus|krojon)/.test(n)) return false;      // mrożonki, puszki i napoje, nie świeże
+  return !(p.cat === 'wędliny' && /(?<![a-z])ser /.test(n));                                                      // „Ser salami” to ser
 }
 
 // Cena za opakowanie z katalogu na podstawie ceny oferty i rozmiaru w nazwie; null gdy niewiarygodna.

@@ -319,6 +319,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(bo.map(o => `${o.product_id} ${o.price_for_pack} ${o.unit_info}`).join(' | '), 't_fil 13 za kg', 'OCR: filet z ceny za 100 g (bez „5 kg” z limitu), łosoś marynowany to nie świeży łosoś');
 }
 
+// ---------- oferty: przetwory to nie świeże produkty ----------
+{
+  const E = await import('./extract.mjs'), F = (n, p) => E.aggNameFits(n, p);
+  const los = { name: 'Filet z łososia', cat: 'mięso', kw: ['losos'] }, og = { name: 'Ogórki zielone', cat: 'warzywa', kw: ['ogorki'] }, ogk = { name: 'Ogórki kiszone', cat: 'puszki i sosy', kw: ['ogorki kiszone'] };
+  const cz = { name: 'Czosnek', cat: 'warzywa', kw: ['czosnek'] }, mo = { name: 'Owoce mrożone', cat: 'mrożonki', kw: ['owoce mrozone'] }, tr = { name: 'Truskawki', cat: 'owoce', kw: ['truskawki'] }, sal = { name: 'Salami', cat: 'wędliny', kw: ['salami'] };
+  eq([F('Łosoś pieczony Testowy', los), F('Łosoś wędzony', los), F('Łosoś norweski filet', los)].join(), 'false,false,true', 'oferty: łosoś pieczony i wędzony to nie świeży („sos” w „łosoś” nie myli)');
+  eq([F('Ogórki kiszone 1 kg', og), F('Ogórki konserwowe', og), F('Ogórki kiszone 1 kg', ogk), F('Ogórki gruntowe', og)].join(), 'false,false,true,true', 'oferty: ogórki kiszone i konserwowe to nie świeże');
+  eq([F('Przyprawa czosnek granulowany', cz), F('Owoce mrożone w czekoladzie', mo), F('Owoce mrożone 500 g', mo), F('Truskawki Hortex', tr), F('Ser Salami', sal), F('Salami 100 g', sal)].join(), 'false,false,true,false,false,true', 'oferty: przyprawa, słodycze, mrożonki i ser odróżnione');
+}
+
 // ---------- lista: kupione osobno ----------
 {
   const l = L.S.list_items, pr = L.S.products;

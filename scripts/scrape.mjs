@@ -346,9 +346,10 @@ for (const store of ONLY) {
   try {
     curStore = store;
     const pages = STORES[store].noBrowser ? [] : await offerPages(store, page);
-    const leaflets = STORES[store].noBrowser ? [] : await findLeaflets(store, page);
-    for (const url of leaflets) { log(`  gazetka: ${url}`); pages.push(...await leafletPages(page, url)); }
     const pdf = await pdfOffers(store);
+    // zrzuty ekranu przeglądarki gazetek tylko wtedy, gdy nie udało się odczytać samych gazetek (kilka minut na sklep)
+    const leaflets = STORES[store].noBrowser || pdf.length >= 5 ? [] : await findLeaflets(store, page);
+    for (const url of leaflets) { log(`  gazetka: ${url}`); pages.push(...await leafletPages(page, url)); }
     const agg = await aggregatorPages(store, page);
     const js = [...(JSON_LINES[store]?.values() || [])].flat();
     if (js.length) { pages.push({ page: 'json', text: js.join('\n\n'), src: 'json' }); log(`   dane JSON: ${js.length} pozycji`); }
