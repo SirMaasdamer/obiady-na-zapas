@@ -99,7 +99,19 @@ export function fmtKitchen(a, u) {
 export const needOf = (ing, m, p) => { const f = factor(ing.unit, p); return f == null ? null : ing.amt * m * f; };
 export const packsFor = (p, q) => Math.max(1, Math.ceil(q / (p.pack || 1) - 1e-6));
 export const costProp = (p, s, q) => { const pr = priceOf(p.id, s); return pr ? q * pr.p / (p.pack || 1) : null; };
-export const costBuy = (p, s, q) => { const pr = priceOf(p.id, s); if (!pr) return null; return p.loose ? q * pr.p / (p.pack || 1) : packsFor(p, q) * pr.p; };
+// „przy zakupie 3”, „każda z 2 sztuk”, „2+1 gratis”: od ilu sztuk (albo kg) działa cena promocyjna
+export function promoMin(note) {
+  const n = String(note || ''), m = /przy zakupie (\d)(?!\d)|ka[zż]d[aey] z (\d)(?!\d)/i.exec(n), g = /(\d)\s*\+\s*(\d)\s*gratis/i.exec(n);
+  return m ? +(m[1] || m[2]) : g ? +g[1] + +g[2] : 1;
+}
+// cena przy konkretnej ilości: za mało sztuk do promocji → cena regularna (need/offer mówią, ile trzeba wziąć i po ile)
+export function priceAt(p, s, q) {
+  const pr = priceOf(p.id, s); if (!pr?.promo || pr.src === 'paragon') return pr;
+  const need = promoMin(pr.note), have = p.loose ? q : packsFor(p, q);
+  if (need <= 1 || have >= need - 1e-6 || pr.regular == null || pr.regular <= pr.p) return pr;
+  return { ...pr, p: pr.regular, promo: false, need, offer: pr.p };
+}
+export const costBuy = (p, s, q) => { const pr = priceAt(p, s, q); if (!pr) return null; return p.loose ? q * pr.p / (p.pack || 1) : packsFor(p, q) * pr.p; };
 export function fmtAmt(a, u) {
   if (u === 'g' || u === 'ml') { const big = u === 'g' ? 'kg' : 'l'; if (a >= 1000) return num(a / 1000, 2) + ' ' + big; return (a < 20 ? num(a, 0) : Math.round(a / 5) * 5) + ' ' + u; }
   if (u === 'kg' || u === 'l') return num(a, 2) + ' ' + u;

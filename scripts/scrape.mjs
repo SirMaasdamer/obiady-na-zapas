@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { sleep, today, env } from './lib.mjs';
 import { loadAll, buildKatalog } from './batches.mjs';
 import { matchOffers, findValidity, scoreLink, scoreOfferLink, aggOffers } from './extract.mjs';
-import { lidlLeaflets, kauflandLeaflets, intermarcheLeaflets, biedronkaLeaflets, ocrImages, getBuffer, pdfPagesText, matchPdf, mergeOffers, rossmannOffers } from './gazetki.mjs';
+import { lidlLeaflets, kauflandLeaflets, intermarcheLeaflets, biedronkaLeaflets, ocrImages, tileOffers, bestOffers, getBuffer, pdfPagesText, matchPdf, mergeOffers, rossmannOffers } from './gazetki.mjs';
 
 const run = promisify(execFile);
 const STORES = {
@@ -311,14 +311,12 @@ async function pdfOffers(store) {
   for (const g of list.slice(0, 6)) {
     try {
       const pages = g.ocr ? await ocrImages(g.images, run) : await pdfPagesText(await getBuffer(g.pdf), run);
-      let found = matchPdf(pages, catalog, { store, strict: !!g.ocr }).map(o => ({ ...o, valid_from: g.from || today(), valid_to: g.to || null, leaflet: g.url }));
+      let found = (g.ocr ? tileOffers(pages, catalog) : matchPdf(pages, catalog, { store })).map(o => ({ ...o, valid_from: g.from || today(), valid_to: g.to || null, leaflet: g.url }));
       if (g.ocr) {
-        // OCR: tylko oferty, w których cena za kg/l zgadza się z gramaturą, w rozsądnym zakresie ceny, bez wielopaków saszetek; daty z nagłówka strony
-        // (bez nagłówka: najkrótszy zakres z tej gazetki – ostrożnie, żeby promocja nie wisiała za długo)
-        const ranges = pages.map(p => p.dates).filter(Boolean).sort((a, b) => a.to.localeCompare(b.to));
-        const fallback = ranges[0] || { from: g.from, to: g.from };
-        found = found.filter(o => { const p = catalog.find(c => c.id === o.product_id); return o.conf >= 3 && p?.ref && o.price_for_pack >= p.ref * 0.3 && o.price_for_pack <= p.ref * 1.1 && !/^\d{2,} ×/.test(o.unit_info || ''); })
-          .map(o => { const d = pages.find(p => p.page === o.page)?.dates || fallback; return { ...o, valid_from: d.from, valid_to: d.to, note: [o.note, 'odczyt z gazetki (OCR)'].filter(Boolean).join(' · ') }; })
+        // Biedronka: nazwa i cena jednostkowa z tego samego pola strony (tileOffers); daty z nagłówka strony
+        // (bez odczytanego nagłówka: tylko dwa pierwsze dni gazetki – ostrożnie, żeby promocja nie wisiała po terminie)
+        const fallback = { from: g.from, to: new Date(Date.parse(g.from + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10) };
+        found = found.map(o => { const d = pages.find(p => p.page === o.page)?.dates || fallback; return { ...o, valid_from: d.from, valid_to: d.to }; })
           .filter(o => o.valid_to >= today());
       }
       log(`   ${g.ocr ? 'OCR' : 'PDF'} ${g.name} (${g.from} – ${g.to}): ${pages.length} stron, ${found.length} produktów`);
@@ -326,10 +324,7 @@ async function pdfOffers(store) {
       out.push(...found);
     } catch (e) { log(`   PDF ${g.name}: ${e.message}`); }
   }
-  // ten sam produkt w kilku gazetkach: najpewniejsza, potem najtańsza oferta
-  const best = new Map();
-  for (const o of out) { const c = best.get(o.product_id); if (!c || o.conf > c.conf || (o.conf === c.conf && o.price_for_pack < c.price_for_pack)) best.set(o.product_id, o); }
-  return [...best.values()];
+  return bestOffers(out);
 }
 
 // Rossmann: promocje ze sklepu online (chemia, higiena) – dane strony, bez przeglądarki

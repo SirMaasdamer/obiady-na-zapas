@@ -299,6 +299,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   const ri = G.rossmannItems(html);
   eq(ri.length === 1 && ri[0].price === 9.99 && ri[0].name.startsWith('Velvet papier toaletowy'), true, 'Rossmann: pozycja z danych strony');
   eq(G.matchRossmann(ri, [{ id: 'pt', name: 'Papier toaletowy', kw: ['papier toaletowy'], ref: 12 }])[0]?.regular, 13.49, 'Rossmann: dopasowanie z ceną przed obniżką');
+  // Biedronka: pola gazetki z położeniem słów (dane syntetyczne w formacie TSV tesseracta)
+  const tsv = rows => 'naglowek\n' + rows.map(([x, y, h, t]) => t.split(' ').map((w, i) => ['5', 1, 1, 1, 1, i, x + t.split(' ').slice(0, i).join(' ').length * 20 + (i ? 20 : 0), y, w.length * 20, h, 95, w].join('\t')).join('\n')).join('\n');
+  const L1 = G.ocrLines(tsv([[100, 300, 40, 'Świeży filet z piersi'], [100, 350, 40, 'kurczaka Testowe Mięso'], [100, 400, 34, '1,30 zł/100 g'], [1200, 310, 40, 'Masło ekstra testowe'], [1200, 200, 24, 'KAŻDA Z 3 SZTUK'], [1200, 360, 40, 'Mleczarnia, 200 g'], [1200, 410, 34, '9,95 zł/kg'], [100, 900, 40, 'Łosoś marynowany'], [100, 950, 40, 'z sosem, 100 g'], [100, 1000, 34, '133,25 zł/kg'], [1200, 900, 40, 'Ser pleśniowy testowy,'], [1200, 950, 40, '120 g: naturalny'], [1200, 1000, 34, '45,75 zł/kg']]));
+  L1.find(l => l.t.startsWith('1,30')).reg = 24.9; L1.find(l => l.t.startsWith('9,95')).reg = 5.99;
+  const tp = [{ id: 't_fil', name: 'Filet z piersi kurczaka', unit: 'kg', pack: 1, loose: true, kw: ['filet z piersi'], ref: 24 }, { id: 't_mas', name: 'Masło', unit: 'kg', pack: 0.2, kw: ['maslo'], ref: 6.9 }, { id: 't_los', name: 'Łosoś świeży', unit: 'kg', pack: 0.25, kw: ['losos'], ref: 20 }, { id: 't_ser', name: 'Ser pleśniowy', unit: 'szt', pack: 1, kw: ['ser plesniowy'], ref: 7 }];
+  eq(G.tileOffers([{ page: 1, lines: L1, zoom: 2 }], tp).map(o => `${o.product_id} ${o.price_for_pack} (${o.regular}) ${o.note || '-'}`).join(' | '), 't_fil 12.99 (24.9) - | t_mas 1.99 (5.99) przy zakupie 3 | t_ser 5.49 (null) -', 'Biedronka: pola nie mieszają się, 12,99 z „1,30 zł/100 g”, warunek „każda z 3 sztuk”, sztuki z gramatury');
+  eq([G.shelfPrice(13, 0.05), G.shelfPrice(8, 0.05), G.shelfPrice(5.5, 0.05), G.shelfPrice(1.66, 0.001)].join(' '), '12.99 7.99 5.49 1.66', 'Biedronka: cena z półki z zaokrąglonej ceny za 100 g');
+  eq([G.regularBox('Cena za 1 szt. / przed obniżką/ 6,99 / poza promocją: 58,25/kg'), G.regularBox('Cenaza1kg\nprzedobniżką/ | 2490\npoza promocją: 2,49'), G.regularBox('Najniższa cena z 30 dni przed obniżką: 2,49')].join(' '), '6.99 24.9 ', 'Biedronka: cena przed obniżką (bez „najniższej z 30 dni”)');
+  const wk = [{ product_id: 'x', price_for_pack: 8, conf: 3, valid_from: '2026-12-20', valid_to: '2026-12-21' }, { product_id: 'x', price_for_pack: 9, conf: 3, valid_from: '2026-12-20', valid_to: '2026-12-23' }, { product_id: 'x', price_for_pack: 9.5, conf: 3, valid_from: '2026-12-22', valid_to: '2026-12-23' }];
+  eq(G.bestOffers(wk).map(o => o.price_for_pack).join(), '8,9', 'gazetki: droższa oferta zostaje tylko wtedy, gdy trwa dłużej');
   // Biedronka: OCR obrazów gazetki (tekst syntetyczny, układ jak po tesseract)
   const dec = new Date('2026-12-20T12:00:00Z');
   eq(JSON.stringify(G.pageDates('NIEDZIELA — ŚRODA 20.12-23.12', dec)), JSON.stringify({ from: '2026-12-20', to: '2026-12-23' }), 'OCR: daty z nagłówka strony');
@@ -307,6 +317,17 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   const bp = [{ id: 't_fil', name: 'Filet z piersi kurczaka', unit: 'kg', pack: 1, loose: true, kw: ['filet z piersi'], ref: 24 }, { id: 't_los', name: 'Łosoś świeży', unit: 'kg', pack: 0.25, kw: ['losos'], ref: 20 }];
   const bo = G.matchPdf([{ page: 5, text: 'Świeży filet z piersi\n\nkurczaka Kraina Mięs,\n\nMega Paka\n\n1,30 zł/100 g\n\nLimit dzienny 5 kg na kartę MB.\n\nŁOSOŚ\n\n20\n\nŁosoś marynowany\n\n100g\n\n133,25 zł/kg\n' }], bp, { store: 'b', strict: true });
   eq(bo.map(o => `${o.product_id} ${o.price_for_pack} ${o.unit_info}`).join(' | '), 't_fil 13 za kg', 'OCR: filet z ceny za 100 g (bez „5 kg” z limitu), łosoś marynowany to nie świeży łosoś');
+}
+
+// ---------- promocja od kilku sztuk ----------
+{
+  const t0 = L.today(), pr = L.S.prices, hh = L.S.hhp, p = { id: 't_mas', name: 'Masło', unit: 'kg', pack: 0.2 };
+  L.S.hhp = {}; L.S.prices = { t_mas: { b: { regular: 5.99, promo: 1.99, promo_to: L.addDays(t0, 1), promo_note: 'Masło testowe, 200 g · przy zakupie 3' } } };
+  eq([L.promoMin('przy zakupie 3'), L.promoMin('warunek: 2+1 gratis'), L.promoMin('każda z 2 sztuk'), L.promoMin('z kartą')].join(), '3,3,2,1', 'promocja: od ilu sztuk');
+  const a = L.priceAt(p, 'b', 0.2);
+  eq(`${L.costBuy(p, 'b', 0.2)} ${a.promo} ${a.need} ${a.offer}`, '5.99 false 3 1.99', 'promocja: jedna kostka „przy zakupie 3” liczy się po cenie regularnej');
+  eq(Math.round(L.costBuy(p, 'b', 0.6) * 100) / 100, 5.97, 'promocja: trzy kostki po cenie promocyjnej');
+  L.S.prices = pr; L.S.hhp = hh;
 }
 
 // ---------- przerwy w handlu ----------

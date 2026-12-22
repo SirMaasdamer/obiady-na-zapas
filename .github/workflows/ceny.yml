@@ -1,15 +1,16 @@
 name: Ceny z gazetek
 
-# Pobiera oferty Biedronki, Lidla i Kauflandu i wysyła je do bazy (funkcja „ingest”, token OIDC, bez sekretów).
+# Pobiera oferty Biedronki, Lidla, Kauflandu, Intermarché i Rossmanna i wysyła je do bazy (funkcja „ingest”, token OIDC, bez sekretów).
 # Dwa joby: przeglądarka na obcych stronach działa bez prawa zapisu do repozytorium, a zapis robi osobny job,
 # który nie uruchamia nic poza skryptami z repozytorium. Diagnostyka (zrzuty, logi) trafia do artefaktu na 7 dni.
 on:
   push:
     branches: [main]
-    paths: ["scripts/scrape.mjs", "scripts/extract.mjs", ".github/workflows/ceny.yml"]
+    paths: ["scripts/scrape.mjs", "scripts/extract.mjs", "scripts/gazetki.mjs", ".github/workflows/ceny.yml"]
   schedule:
-    # codziennie w nocy (02:13 w Polsce zimą): nowe gazetki pojawiają się kilka dni przed startem, więc promocje są gotowe rano
-    - cron: "13 1 * * *"
+    # codziennie wieczorem (19:23 w Polsce zimą). GitHub potrafi opóźnić start nawet o 6 godzin i samo pobieranie trwa ponad
+    # godzinę, więc z zapasem: ceny na następny dzień są gotowe najpóźniej nad ranem. Nowe gazetki są publikowane przed startem.
+    - cron: "23 18 * * *"
   workflow_dispatch:
     inputs:
       stores:
@@ -42,7 +43,7 @@ jobs:
       - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Darmowe narzędzia do odczytu PDF i OCR
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-pol
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-pol imagemagick
       - name: Pobieranie i odczyt ofert
         run: node scripts/scrape.mjs
       - name: Wynik przebiegu

@@ -70,13 +70,27 @@ export function dmIso(d, m, now = new Date()) {
 }
 /** Zakres dat z nagłówka strony gazetki („20.12-23.12”, „20.12 – 23.12”). */
 export function pageDates(text, now = new Date()) {
-  for (const m of text.matchAll(/(\d{1,2})[.,](\d{2})\s*[-–]\s*(\d{1,2})[.,](\d{2})/g)) {
+  for (const m of text.matchAll(/(\d{1,2})[.,] ?(\d{2})\s*[-–—]\s*(\d{1,2})[.,] ?(\d{2})/g)) {
     const from = dmIso(+m[1], +m[2], now), to = dmIso(+m[3], +m[4], now);
     if (from && to && to >= from && Date.parse(to) - Date.parse(from) <= 21 * 864e5) return { from, to };
   }
   return null;
 }
-/** OCR stron gazetki (obrazy) – po dwie naraz; zwraca [{ page, text, dates }]. */
+/** Słowa z tesseracta (TSV z położeniem) → wiersze: słowa obok siebie, na tej samej wysokości i podobnej wielkości. */
+export function ocrLines(tsv) {
+  const ws = String(tsv).split('\n').slice(1).map(l => l.split('\t')).filter(c => c[0] === '5' && c[11]?.trim() && +c[10] > 20)
+    .map(c => ({ x: +c[6], y: +c[7], w: +c[8], h: +c[9], t: c[11].trim() })).sort((a, b) => a.x - b.x);
+  const ls = [];
+  for (const w of ws) {
+    const l = ls.filter(l => Math.abs((l.y + l.h / 2) - (w.y + w.h / 2)) < Math.min(l.h, w.h) * 0.5 && w.x - (l.x + l.w) < Math.max(l.h, w.h) * 0.9 && w.x - (l.x + l.w) > -l.h && Math.max(l.h, w.h) / Math.min(l.h, w.h) < 2)
+      .sort((a, b) => (b.x + b.w) - (a.x + a.w))[0];
+    if (!l) { ls.push({ ...w }); continue; }
+    const x2 = Math.max(l.x + l.w, w.x + w.w), y2 = Math.max(l.y + l.h, w.y + w.h);
+    l.y = Math.min(l.y, w.y); l.w = x2 - l.x; l.h = y2 - l.y; l.t += ' ' + w.t;
+  }
+  return ls.sort((a, b) => a.y - b.y || a.x - b.x);
+}
+/** OCR stron gazetki (obrazy powiększone 2×, jeśli jest ImageMagick) – po dwie naraz; zwraca [{ page, text, lines, zoom, dates }]. */
 export async function ocrImages(urls, run, { lang = 'pol' } = {}) {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
@@ -84,14 +98,101 @@ export async function ocrImages(urls, run, { lang = 'pol' } = {}) {
   try {
     const one = async (u, i) => {
       try {
-        const f = join(dir, `p${i}.png`); await writeFile(f, await getBuffer(u));
-        const { stdout } = await run('tesseract', [f, 'stdout', '-l', lang, '--psm', '11'], { maxBuffer: 20e6, timeout: 120000 });
-        return { page: i + 1, text: stdout, dates: pageDates(stdout) };
+        const f = join(dir, `p${i}.png`), f2 = join(dir, `z${i}.png`); await writeFile(f, await getBuffer(u));
+        const zoom = await run('convert', [f, '-resize', '200%', f2], { timeout: 60000 }).then(() => 2, () => 1);
+        const { stdout } = await run('tesseract', [zoom === 2 ? f2 : f, 'stdout', '-l', lang, '--psm', '11', 'tsv'], { maxBuffer: 40e6, timeout: 180000 });
+        const lines = ocrLines(stdout), text = lines.map(l => l.t).join('\n');
+        // żółte pole „Cena za 1 szt. przed obniżką” pod ceną jednostkową: czerwone cyfry na żółtym czyta się dopiero z kanału zielonego
+        if (zoom === 2) for (const [k, u] of lines.filter(l => UNIT_LINE.test(l.t)).slice(0, 40).entries()) {
+          const c = join(dir, `c${i}-${k}.png`);
+          u.reg = await run('convert', [f2, '-crop', `480x180+${Math.max(0, u.x - 8)}+${u.y + u.h}`, '+repage', '-channel', 'G', '-separate', c], { timeout: 20000 })
+            .then(() => run('tesseract', [c, 'stdout', '-l', lang, '--psm', '6'], { timeout: 20000 })).then(r => regularBox(r.stdout), () => null);
+        }
+        // daty („NIEDZIELA – PONIEDZIAŁEK 20.12-21.12”) czytamy z samego nagłówka: białe litery na pasku, więc odwracamy kolory
+        let dates = null;
+        for (const opt of [['-colorspace', 'Gray', '-negate'], ['-threshold', '78%', '-negate']]) {
+          if (dates || zoom !== 2) break; const h = join(dir, `h${i}.png`);
+          dates = await run('convert', [f, '-crop', '4000x125+0+0', '+repage', '-resize', '200%', ...opt, h], { timeout: 20000 })
+            .then(() => run('tesseract', [h, 'stdout', '-l', lang, '--psm', '11'], { timeout: 20000 })).then(r => pageDates(r.stdout), () => null);
+        }
+        return { page: i + 1, text, lines, zoom, dates: dates || pageDates(text) };
       } catch { return null; }
     };
     for (let i = 0; i < urls.length; i += 2) out.push(...(await Promise.all(urls.slice(i, i + 2).map((u, k) => one(u, i + k)))).filter(Boolean));
   } finally { await rm(dir, { recursive: true, force: true }); }
   return out;
+}
+const UNIT_LINE = /(\d{1,4}[,.]\d{2})\s*z[łlt]\s*\/\s*(\d+)?\s*(kg|g|ml|l|I|1)(?![a-z0-9])/i;
+/** „Cena za 1 kg przed obniżką / poza promocją: 24,90” → 24.9 (pole „najniższa cena z 30 dni” pomijamy). */
+export function regularBox(text) {
+  const t = norm(text); if (!/przed|obniz|promoc/.test(t) || /najniz|30 dni/.test(t)) return null;
+  // „24,90” albo zgubiony przecinek „| 2490”; druga linia pola to cena za 100 g, więc bierzemy pierwszą kwotę
+  const m = [t.match(/(?:^|[\s|])(\d{1,3})[,.](\d{2})(?=\s|$)/), t.match(/\|\s*(\d{1,2})(\d{2})(?=\s*(?:\n|$))/)].filter(Boolean).sort((x, y) => x.index - y.index)[0];
+  return m ? +`${m[1]}.${m[2]}` : null;
+}
+/** „1,30 zł/100 g” to zaokrąglenie: w zakresie ±5 gr/kg wybieramy cenę z końcówką 9 (12,99, 7,99, 5,49), bo takie są na półce. */
+export function shelfPrice(v, tol) {
+  const r = Math.round(v * 100); let best = null;
+  for (let c = Math.ceil((v - tol) * 100 - 1e-6); c <= Math.floor((v + tol) * 100 + 1e-6); c++) if (c % 10 === 9 && (best == null || (c % 100 === 99) > (best % 100 === 99) || ((c % 100 === 99) === (best % 100 === 99) && Math.abs(c - r) < Math.abs(best - r)))) best = c;
+  return (best ?? r) / 100;
+}
+/**
+ * Pola gazetki Biedronki: nazwa produktu stoi zawsze tuż nad ceną jednostkową („1,30 zł/100 g”), wyrównana do tej samej krawędzi.
+ * Dzięki położeniu wierszy nie mieszają się sąsiednie oferty. Zwraca [{ page, name, per, v, regular, cond }].
+ */
+export function tiles(pages) {
+  const out = [];
+  for (const pg of pages) {
+    const ls = pg.lines || [], z = pg.zoom || 1;
+    for (const u of ls) {
+      const m = u.t.match(UNIT_LINE); if (!m) continue;
+      const unit = /^(kg|g|ml)$/i.test(m[3]) ? m[3].toLowerCase() : 'l', b = BASE[unit], qty = +(m[2] || 1) * b[1]; if (!(qty > 0)) continue;
+      const name = []; let top = u;
+      for (let k = 0; k < 6; k++) {
+        const c = ls.filter(l => l !== top && l.y + l.h <= top.y + top.h * 0.4 && top.y - (l.y + l.h) < Math.max(u.h, l.h) * 1.3 && Math.abs(l.x - u.x) < 30 * z).sort((a, b) => b.y - a.y)[0];
+        if (!c || /tanie[j]|kazda z|kazde z|sztuk|obnizk|promocj|limit/.test(norm(c.t))) break; name.unshift(c.t); top = c;
+      }
+      const nm = name.filter(t => (norm(t).match(/[a-z]/g) || []).length >= 3 || packSize(norm(t))).join(' ').replace(/\s+/g, ' ').trim(); if (!nm) continue;
+      // cena przed obniżką: żółte pole pod ceną jednostkową; warunek („każda z 2 sztuk”): w polu ceny obok albo nad nazwą
+      const below = ls.filter(l => l.y > u.y && l.y - u.y < 90 * z && l.x > u.x - 20 * z && l.x < u.x + 230 * z);
+      const reg = below.some(l => /przed|obnizk|poza prom/.test(norm(l.t))) ? below.map(l => l.t.match(/^(\d{1,3})[,.](\d{2})$/)).filter(Boolean).map(r => +`${r[1]}.${r[2]}`)[0] : null;
+      const near = ls.filter(l => l.y > top.y - 230 * z && l.y < u.y + 40 * z && l.x > top.x - 230 * z && l.x < top.x + 120 * z).map(l => norm(l.t)).join(' ');
+      const cond = near.match(/kazd[aey] z (\d) ?(?:sztuk|opak)/) || near.match(/przy zakupie (\d)/);
+      out.push({ page: pg.page, name: nm, per: b[0], v: num(m[1]) / qty, exact: qty >= 1, regular: u.reg || reg || null, cond: cond ? `przy zakupie ${cond[1]}` : null });
+    }
+  }
+  return out;
+}
+// słowa, które w polu Biedronki nic nie zmieniają albo zmieniają produkt
+const TILE_NOISE = /\b(deserow[aey]|kraina (?:wedlin|mies)|na wage?|opak\.?|juta|box)(?![a-z])/g, TILE_OTHER = /suszon|w czekolad|w polew|marcepan|bezalkohol|energetycz/;
+// gramatura z nazwy; „750 g + 150 g” to razem 900 g
+function tileSize(n) {
+  const plus = n.match(/(\d+)\s*(g|ml)\s*\+\s*(\d+)\s*\2(?![a-z])/); if (plus) { const b = BASE[plus[2]]; return { n: (+plus[1] + +plus[3]) * b[1], unit: b[0], count: 1 }; }
+  return packSize(n);
+}
+export function tileOffers(pages, products) {
+  const res = {};
+  for (const t of tiles(pages)) {
+    const n = norm(t.name), clean = n.replace(TILE_NOISE, ' ').replace(/\s+/g, ' ').trim(), size = tileSize(n), total = size && size.unit === t.per ? size.n * size.count : null;
+    const piece = p => p.unit === 'szt'; // sztuki: cena z pola = cena za kg/l × gramatura
+    const fits = products.filter(p => p.ref && (p.unit === t.per || (piece(p) && total)) && aggNameFits(clean, p) && !animalClash(n, p)).map(p => {
+      const ks = (p.kw || []).map(norm).filter(k => { const i = clean.indexOf(k); return i !== -1 && !/[a-z]/.test(clean[i - 1] || ''); }).sort((a, b) => b.length - a.length), k = ks[0] || '';
+      return { p, k, i: clean.indexOf(k), words: clean.slice(0, clean.indexOf(k)).split(' ').filter(Boolean).length };
+    }).filter(f => f.words <= 2).sort((a, b) => b.k.length - a.k.length || a.i - b.i);
+    const own = f => norm(f.p.name) + ' ' + f.k, pr = n.match(PROCESSED), ot = n.match(TILE_OTHER);
+    const f = fits.find(f => (!pr || own(f).includes(pr[0].trim())) && (!ot || own(f).includes(ot[0])) && (/mrozon/.test(own(f)) ? /mroz/.test(n) : true)); if (!f) continue;
+    const { p } = f, kg = t.exact ? t.v : shelfPrice(t.v, 0.05);
+    const price = p.loose || !total ? null : shelfPrice(t.v * total, 0.006 * total + 0.001), pack = +p.pack || 1;
+    const scale = v => piece(p) ? v : v / total * pack;
+    const forPack = Math.round((p.loose ? kg : price != null ? scale(price) : kg * pack) * 100) / 100;
+    if (!(forPack >= p.ref * (t.cond ? 0.2 : 0.28) && forPack <= p.ref * 1.1)) continue;
+    const R = t.regular || null, shelf = price ?? (p.loose ? kg : null); // cena przed obniżką jest za to samo opakowanie co cena z półki
+    const o = { product_id: p.id, name: t.name.slice(0, 90), price: shelf, price_for_pack: forPack, regular: R && shelf && R > shelf && R < shelf * 4 ? R : null,
+      unit_info: p.loose ? 'za kg' : total ? `${size.count > 1 ? size.count + ' × ' : ''}${size.n >= 1 ? String(+size.n.toFixed(3)).replace('.', ',') + ' ' + size.unit : Math.round(size.n * 1000) + (size.unit === 'kg' ? ' g' : ' ml')}` : null,
+      page: t.page, source: 'pdf', note: t.cond, conf: 3 };
+    const cur = res[p.id]; if (!cur || o.price_for_pack < cur.price_for_pack) res[p.id] = o;
+  }
+  return Object.values(res);
 }
 /** Kaufland: linki do PDF na stronie gazet (data w nazwie pliku: Nazwa-DD-MM-RRRR-DD-MM-RRRR-00.pdf). */
 export async function kauflandLeaflets() {
@@ -225,7 +326,9 @@ export function matchPdf(pages, products, { store, strict = false } = {}) {
       const line = pg.text.slice(h.i, pg.text.indexOf('\n', h.i + h.k.length) > 0 ? pg.text.indexOf('\n', h.i + h.k.length) : undefined).replace(/\s+/g, ' ').trim().slice(0, 90);
       const unitInfo = p.loose && best.how === 'unit' ? 'za kg' : size ? `${size.count > 1 ? size.count + ' × ' : ''}${size.n >= 1 ? String(+size.n.toFixed(3)).replace('.', ',') + ' ' + size.unit : Math.round(size.n * 1000) + (size.unit === 'kg' ? ' g' : ' ml')}` : p.loose ? 'za kg' : null;
       const note = [app ? (store === 'l' ? 'z aplikacją Lidl Plus' : store === 'i' ? 'z kartą Intermarché' : store === 'k' ? 'z Kaufland Card' : store === 'b' ? 'z kartą lub aplikacją Moja Biedronka' : 'z aplikacją') : null, cond ? 'warunek: ' + cond.trim() : null].filter(Boolean).join(' · ') || null;
-      const o = { product_id: p.id, name: line || p.name, price: best.price ?? null, price_for_pack: best.forPack, regular: regular && regular > best.forPack ? regular : null, unit_info: unitInfo, page: pg.page, source: 'pdf', note, conf: best.conf };
+      const o = { product_id: p.id, name: line || p.name, price: best.price ?? (p.loose ? best.forPack : null), price_for_pack: best.forPack,
+        // cena przed obniżką w tej samej mierze co cena z półki (price), jak w agregatorze
+        regular: regular && regular > best.forPack ? Math.round(regular * (best.price ?? best.forPack) / best.forPack * 100) / 100 : null, unit_info: unitInfo, page: pg.page, source: 'pdf', note, conf: best.conf };
       const cur = res[p.id];
       if (!cur || o.conf > cur.conf || (o.conf === cur.conf && o.price_for_pack < cur.price_for_pack)) res[p.id] = o;
     }
@@ -236,17 +339,25 @@ export function matchPdf(pages, products, { store, strict = false } = {}) {
 /** Łączy oferty z agregatora (pewne ceny i daty) z ofertami z PDF (gramatura, warunki, aplikacja).
  *  Zgodna cena (±4%): oferta agregatora dostaje gramaturę i uwagi z PDF. Bez oferty w agregatorze: PDF tylko,
  *  gdy cena jednostkowa zgadza się z ceną z gazetki (conf 3), albo dla sklepów bez agregatora (minConf). */
+const overlaps = (a, b) => !((a.valid_from && b.valid_to && a.valid_from > b.valid_to) || (b.valid_from && a.valid_to && b.valid_from > a.valid_to));
 export function mergeOffers(agg, pdf, { minConf = 3 } = {}) {
-  const out = agg.map(a => ({ ...a })), byPid = new Map(out.map(a => [a.product_id, a]));
+  const out = agg.map(a => ({ ...a }));
   for (const p of pdf) {
-    const a = byPid.get(p.product_id), { conf, ...o } = p;
+    const { conf, ...o } = p, a = out.find(a => a.product_id === o.product_id && a.source !== 'pdf' && overlaps(a, o));
     if (a) {
       if (Math.abs(a.price_for_pack - o.price_for_pack) <= Math.max(0.05, a.price_for_pack * 0.04)) {
-        a.unit_info = a.unit_info || o.unit_info; a.regular = a.regular || o.regular;
+        a.unit_info = a.unit_info || o.unit_info; a.regular = a.regular || (o.regular && a.price ? Math.round(o.regular / (o.price ?? o.price_for_pack) * a.price * 100) / 100 : null);
         a.note = [...new Set([a.note, o.note].filter(Boolean))].join(' · ').slice(0, 200) || null;
       }
-    } else if (conf >= minConf) { out.push(o); byPid.set(o.product_id, o); }
+    } else if (conf >= minConf) out.push(o);
   }
+  return out;
+}
+/** Ten sam produkt w kilku gazetkach: najpewniejsza i najtańsza oferta, a droższa tylko wtedy, gdy trwa dłużej (żeby po końcu tańszej nie było luki). */
+export function bestOffers(offers) {
+  const out = [];
+  for (const o of [...offers].sort((a, b) => b.conf - a.conf || a.price_for_pack - b.price_for_pack))
+    if (!out.some(k => k.product_id === o.product_id && overlaps(k, o) && String(k.valid_to || '9') >= String(o.valid_to || '9'))) out.push(o);
   return out;
 }
 
