@@ -329,6 +329,12 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq([F('Przyprawa czosnek granulowany', cz), F('Owoce mrożone w czekoladzie', mo), F('Owoce mrożone 500 g', mo), F('Truskawki Hortex', tr), F('Ser Salami', sal), F('Salami 100 g', sal)].join(), 'false,false,true,false,false,true', 'oferty: przyprawa, słodycze, mrożonki i ser odróżnione');
 }
 
+{
+  const E = await import('./extract.mjs'), pom = { id: 't_p', name: 'Pomidory', cat: 'warzywa', unit: 'kg', pack: 1, loose: true, kw: ['pomidory'], ref: 12 }, kaw = { id: 't_k', name: 'Kawa mielona 500 g', cat: 'napoje', unit: 'szt', pack: 1, kw: ['kawa mielona', 'kawa'], ref: 23 };
+  eq([E.aggNameFits('Pomidory bez skórki w kawałkach Polpa', pom), E.aggNameFits('Pomidory malinowe', pom), E.aggNameFits('Kawa w kapsułkach', kaw), E.aggNameFits('Pomarańcze deserowe', { name: 'Pomarańcze', cat: 'owoce', kw: ['pomarancze'] })].join(), 'false,true,false,true', 'oferty: pomidory z puszki i kawa w kapsułkach odrzucone, pomarańcze deserowe przyjęte');
+  eq(E.matchOffers([{ page: 1, text: 'kawałku, XXL\n14,99 zł' }], [kaw]).length, 0, 'oferty: „kawa” w „kawałku” to nie kawa');
+}
+
 // ---------- lista: kupione osobno ----------
 {
   const l = L.S.list_items, pr = L.S.products;

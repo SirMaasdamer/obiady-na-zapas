@@ -76,7 +76,7 @@ export function matchOffers(pages, products) {
       for (const kw of [...p.kw].sort((a, b) => b.length - a.length)) {
         let idx = -1;
         while ((idx = t.indexOf(kw, idx + 1)) !== -1) {
-          if (/[a-z]/.test(t[idx - 1] || '')) continue; // środek innego słowa
+          if (/[a-z]/.test(t[idx - 1] || '') || /^[a-z]{3}/.test(t.slice(idx + kw.length))) continue; // środek innego słowa („kawa” w „kawałku”)
           let end = idx + kw.length;
           for (let n = 0; n < 4 && end < t.length; n++) { const nl = t.indexOf('\n', end + 1); end = nl === -1 ? t.length : nl; }
           const nextOther = hits.find(h => h.i > idx + kw.length && h.id !== p.id);
@@ -150,7 +150,7 @@ const zlv = s => [...norm(String(s || '')).matchAll(/(\d{1,4}),(\d{2})\s*zl/g)].
 
 // Czy nazwa oferty to ten produkt: słowo kluczowe jako osobne słowo(a), bez oznak innego produktu.
 // jak wyżej, ale wszystkie wystąpienia i tylko od początku słowa („sos ” w „łosoś ” to nie sos), plus przetwory i odmiany produktu
-const OTHER_ALL = new RegExp('(?<![a-z])(?:' + OTHER.source.replace('|krain[ay] wedlin', '') + '|konserwow|kiszon|suszon|puder|rozpuszczaln|ziarnist|granulowan|w czekolad|ze sliwk|do zapiec|w marynac|w masle|z maslem|w panierc|grzaniec|francusk|na tart|z indyka|bbq)', 'g');
+const OTHER_ALL = new RegExp('(?<![a-z])(?:' + OTHER.source.replace('|krain[ay] wedlin', '').replace('|deser|', '|deser(?!ow)|') + '|konserwow|kiszon|suszon|puder|rozpuszczaln|ziarnist|w kapsulk|granulowan|w czekolad|ze sliwk|do zapiec|w marynac|w masle|z maslem|w panierc|grzaniec|francusk|na tart|z indyka|bbq)', 'g');
 export function aggNameFits(name, p) {
   const n = norm(name);
   const kw = (p.kw || []).find(k => { const i = n.indexOf(k); return i !== -1 && !/[a-z]/.test(n[i - 1] || '') && !/[a-z]/.test(n[i + k.length] || ''); });
@@ -161,7 +161,7 @@ export function aggNameFits(name, p) {
   // każde słowo zmieniające produkt musi pasować do katalogu (nie tylko pierwsze: „łosoś pieczony”, „owoce mrożone w czekoladzie”)
   const own = [p.name || '', ...(p.kw || [])].map(norm);
   if (n.match(OTHER_ALL)?.some(b => !own.some(k => k.includes(b.trim())))) return false;
-  if ((p.cat === 'warzywa' || p.cat === 'owoce') && /(?<![a-z])(hortex|poltino|argus|krojon)/.test(n)) return false;      // mrożonki, puszki i napoje, nie świeże
+  if ((p.cat === 'warzywa' || p.cat === 'owoce') && /(?<![a-z])(hortex|poltino|argus|krojon|bez skorki|polpa|passata|przecier|mutti|puszk|z jablk)/.test(n)) return false;      // mrożonki, puszki i napoje, nie świeże
   return !(p.cat === 'wędliny' && /(?<![a-z])ser /.test(n));                                                      // „Ser salami” to ser
 }
 
