@@ -3,7 +3,7 @@ export const STORES = [{ k: 'b', n: 'Biedronka' }, { k: 'l', n: 'Lidl' }, { k: '
 export const SK = STORES.map(s => s.k);
 export const SN = Object.fromEntries(STORES.map(s => [s.k, s.n]));
 
-export const S = { products: {}, prices: {}, recipes: {}, hh: {}, hhp: {}, receipts: [], receipt_items: [], settings: {}, reactions: [], list_items: [], freezer: [], offers: [], scrape_runs: [], loaded: {} };
+export const S = { products: {}, prices: {}, recipes: {}, hh: {}, hhp: {}, receipts: [], receipt_items: [], settings: {}, reactions: [], list_items: [], freezer: [], offers: [], scrape_runs: [], bad: {}, loaded: {} };
 
 // przepisy wspólne + własne przepisy domu (wpisane ręcznie) w jednym słowniku
 function mergeRecipes() {
@@ -19,6 +19,7 @@ export function setTable(t, data) {
   else if (t === 'hh_recipes') S.hh = Object.fromEntries(data.map(r => [r.recipe_id, r]));        // przepisy odblokowane/usunięte w tym domu
   else if (t === 'hh_settings') S.settings = data[0] || {};
   else if (t === 'hh_prices') { const o = {}; for (const r of data) (o[r.product_id] ??= {})[r.store] = r; S.hhp = o; } // ceny wpisane przez dom
+  else if (t === 'hh_bad_offers') { const b = {}; for (const r of data) (b[r.product_id] ??= {})[r.store] = r; S.bad = b; } // promocje ukryte przyciskiem „Zła cena”
   else S[t] = data;
   S.loaded[t] = true;
 }
@@ -48,10 +49,15 @@ export function receiptHabit(pid, s) {
   const fs = buys.map(b => b.f).sort((a, b) => a - b);
   return { f: fs[Math.floor(fs.length / 2)], last: buys[0].on, n: buys.length };
 }
+// promocja z gazetki oznaczona w domu jako „Zła cena”: pomijamy ją do końca ważności; nowa oferta w innej cenie znowu się liczy
+export function hiddenOffer(pid, s) {
+  const b = S.bad?.[pid]?.[s], r = S.prices[pid]?.[s];
+  return b && r?.promo != null && b.until >= today() && Math.abs(+b.price - +r.promo) < 0.005 ? b : null;
+}
 export function priceOf(pid, s) {
   const r = S.prices[pid]?.[s], own = S.hhp[pid]?.[s]; const t = today();
   const regular = own ? +own.regular : r?.regular != null ? +r.regular : null;
-  const flyer = r?.promo != null && (!r.promo_from || r.promo_from <= t) && (!r.promo_to || r.promo_to >= t) && !(regular != null && own && +r.promo > regular) ? +r.promo : null;
+  const flyer = r?.promo != null && !hiddenOffer(pid, s) && (!r.promo_from || r.promo_from <= t) && (!r.promo_to || r.promo_to >= t) && !(regular != null && own && +r.promo > regular) ? +r.promo : null;
   // cena promocyjna z Waszego paragonu: ważna 7 dni od zakupu (tyle zwykle trwa promocja z gazetki)
   const mine = own?.promo != null && own.promo_on && own.promo_on <= t && daysSince(own.promo_on) <= 6 && (regular == null || +own.promo < regular) ? +own.promo : null;
   if (mine != null && (flyer == null || mine < flyer)) return { p: mine, promo: true, until: null, note: `z paragonu ${dPL(own.promo_on)}`, regular, own: true, src: 'paragon', seen: own.promo_on };
@@ -382,6 +388,72 @@ export function fillFromFreezer(days, meals, freezer, perMeal = 2) {
     out.push({ day, freezer_id: f.id, title: f.name, servings: n });
   }
   return out;
+}
+
+/* ---------- kiedy sklepy są zamknięte ---------- */
+// Niedziela Wielkanocna (algorytm Meeusa) – od niej zależą Poniedziałek Wielkanocny, Zielone Świątki i Boże Ciało
+export function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`;
+}
+// Niedziele handlowe (ustawa o ograniczeniu handlu, stan na grudzień 2026): ostatnia stycznia, kwietnia, czerwca i sierpnia,
+// niedziela przed Wielkanocą i trzy niedziele przed Wigilią. Wigilia jest wolna od 2025 r.
+export function tradeSunday(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  if ([1, 4, 6, 8].includes(m) && addDays(iso, 7).slice(5, 7) !== iso.slice(5, 7) && !holiday(iso)) return true;
+  if (iso === addDays(easter(y), -7)) return true;
+  return m === 12 && d < 24 && d >= 3;
+}
+export function holiday(iso) {
+  const y = +iso.slice(0, 4), e = easter(y);
+  return ({ '01-01': 'Nowy Rok', '01-06': 'Trzech Króli', '05-01': 'Święto Pracy', '05-03': 'Święto 3 Maja', '08-15': '15 sierpnia', '11-01': 'Wszystkich Świętych', '11-11': 'Święto Niepodległości',
+    '12-24': 'Wigilia', '12-25': 'Boże Narodzenie', '12-26': 'Boże Narodzenie' })[iso.slice(5)]
+    || (iso === e || iso === addDays(e, 1) ? 'Wielkanoc' : iso === addDays(e, 49) ? 'Zielone Świątki' : iso === addDays(e, 60) ? 'Boże Ciało' : null);
+}
+export const shopsClosed = iso => !!holiday(iso) || (isoDow(iso) === 7 && !tradeSunday(iso));
+/** Najbliższa (albo trwająca) przerwa w handlu: { from, to, n, last – ostatni dzień zakupów, reopen, open – czy dziś jest otwarte, left – dni do przerwy }. */
+export function shopBreak(t0 = today()) {
+  let from = t0; while (!shopsClosed(from)) from = addDays(from, 1);
+  let to = from; while (shopsClosed(addDays(to, 1))) to = addDays(to, 1);
+  const open = from !== t0;
+  if (!open) while (shopsClosed(addDays(from, -1))) from = addDays(from, -1);
+  const span = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  return { from, to, n: span(from, to) + 1, last: addDays(from, -1), reopen: addDays(to, 1), open, left: open ? span(t0, from) : 0, short: open && addDays(from, -1) === addDays(easter(+from.slice(0, 4)), -1) };
+}
+// kiedy o niej mówić: zwykłą niedzielę dzień wcześniej, dłuższą przerwę cztery dni wcześniej, a gdy trwa – zawsze
+export function shopNotice(t0 = today()) {
+  const b = shopBreak(t0); if (b.open && b.left > (b.n > 1 ? 4 : 1)) return null;
+  const wd = iso => iso === t0 ? 'dziś' : iso === addDays(t0, 1) ? 'jutro' : ['w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę', 'w niedzielę'][isoDow(iso) - 1];
+  const dd = iso => `${+iso.slice(8)}.${iso.slice(5, 7)}`, dn = n => n === 1 ? 'dzień' : 'dni';
+  const range = b.n === 1 ? dd(b.from) : b.from.slice(5, 7) === b.to.slice(5, 7) ? `${+b.from.slice(8)}–${dd(b.to)}` : `${dd(b.from)}–${dd(b.to)}`;
+  if (!b.open) return { ...b, title: 'Duże sklepy są dziś zamknięte', text: `Otworzą się ${wd(b.reopen)}, ${dd(b.reopen)}.` };
+  return { ...b, title: b.n === 1 ? `${wd(b.from).replace(/^./, c => c.toUpperCase())} sklepy zamknięte` : `Sklepy zamknięte ${range} (${b.n} ${dn(b.n)})`,
+    text: `${b.n === 1 ? 'Zakupy zróbcie jeszcze dziś' : b.last === t0 ? 'Dziś jest ostatni dzień na zakupy' : `Ostatnie zakupy ${wd(b.last)}, ${dd(b.last)}`}${b.short ? ' (do 14:00)' : ''}. Otwarte znowu ${b.n === 1 ? wd(b.reopen) : `od ${dd(b.reopen)}`}.` };
+}
+
+/* ---------- co zwykle kupujecie (z paragonów domu) ---------- */
+// Rzeczy kupione w co najmniej dwóch różnych dniach w ostatnich 90 dniach, których nie ma na liście.
+// Najpierw te, na które „pora”: od ostatniego zakupu minęło tyle, ile zwykle mija między zakupami.
+export function usuals(max = 8, t0 = today()) {
+  const rc = new Map((S.receipts || []).map(r => [r.id, r])), g = new Map();
+  for (const i of S.receipt_items || []) {
+    const r = rc.get(i.receipt_id), p = S.products[i.product_id]; if (!r?.bought_on || !(+i.qty > 0) || +i.total <= 0) continue;
+    if (daysSince(r.bought_on) > 90 || p?.pantry || (!p && !i.name)) continue;
+    const k = p ? p.id : '~' + i.name.trim().toLowerCase(), e = g.get(k) || g.set(k, { p, name: p ? p.name : i.name.trim(), days: new Map() }).get(k);
+    const on = String(r.bought_on), d = e.days.get(on) || { q: 0, w: false }; d.q += +i.qty; d.w ||= !!i.weighed; e.days.set(on, d);
+  }
+  const listed = new Set(S.list_items.map(x => x.product_id && !x.manual ? x.product_id : '~' + String(x.name || '').trim().toLowerCase()));
+  const out = [];
+  for (const [k, e] of g) {
+    if (e.days.size < 2 || listed.has(k)) continue;
+    const ds = [...e.days.keys()].sort(), last = ds[ds.length - 1], gap = Math.max(1, (Date.parse(last) - Date.parse(ds[0])) / 864e5 / (ds.length - 1));
+    const qs = [...e.days.values()].map(d => d.q).sort((a, b) => a - b), mid = qs[Math.floor((qs.length - 1) / 2)], w = [...e.days.values()].some(d => d.w);
+    const qty = !e.p ? Math.max(1, Math.round(mid)) : w && ['kg', 'l'].includes(e.p.unit) ? Math.max(0.1, Math.round(mid * 10) / 10) : Math.max(1, Math.round(mid)) * (e.p.pack || 1);
+    out.push({ k, pid: e.p?.id || null, name: e.name, qty, n: ds.length, last, due: ((Date.parse(t0) - Date.parse(last)) / 864e5) / gap });
+  }
+  return out.sort((a, b) => (b.due >= 1) - (a.due >= 1) || b.n - a.n || a.last.localeCompare(b.last) || a.name.localeCompare(b.name, 'pl')).slice(0, max);
 }
 
 /* ---------- ostatnie zmiany ---------- */

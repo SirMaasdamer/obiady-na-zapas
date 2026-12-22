@@ -8,7 +8,7 @@ Aplikacja na telefon do ogarniania domu: wspólna lista zakupów z cenami z gaze
 - **Zapasy domowe:** „kończy się” dopisuje rzecz do listy, a po zakupie wraca ona na stan.
 - **Plan obiadów** na tydzień z zamrażarki i przepisów; brakujące składniki jednym stuknięciem na liście.
 - **Tablica domu:** Wi‑Fi, telefony, wywóz śmieci, liczniki z odczytami i zużyciem.
-- **Ceny promocyjne** Biedronki, Lidla i Kauflandu, pobierane automatycznie w poniedziałki i czwartki rano.
+- **Ceny promocyjne** Biedronki, Lidla, Kauflandu, Intermarché i Rossmanna, pobierane automatycznie codziennie.
 - **Ulubione i „Zróbmy to”** dla każdego domownika.
 - **Zamrażarka:** ile porcji zostało i co zjeść najpierw.
 
@@ -28,7 +28,7 @@ Każdy dom ma własną listę, zamrażarkę i ulubione. Przepisy i ceny z gazete
   - dom rozpoznaje skrót SHA-256 klucza z nagłówka `x-dom` (funkcja `private.current_household()`, polityki RLS); baza nie przechowuje samych kluczy;
   - limity: długości tekstów, liczba wierszy na dom, dzienne limity zapisów, najwyżej 3 oczekujące prośby o przepisy na dom;
   - dane wspólne (produkty, przepisy, oferty) zapisuje tylko funkcja **`ingest`**, wywoływana przez workflowy GitHub z tokenem OIDC: tylko z gałęzi `main` tego repozytorium i tylko z właściwego workflowu. Nie ma żadnych sekretów do pilnowania.
-- **Ceny z gazetek** (workflow, poniedziałki i czwartki):
+- **Ceny z gazetek** (workflow, codziennie w nocy):
   1. Playwright otwiera strony ofert i gazetki sklepów (tylko produkty z przepisów, z przerwami między stronami);
   2. tekst odczytuje pdftotext albo Tesseract (OCR), a `scripts/extract.mjs` dopasowuje produkty z katalogu;
   3. osobny job wysyła wynik do funkcji `ingest`: baza zapisuje obserwacje cen, a przebieg z podejrzanie małą liczbą ofert nie zastępuje poprzednich (workflow kończy się wtedy błędem, więc GitHub wysyła maila);

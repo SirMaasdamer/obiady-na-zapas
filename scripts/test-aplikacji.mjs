@@ -343,6 +343,19 @@ try {
   ok(await until(async () => (await A.page.locator('#it-hint').textContent()).includes(`${Math.round((sm0 + 0.33) / 0.33)} × 330 ml`)), 'A: przycisk + w edycji dodaje opakowanie');
   await A.page.click('#f-item [type="submit"]');
   ok(await until(() => Math.abs(smQ() - sm0 - 0.33) < 1e-6), 'A: śmietanka zwiększona o opakowanie');
+  { // „Zła cena”: promocja z gazetki wyłączona z karty ceny i przywrócona
+    const pr = M.shared.prices.find(x => x.store === 'b' && x.promo != null), money = v => v.toLocaleString('pl-PL', { minimumFractionDigits: 2 });
+    await A.page.evaluate(() => { location.hash = '#ceny'; }); await A.page.click('button.tab[data-tab="wiecej"]');
+    await A.page.locator('#v-wiecej [data-k="ceny"]').first().click();
+    await A.page.locator(`#plist .offer[data-pid="${pr.product_id}"]`).first().click();
+    await A.page.click('[data-act="bad-offer"]');
+    ok(await until(() => rowsOf('hh_bad_offers', keyA).some(x => x.product_id === pr.product_id && +x.price === pr.promo)), 'A: „Zła cena” zapisana dla domu');
+    ok(await until(async () => { const t = await A.page.locator('#sheet-in').textContent(); return t.includes('nie liczę jej') && t.includes(money(pr.promo)) && !t.includes('Teraz w promocji'); }), 'A: oznaczona promocja nie jest liczona');
+    await A.page.click('[data-act="bad-undo"]');
+    ok(await until(async () => !rowsOf('hh_bad_offers', keyA).length && (await A.page.locator('#sheet-in').textContent()).includes('Teraz w promocji')), 'A: promocję można przywrócić');
+    await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+    await A.page.click('button.tab[data-tab="lista"]');
+  }
   await A.page.locator('#llist [data-act="item-edit-m"]', { hasText: 'Ręczniki z bambusa' }).click();
   await A.page.fill('#it-name', 'Ręczniki papierowe z bambusa');
   await A.page.click('#f-item-m [type="submit"]');

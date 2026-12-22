@@ -309,6 +309,43 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(bo.map(o => `${o.product_id} ${o.price_for_pack} ${o.unit_info}`).join(' | '), 't_fil 13 za kg', 'OCR: filet z ceny za 100 g (bez „5 kg” z limitu), łosoś marynowany to nie świeży łosoś');
 }
 
+// ---------- przerwy w handlu ----------
+{
+  const sundays = y => { const o = []; for (let d = `${y}-01-01`; d <= `${y}-12-31`; d = L.addDays(d, 1)) if (new Date(d + 'T12:00:00Z').getUTCDay() === 0 && !L.shopsClosed(d)) o.push(d.slice(5)); return o.join(' '); };
+  eq(sundays(2026), '01-25 03-29 04-26 06-28 08-30 12-06 12-13 12-20', 'handel: niedziele handlowe 2026');
+  eq(sundays(2027), '01-31 03-21 04-25 06-27 08-29 12-05 12-12 12-19', 'handel: niedziele handlowe 2027');
+  const b = L.shopBreak('2026-12-22');
+  eq(`${b.from} ${b.to} ${b.n} ${b.last} ${b.reopen}`, '2026-12-24 2026-12-27 4 2026-12-23 2026-12-28', 'handel: cztery dni przerwy w święta 2026');
+  eq(L.shopNotice('2026-12-19'), null, 'handel: bez przypomnienia, gdy do przerwy jest daleko');
+  eq(L.shopNotice('2026-12-23').text, 'Dziś jest ostatni dzień na zakupy. Otwarte znowu od 28.12.', 'handel: ostatni dzień zakupów');
+  eq(L.shopNotice('2026-12-25').text, 'Otworzą się w poniedziałek, 28.12.', 'handel: w trakcie przerwy');
+  eq(/do 14:00/.test(L.shopNotice('2027-03-27').text), true, 'handel: Wielka Sobota do 14:00');
+  eq(L.shopNotice('2027-01-09').title, 'Jutro sklepy zamknięte', 'handel: zwykła niedziela dzień wcześniej');
+  eq(L.holiday('2027-05-27'), 'Boże Ciało', 'handel: Boże Ciało 2027');
+}
+
+// ---------- zwykle kupujecie, zła cena ----------
+{
+  const t0 = L.today(), keep = { r: L.S.receipts, i: L.S.receipt_items, l: L.S.list_items, p: L.S.products, pr: L.S.prices, b: L.S.bad, h: L.S.hhp };
+  L.S.products = { t_mle: { id: 't_mle', name: 'Mleko', unit: 'l', pack: 1 }, t_ceb: { id: 't_ceb', name: 'Cebula', unit: 'kg', pack: 1, loose: true }, t_sol: { id: 't_sol', name: 'Sól', unit: 'kg', pack: 1, pantry: true }, t_raz: { id: 't_raz', name: 'Raz', unit: 'szt', pack: 1 } };
+  L.S.receipts = [{ id: 'a', store: 'b', bought_on: L.addDays(t0, -10) }, { id: 'b', store: 'b', bought_on: L.addDays(t0, -6) }];
+  const it = (receipt_id, product_id, qty, weighed, name) => ({ receipt_id, product_id, qty, weighed: !!weighed, name: name || product_id, total: 5, unit_price: 5 });
+  L.S.receipt_items = [it('a', 't_mle', 2), it('b', 't_mle', 2), it('a', 't_ceb', 0.33, true), it('a', 't_ceb', 0.2, true), it('b', 't_ceb', 0.51, true), it('a', 't_sol', 1), it('b', 't_sol', 1), it('b', 't_raz', 1), it('a', null, 1, false, 'Napój testowy'), it('b', null, 1, false, 'Napój testowy')];
+  L.S.list_items = [];
+  eq(L.usuals().map(u => `${u.name} ${u.qty}`).join(', '), 'Cebula 0.5, Mleko 2, Napój testowy 1', 'zwykle kupujecie: co najmniej 2 dni zakupów, typowa ilość, bez spiżarni');
+  L.S.list_items = [{ id: 'x', product_id: 't_mle', qty: 1 }, { id: 'y', manual: true, name: 'napój testowy' }];
+  eq(L.usuals().map(u => u.name).join(), 'Cebula', 'zwykle kupujecie: bez rzeczy, które już są na liście');
+  L.S.hhp = {}; L.S.prices = { t_mle: { b: { regular: 4, promo: 1.5, promo_to: L.addDays(t0, 2) } } };
+  eq(L.priceOf('t_mle', 'b').p, 1.5, 'zła cena: przed oznaczeniem liczy się promocja');
+  L.setTable('hh_bad_offers', [{ product_id: 't_mle', store: 'b', price: 1.5, until: L.addDays(t0, 2) }]);
+  eq(L.priceOf('t_mle', 'b').p, 4, 'zła cena: ukryta promocja, wraca cena regularna');
+  L.S.prices.t_mle.b.promo = 2.99;
+  eq(L.priceOf('t_mle', 'b').p, 2.99, 'zła cena: nowa oferta w innej cenie znowu się liczy');
+  L.S.prices.t_mle.b.promo = 1.5; L.setTable('hh_bad_offers', [{ product_id: 't_mle', store: 'b', price: 1.5, until: L.addDays(t0, -1) }]);
+  eq(L.priceOf('t_mle', 'b').p, 1.5, 'zła cena: oznaczenie wygasa');
+  Object.assign(L.S, { receipts: keep.r, receipt_items: keep.i, list_items: keep.l, products: keep.p, prices: keep.pr, bad: keep.b, hhp: keep.h });
+}
+
 // ---------- skrót „Do Domownika”: rozpoznanie pliku i klucza ----------
 {
   const P = await import('../supabase/functions/paragon/plik.mjs');

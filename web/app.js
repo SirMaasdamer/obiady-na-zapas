@@ -32,11 +32,11 @@ const ui = {
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_bad_offers', 'hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -135,6 +135,7 @@ const TABLES = {
   prices: q => q.select('*').order('product_id').order('store'),
   recipes: q => q.select('*').order('name').order('id'),
   hh_recipes: q => q.select('*').order('recipe_id'),
+  hh_bad_offers: q => q.select('*').gte('until', L.today()).order('product_id').order('store'),
   hh_own_recipes: q => q.select('*').order('created_at').order('id'),
   hh_prices: q => q.select('*').order('product_id').order('store'),
   reactions: q => q.select('*').order('recipe_id').order('member'),
@@ -522,11 +523,19 @@ function weekDeals(n) { // największe obniżki: najpierw produkty z listy zakup
   const seen = new Set();
   return out.sort((a, b) => (b.list - a.list) || (b.stock - a.stock) || (b.off - a.off)).filter(x => !seen.has(x.p.id) && seen.add(x.p.id)).slice(0, n);
 }
+// przerwa w handlu: dłuższa dostaje kartę na Dziś, zwykła niedziela tylko dopisek przy zakupach
+const openItems = () => { const { rows, manual } = L.aggList(); return rows.filter(g => !g.done).length + manual.filter(m => !m.done).length; };
+function shopCard() {
+  const b = L.shopNotice(); if (!b || (b.n === 1 && b.open)) return '';
+  const n = openItems();
+  return `<div class="dcard shopoff"><h3>${esc(b.title)} <button class="btn sm" data-act="${n ? 'go' : 'list-quick'}" data-k="lista">${n ? 'Lista' : 'Dopisz'}</button></h3><div class="sub">${esc(b.text)}${b.open ? ` ${n ? `Do kupienia: ${nOpen(n, 'pozycja', 'pozycje', 'pozycji')}.` : 'Lista zakupów jest pusta.'}` : ' Małe sklepy i stacje mogą być otwarte.'}</div></div>`;
+}
+function shopLine() { const b = L.shopNotice(); return b ? `<div class="banner shopoff-l"><b>${esc(b.title)}.</b> ${esc(b.text)}</div>` : ''; }
 function renderToday() {
   const h = new Date().getHours(), hello = h < 5 ? 'Dobranoc' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Cześć' : 'Dobry wieczór';
   $('#d-hello').textContent = ui.member ? `${hello}, ${ui.member}` : hello;
   $('#d-date').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) + (house?.name ? ' · ' + house.name : '');
-  let out = inboxCard() + readyHtml();
+  let out = inboxCard() + readyHtml() + shopCard();
   // zadania na dziś (moje i wspólne, z zaległymi)
   const t0 = today(), dueNow = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).sort((a, b) => String(a.due).localeCompare(b.due));
   const openN = (S.hh_tasks || []).filter(taskOpen).length;
@@ -814,7 +823,7 @@ function renderList() {
   renderBadge();
   if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Dopisz, czego brakuje, albo otwórz przepis i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="list-quick">Dopisz rzecz</button><button class="btn" data-tab="przepisy">Wybierz danie</button></div></div>`; return; }
   const batches = {}; S.list_items.forEach(x => { if (x.batch && !batches[x.batch]) batches[x.batch] = { name: x.recipe_name, n: x.servings }; });
-  let h = '';
+  let h = openItems() ? shopLine() : '';
   if (Object.keys(batches).length) h += `<div class="sec"><h4>Na liście</h4><div class="batches">${Object.entries(batches).map(([k, v]) => `<span class="batch">${esc(v.name)} · ${v.n} porc.<button data-act="del-batch" data-k="${esc(k)}" aria-label="Usuń z listy">✕</button></span>`).join('')}</div></div>`;
   if (rows.length) {
     const ps = L.plans(rows), { rec, chosen } = L.pickPlan(ps, ui.trip, ui.plan);
@@ -1318,6 +1327,9 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-22T09:43', ic: 'cal', t: 'Kiedy sklepy są zamknięte', x: 'Przed świętami i niedzielami bez handlu przypomnę o zakupach na ekranie Dziś i na liście. Najbliższa przerwa: 24–27 grudnia, ostatnie zakupy w środę 23.12.', go: 'dzis' },
+  { d: '2026-12-22T09:44', ic: 'cart', t: 'Zwykle kupujecie', x: 'Stuknij + na liście: zanim coś wpiszesz, zobaczysz rzeczy, które regularnie macie na paragonach, a których nie ma na liście. Jedno stuknięcie dopisuje je ze zwykłą ilością.', go: '@list-quick' },
+  { d: '2026-12-22T09:45', ic: 'tag', t: 'Zła cena? Jedno stuknięcie', x: 'Stuknij pozycję na liście, a potem cenę w sklepie. Jeśli promocja jest błędna albo dotyczy innego produktu, wyłączysz ją i suma od razu się poprawi.', go: 'lista' },
   { d: '2026-12-21T00:40', ic: 'receipt', t: 'Stałe promocje z Waszych paragonów', x: 'Jeśli coś kupujecie w sklepie stale taniej (np. filet „Mega Paka” w Biedronce), aplikacja liczy cenę, którą faktycznie płacicie, a nie cenę z półki.', go: 'ceny' },
   { d: '2026-12-21T00:20', ic: 'tag', t: 'Intermarché i Rossmann, ceny codziennie', x: 'Promocje pobieram teraz co noc, także z Intermarché i Rossmanna (chemia i kosmetyki). Przy ofertach widać gramaturę i warunki, np. „z aplikacją Lidl Plus” albo „przy zakupie 2”.', go: 'ceny' },
   { d: '2026-12-20T23:40', ic: 'cart', t: 'Zmiana ilości na liście', x: 'Stuknij nazwę pozycji na liście zakupów, żeby zmienić ilość (np. 0,5 kg albo 3 szt.) albo poprawić nazwę – bez usuwania i dopisywania od nowa.', go: 'lista' },
@@ -1370,13 +1382,14 @@ function renderPrices() {
   if (ui.pmode === 'offers') {
     // szukamy w nazwie oferty i produktu; gdy coś pasuje całym słowem („sok”), pomijamy trafienia w środku innych słów („Sokołów”)
     const fq = fold(q), hay = o => fold(o.name + ' ' + (S.products[o.product_id]?.name || ''));
-    let offs = (S.offers || []).filter(o => !q || hay(o).includes(fq));
+    const bad = o => { const b = S.bad?.[o.product_id]?.[o.store]; return b && Math.abs(+b.price - +(o.price_for_pack ?? o.price)) < 0.005; };
+    let offs = (S.offers || []).filter(o => !bad(o) && (!q || hay(o).includes(fq)));
     if (q) { const re = new RegExp(`(^|[^a-z0-9])${fq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`); const whole = offs.filter(o => re.test(hay(o))); if (whole.length) offs = whole; }
-    if (!offs.length) { box.innerHTML = `<div class="empty"><h3>${q ? 'Brak takich ofert' : 'Brak promocji'}</h3><div>${q ? 'Spróbuj innej nazwy.' : 'Promocje pojawią się po pierwszym automatycznym pobraniu ofert (poniedziałki i czwartki rano).'}</div></div>`; return; }
+    if (!offs.length) { box.innerHTML = `<div class="empty"><h3>${q ? 'Brak takich ofert' : 'Brak promocji'}</h3><div>${q ? 'Spróbuj innej nazwy.' : 'Promocje pojawią się po pierwszym automatycznym pobraniu ofert (codziennie rano).'}</div></div>`; return; }
     box.innerHTML = STORES.map(s => {
       const os = offs.filter(o => o.store === s.k).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
       if (!os.length) return '';
-      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${nOpen(os.length, 'oferta', 'oferty', 'ofert')}</span></div>${os.map(o => `<div class="offer"><div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
+      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${nOpen(os.length, 'oferta', 'oferty', 'ofert')}</span></div>${os.map(o => `<div class="offer"${S.products[o.product_id] ? ` data-act="price" data-pid="${esc(o.product_id)}" data-s="${o.store}" role="button" tabindex="0"` : ''}><div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
     }).join('');
     return;
   }
@@ -1407,7 +1420,9 @@ function priceSheet() {
   return `<div class="sheet-head"><div><h2>${esc(p.name)}</h2><div class="sub" style="margin-top:4px">cena regularna ${p.loose ? 'za 1 kg' : 'za opakowanie ' + fmtPack(p)}</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   <form id="f-price" class="sec" style="gap:12px">
    <div class="chips">${SK.map(k => `<button type="button" class="chip" data-act="price" data-pid="${esc(pid)}" data-s="${k}" aria-pressed="${k === s}">${SN[k]}</button>`).join('')}</div>
-   ${v?.promo ? `<div class="banner">Teraz w promocji: <b>${zs(v.p)} zł</b>${v.until ? ' do ' + dPL(v.until) : ''}${v.note ? ' · ' + esc(v.note) : ''}. Promocje aktualizują się same z gazetek.</div>` : ''}
+   ${v?.promo ? `<div class="banner">Teraz w promocji: <b>${zs(v.p)} zł</b>${v.until ? ' do ' + dPL(v.until) : ''}${v.note ? ' · ' + esc(v.note) : ''}. ${v.src === 'paragon' ? 'Ta cena jest z Waszych paragonów.' : 'Promocje aktualizują się same z gazetek.'}</div>` : ''}
+   ${v?.promo && v.src !== 'paragon' ? `<button class="btn" type="button" data-act="bad-offer" data-pid="${esc(pid)}" data-s="${s}">Zła cena albo inny produkt? Nie licz tej promocji</button>` : ''}
+   ${L.hiddenOffer(pid, s) ? `<div class="banner">Promocja <b>${zs(+S.prices[pid][s].promo)} zł</b> oznaczona jako błędna, nie liczę jej. <button class="btn sm" type="button" data-act="bad-undo" data-pid="${esc(pid)}" data-s="${s}">Przywróć</button></div>` : ''}
    <div class="field"><label for="pp">Cena regularna (zł)</label><input class="input" id="pp" inputmode="decimal" value="${row.regular != null ? String(row.regular).replace('.', ',') : ''}" placeholder="np. 6,99"></div>
    <button class="btn pri" type="submit">Zapisz cenę</button></form>
   ${historyHtml(pid)}`;
@@ -1596,6 +1611,7 @@ function drawSheet() {
   if (st.type === 'recipe') drawRecipeDyn();
   if (st.type === 'own') renderOwnPrev();
   if (st.type === 'item' && st.pid) itemHint();
+  if (st.type === 'listq') renderSugg();
   const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
 }
 function whoSheet() {
@@ -1702,9 +1718,18 @@ function readEntry(raw) {
   if (pq.n == null || Object.values(S.products).some(p => !p.pantry && (fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q))))) return { q, pq: null, text: raw };
   return { q: fold(pq.text), pq, text: pq.text };
 }
+// puste pole: rzeczy, które zwykle kupujecie (z paragonów), a których nie ma na liście – jedno stuknięcie dopisuje
+function usualsHtml() {
+  const us = L.usuals(8); if (!us.length) return '';
+  return `<div class="sub" style="padding:2px">Zwykle kupujecie, a nie ma tego na liście:</div>` + us.map(u => {
+    const p = S.products[u.pid], best = p && SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p)[0];
+    const lab = p ? buyText(p, u.qty) : u.qty > 1 ? `× ${u.qty}` : '';
+    return `<button type="button" class="sg" ${p ? `data-act="pick" data-pid="${esc(u.pid)}" data-q="${u.qty}" data-l="${esc(lab)}"` : `data-act="pick-r" data-n="${esc(u.name + (u.qty > 1 ? ` × ${u.qty}` : ''))}"`}><span><b>${esc(u.name)}${lab ? ` <i class="qtag">${esc(lab)}</i>` : ''}</b><small>ostatnio ${dPL(u.last)}${u.due >= 1 ? ' · chyba pora' : ''}</small></span>${best ? `<span class="sg-p">od ${zl(best.pr.p)}${p.loose ? '/' + (p.unit === 'kg' ? 'kg' : p.unit) : ''}<small class="store ${best.s}">${SN[best.s]}${best.pr.promo ? ' · promocja' : ''}</small></span>` : ''}</button>`;
+  }).join('');
+}
 function renderSugg() {
   const box = $('#sugg'); if (!box) return; const raw = $('#manual')?.value.trim() || '';
-  if (fold(raw).length < 2) { box.innerHTML = ''; return; }
+  if (fold(raw).length < 2) { box.innerHTML = usualsHtml(); return; }
   const { q, pq } = readEntry(raw); if (q.length < 2) { box.innerHTML = ''; return; }
   const hits = listHits(q)
     .map(p => ({ p, s: fold(p.name).split(/\s+/).includes(q) ? -1 : fold(p.name).startsWith(q) ? 0 : fold(p.name).split(/\s+/).some(w => w.startsWith(q)) ? 1 : fold(p.name).includes(q) ? 2 : 3 }))
@@ -1744,8 +1769,15 @@ function itemSheet() {
     <div class="row" style="gap:8px;align-items:center"><button class="round" type="button" data-act="it-step" data-k="-1" aria-label="Mniej">−</button><input class="input" id="it-q" inputmode="decimal" autocomplete="off" value="${total > 0 ? esc(qtyLabel(p, total)) : ''}" placeholder="${p.unit === 'kg' ? 'np. 0,5 kg albo 400 g' : p.unit === 'l' ? 'np. 1 l albo 500 ml' : 'np. 2'}" style="flex:1;text-align:center"><button class="round" type="button" data-act="it-step" data-k="1" aria-label="Więcej">+</button></div>
     <div class="sub" id="it-hint"></div></div>
    ${rec.length ? `<div class="sub">W tym z przepisów: ${rec.map(x => `${esc(x.recipe_name || 'przepis')} – ${qtyLabel(p, +x.qty || 0)}`).join(', ')}. Mniejsza ilość zmniejszy je po równo.</div>` : ''}
+   ${itemPrices(p)}
    <div class="row" style="gap:8px"><button class="btn pri" type="submit" style="flex:1">Zapisz</button><button class="btn" type="button" data-act="it-del" data-pid="${esc(p.id)}">Usuń z listy</button></div>
   </form>`.replace('data-k="1"', `data-k="1" data-step="${step}"`).replace('data-k="-1"', `data-k="-1" data-step="${step}"`);
+}
+// ceny tego produktu w sklepach, od najtańszej; stuknięcie otwiera cenę (poprawka, „Zła cena”, historia)
+function itemPrices(p) {
+  if (p.pantry) return '';
+  const xs = SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p); if (!xs.length) return '';
+  return `<div class="grp itp"><div class="grp-h"><h3>Ceny ${p.loose ? 'za ' + (p.unit === 'kg' ? 'kg' : p.unit) : 'za ' + fmtPack(p)}</h3><span class="sub">stuknij, żeby poprawić</span></div>${xs.map(({ s, pr }) => `<button type="button" class="itp-r" data-act="price" data-pid="${esc(p.id)}" data-s="${s}"><span class="store ${s}">${SN[s]}</span><small>${pr.promo ? (pr.habit ? 'stała promocja' : pr.src === 'paragon' ? 'promocja z paragonu' : 'promocja' + (pr.until ? ' do ' + dPL(pr.until) : '')) : pr.src === 'paragon' ? 'z paragonu' : pr.own ? 'Wasza cena' : pr.rsrc === 'gazetka' ? 'z gazetki' : 'szacunek'}</small><b class="num${pr.promo ? ' promo' : ''}">${zl(pr.p)}</b></button>`).join('')}</div>`;
 }
 function itemHint() {
   const p = S.products[ui.sheet?.pid], box = $('#it-hint'); if (!p || !box) return;
@@ -1806,7 +1838,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } else if (d.k === 'own-new') { setTab('przepisy'); ui.sheet = { type: 'own' }; drawSheet(); } break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'list-quick') { closeSheet(); setTab('lista'); ui.sheet = { type: 'listq' }; drawSheet(); } else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } else if (d.k === 'own-new') { setTab('przepisy'); ui.sheet = { type: 'own' }; drawSheet(); } break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -1901,6 +1933,9 @@ document.addEventListener('click', async e => {
     case 'clear-done': { const ids = S.list_items.filter(x => x.done).map(x => x.id); if (!ids.length) return toast('Nic jeszcze nie jest odhaczone.'); write({ t: 'list_items', kind: 'delete', match: { id: ids } }, `Usunięto ${ids.length} kupionych`); break; }
     case 'fz-dec': fzChange(d.id, -1); break;
     case 'fz-inc': fzChange(d.id, 1); break;
+    case 'bad-offer': { const r = S.prices[d.pid]?.[d.s]; if (r?.promo == null) break;
+      write({ t: 'hh_bad_offers', kind: 'upsert', rows: [{ product_id: d.pid, store: d.s, price: +r.promo, until: r.promo_to || L.addDays(today(), 7) }] }, 'Nie liczę już tej promocji'); drawSheet(); break; }
+    case 'bad-undo': write({ t: 'hh_bad_offers', kind: 'delete', match: { product_id: d.pid, store: d.s } }, 'Promocja znowu się liczy'); drawSheet(); break;
     case 'price': ui.sheet = { type: 'price', pid: d.pid, s: d.s }; drawSheet(); break;
     case 'pmode': ui.pmode = d.k; renderPrices(); break;
     case 'month': ui.month = shiftMonth(ui.month, +d.d); renderSpend(); break;
@@ -2088,7 +2123,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
