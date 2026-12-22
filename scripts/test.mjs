@@ -319,6 +319,15 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(bo.map(o => `${o.product_id} ${o.price_for_pack} ${o.unit_info}`).join(' | '), 't_fil 13 za kg', 'OCR: filet z ceny za 100 g (bez „5 kg” z limitu), łosoś marynowany to nie świeży łosoś');
 }
 
+// ---------- lista: kupione osobno ----------
+{
+  const l = L.S.list_items, pr = L.S.products;
+  L.S.products = { t_c: { id: 't_c', name: 'Cebula', unit: 'kg', pack: 1, loose: true } };
+  L.S.list_items = [{ id: '1', product_id: 't_c', qty: 1, done: true }, { id: '2', product_id: 't_c', qty: 0.3, done: false }];
+  eq(L.aggList().rows.map(g => `${g.q} ${g.done}`).join(' | '), '0.3 false | 1 true', 'lista: dopisana cebula nie zwiększa się o tę już kupioną');
+  L.S.list_items = l; L.S.products = pr;
+}
+
 // ---------- promocja od kilku sztuk ----------
 {
   const t0 = L.today(), pr = L.S.prices, hh = L.S.hhp, p = { id: 't_mas', name: 'Masło', unit: 'kg', pack: 0.2 };

@@ -106,6 +106,23 @@ try {
   ok(await until(() => wsLog.some(m => m.event === 'zmiana' && (m.payload?.t || []).includes('list_items'))), 'B: sygnał na kanale domu z nazwą tabeli');
   ok(await until(() => A.page.locator(`#llist [data-act="tick"][data-pid="${pid}"].on`).count().then(n => n > 0), 6000), 'A: widzi odhaczenie bez odświeżania');
 
+  ok(await until(async () => await B.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${pid}"]`).count() === 0), 'B: odhaczona pozycja znika z listy');
+  ok((await B.page.locator('#llist .bought .grp-h').textContent()).includes('Kupione (1)') && await B.page.locator('#llist .bought .item').first().isHidden(), 'B: jest w zwiniętej sekcji „Kupione”');
+  ok(await until(async () => await A.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${pid}"]`).count() === 0), 'A: znika też na drugim telefonie');
+  { // pomyłka: „Cofnij” w dymku, potem przywrócenie z sekcji „Kupione”
+    const p3 = await B.page.locator('#llist .grp:not(.bought) [data-act="tick"]').first().getAttribute('data-pid'), done3 = () => rowsOf('list_items', keyA).filter(r => r.product_id === p3).every(r => r.done);
+    await B.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${p3}"]`).click();
+    ok(await until(done3), 'B: kolejna rzecz odhaczona');
+    await B.page.click('#toast [data-act="undo"]');
+    ok(await until(async () => !done3() && await B.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${p3}"]:not(.on)`).count() === 1), 'B: „Cofnij” przywraca pozycję na listę');
+    await B.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${p3}"]`).click();
+    await until(async () => await B.page.locator(`#llist .bought [data-act="tick"][data-pid="${p3}"]`).count() === 1);
+    await B.page.click('#llist [data-act="bought-toggle"]');
+    await B.page.locator(`#llist .bought [data-act="tick"][data-pid="${p3}"]`).click();
+    ok(await until(async () => !done3() && await B.page.locator(`#llist .grp:not(.bought) [data-act="tick"][data-pid="${p3}"]`).count() === 1), 'B: przywrócenie z sekcji „Kupione”');
+    await B.page.click('#llist [data-act="bought-toggle"]');
+  }
+
   /* 5. Bez sieci: zapis czeka w telefonie, po powrocie sieci trafia do bazy */
   const pid2 = await B.page.locator('#llist [data-act="tick"]:not(.on)').first().getAttribute('data-pid');
   M.down = true; await B.ctx.setOffline(true);
@@ -331,13 +348,13 @@ try {
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   ok(await until(async () => (await A.page.locator('#llist').textContent()).includes('Ręczniki z bambusa') && await A.page.locator('#llist [data-act="list-quick"]').count() > 0), 'A: rzecz na liście, na końcu „+ Dopisz rzecz”');
   await A.page.locator('#llist [data-act="item-edit"][data-pid="cebula"]').first().click();
-  const cebQ = rowsOf('list_items', keyA).filter(x => x.product_id === 'cebula').reduce((t, x) => t + +x.qty, 0);
+  const cebQ = rowsOf('list_items', keyA).filter(x => x.product_id === 'cebula' && !x.done).reduce((t, x) => t + +x.qty, 0);
   ok(await until(async () => (await A.page.locator('#it-q').inputValue()) === `${Math.round(cebQ * 1000)} g`), 'A: edycja pozycji pokazuje obecną ilość');
   await A.page.fill('#it-q', '1,5 kg');
   ok(await until(async () => (await A.page.locator('#it-hint').textContent()).includes('Kupisz')), 'A: podpowiedź przy zmianie ilości');
   await A.page.click('#f-item [type="submit"]');
-  ok(await until(() => Math.abs(rowsOf('list_items', keyA).filter(x => x.product_id === 'cebula').reduce((t, x) => t + +x.qty, 0) - 1.5) < 1e-6), 'A: ilość pozycji zmieniona bez usuwania (razem 1,5 kg)');
-  const smQ = () => rowsOf('list_items', keyA).filter(x => x.product_id === 'smietanka30').reduce((t, x) => t + +x.qty, 0), sm0 = smQ();
+  ok(await until(() => Math.abs(rowsOf('list_items', keyA).filter(x => x.product_id === 'cebula' && !x.done).reduce((t, x) => t + +x.qty, 0) - 1.5) < 1e-6), 'A: ilość pozycji zmieniona bez usuwania (razem 1,5 kg)');
+  const smQ = () => rowsOf('list_items', keyA).filter(x => x.product_id === 'smietanka30' && !x.done).reduce((t, x) => t + +x.qty, 0), sm0 = smQ();
   await A.page.locator('#llist [data-act="item-edit"][data-pid="smietanka30"]').first().click();
   await A.page.click('[data-act="it-step"][data-k="1"]');
   ok(await until(async () => (await A.page.locator('#it-hint').textContent()).includes(`${Math.round((sm0 + 0.33) / 0.33)} × 330 ml`)), 'A: przycisk + w edycji dodaje opakowanie');
@@ -362,6 +379,8 @@ try {
   ok(await until(() => rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki papierowe z bambusa')), 'A: zmiana nazwy pozycji wpisanej tekstem');
   await A.page.locator('.item', { hasText: 'Ręczniki papierowe z bambusa' }).locator('[data-act="tick-m"]').click();
   for (const sel of ['[data-act="tick"][data-pid="cebula"]', '[data-act="tick"][data-pid="smietanka30"]']) if (await A.page.locator(sel).count()) await A.page.locator(sel).first().click();
+  await until(async () => await A.page.locator('#llist [data-gone]').count() === 0);
+  await A.page.click('#llist [data-act="bought-toggle"]');
   await A.page.click('[data-act="clear-done"]');
   ok(await until(() => !rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki z bambusa')), 'A: kupiona rzecz usunięta');
 

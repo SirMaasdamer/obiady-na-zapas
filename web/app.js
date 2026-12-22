@@ -67,7 +67,11 @@ async function w(fn, ok) {
   try { const r = await fn(); const errs = [r].flat().map(x => x?.error).filter(Boolean); if (errs.length) throw errs[0]; if (ok) toast(ok); return true; }
   catch (e) { (e?.code === 'P0001' ? console.warn : console.error)(e); toast(errorText(e)); return false; }
 }
-let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2800); }
+let tt; function toast(m, undo) { // undo: zapisy cofające ostatni krok → przycisk „Cofnij”
+  const t = $('#toast'); t.textContent = m; ui.undo = undo || null; t.classList.toggle('act', !!undo);
+  if (undo) t.insertAdjacentHTML('beforeend', '<button type="button" data-act="undo">Cofnij</button>');
+  t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, undo ? 5000 : 2800);
+}
 
 // Zmiana w danych domu: od razu widać ją na ekranie, trafia do kolejki w telefonie i jest wysyłana, gdy jest internet.
 // Ponowne wysłanie niczego nie dubluje: nowe wiersze mają identyfikatory nadane w telefonie.
@@ -796,11 +800,11 @@ function listByCategory(rows, manual, chosen) {
   let h = '';
   for (const c of LIST_CATS) {
     const xs = groups[c]; if (!xs) continue;
-    xs.sort((a, b) => ((a.g || a.m).done - (b.g || b.m).done) || String(a.g?.p.name || a.m.name).localeCompare(String(b.g?.p.name || b.m.name), 'pl'));
+    xs.sort((a, b) => String(a.g?.p.name || a.m.name).localeCompare(String(b.g?.p.name || b.m.name), 'pl'));
     h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="sub">${xs.filter(x => !(x.g || x.m).done).length} do kupienia</span></div>${xs.map(({ g, m }) => {
-      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
+      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
       const a = chosen.assign[g.pid], pr = a ? L.priceAt(g.p, a.s, g.q) : null;
-      return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}${needHtml(g.p, pr)}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+      return `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}${needHtml(g.p, pr)}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
   }
   return h;
@@ -821,11 +825,14 @@ function receiptDict() {
 }
 const viewChips = () => `<div class="chips" role="group" aria-label="Układ listy"><button class="chip" data-act="list-view" data-k="sklep" aria-pressed="${ui.listView !== 'kat'}">Wg sklepów</button><button class="chip" data-act="list-view" data-k="kat" aria-pressed="${ui.listView === 'kat'}">Wg kategorii</button></div>`;
 function renderList() {
-  const box = $('#llist'), { rows, pantry, manual } = L.aggList();
+  const box = $('#llist'), all = L.aggList();
   renderBadge();
   if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Dopisz, czego brakuje, albo otwórz przepis i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="list-quick">Dopisz rzecz</button><button class="btn" data-tab="przepisy">Wybierz danie</button></div></div>`; return; }
-  const batches = {}; S.list_items.forEach(x => { if (x.batch && !batches[x.batch]) batches[x.batch] = { name: x.recipe_name, n: x.servings }; });
-  let h = openItems() ? shopLine() : '';
+  // odhaczone znika z listy (przez chwilę jeszcze je widać) i trafia do zwiniętej sekcji „Kupione” na dole
+  const show = x => !x.done || going(x), rows = all.rows.filter(show), pantry = all.pantry.filter(show), manual = all.manual.filter(show);
+  const bought = [...all.rows, ...all.pantry, ...all.manual].filter(x => !show(x));
+  const batches = {}; S.list_items.forEach(x => { if (x.batch && !x.done && !batches[x.batch]) batches[x.batch] = { name: x.recipe_name, n: x.servings }; });
+  let h = openItems() ? shopLine() : ''; const manual0 = manual.length;
   if (Object.keys(batches).length) h += `<div class="sec"><h4>Na liście</h4><div class="batches">${Object.entries(batches).map(([k, v]) => `<span class="batch">${esc(v.name)} · ${v.n} porc.<button data-act="del-batch" data-k="${esc(k)}" aria-label="Usuń z listy">✕</button></span>`).join('')}</div></div>`;
   if (rows.length) {
     const ps = L.plans(rows), { rec, chosen } = L.pickPlan(ps, ui.trip, ui.plan);
@@ -842,23 +849,47 @@ function renderList() {
     if (ui.listView === 'kat') { h += viewChips() + listByCategory(rows, manual, chosen); manual.length = 0; } else h += viewChips();
     const groups = {}; if (ui.listView !== 'kat') for (const g of rows) { const a = chosen.assign[g.pid]; (groups[a ? a.s : 'none'] ??= []).push(g); }
     for (const s of [...chosen.st, 'none']) {
-      const gs = groups[s]; if (!gs) continue; gs.sort((a, b) => a.done - b.done || a.p.name.localeCompare(b.p.name, 'pl'));
+      const gs = groups[s]; if (!gs) continue; gs.sort((a, b) => a.p.name.localeCompare(b.p.name, 'pl')); // odhaczona znika ze swojego miejsca, bez przeskakiwania
       const sub = gs.filter(g => !g.done).reduce((t, g) => t + (chosen.assign[g.pid]?.c || 0), 0);
       h += `<div class="grp"><div class="grp-h"><h3 class="${s !== 'none' ? 'store ' + s : ''}">${s === 'none' ? 'Bez ceny' : SN[s]}</h3>${s !== 'none' ? `<span class="num" style="font-family:var(--f-mono)">${zs(sub)} zł</span>` : ''}</div>${gs.map(g => {
         const a = chosen.assign[g.pid], pr = a ? L.priceAt(g.p, a.s, g.q) : null;
-        return `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${needHtml(g.p, pr)}${pr?.note && !pr.need ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+        return `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${needHtml(g.p, pr)}${pr?.note && !pr.need ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
       }).join('')}</div>`;
     }
   }
   if (!rows.length && manual.length) { h += viewChips(); if (ui.listView === 'kat') { h += listByCategory([], manual, { assign: {} }); manual.length = 0; } }
-  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.sort((a, b) => a.done - b.done).map(m => `<div class="item ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
-  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
-  box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>';
+  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.map(m => `<div class="item ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
+  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
+  if (!rows.length && !pantry.length && !manual0) h += '<div class="empty allok"><h3>Wszystko kupione</h3><div>Lista jest pusta. Dopisz coś, gdy znowu czegoś zabraknie.</div></div>';
+  box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>' + boughtHtml(bought);
 }
-function tickGroup(pid) {
-  const items = S.list_items.filter(x => x.product_id === pid && !x.manual); if (!items.length) return;
-  const done = !items.every(d => d.done);
-  write([{ t: 'list_items', kind: 'update', values: { done }, match: { id: items.map(i => i.id) } }, ...(done ? restockOps(items) : [])]);
+// Pozycje odhaczone przed chwilą na tym telefonie: jeszcze widoczne (przekreślone). Znikają razem, GONE_MS po ostatnim
+// stuknięciu, żeby przy szybkim odhaczaniu kilku rzeczy lista nie przesuwała się pod palcem.
+const GONE_MS = 900, gone = new Set(), goneKey = x => x.pid || x.id;
+let goneFrom = 0, goneT = 0, ptrDown = false;
+for (const [ev, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) addEventListener(ev, () => { ptrDown = v; }, { capture: true, passive: true });
+const going = x => x.done && gone.has(goneKey(x));
+const goneAt = x => going(x) ? ` data-gone style="animation-delay:-${Date.now() - goneFrom}ms"` : '';
+function goneLater(ms) { clearTimeout(goneT); goneT = setTimeout(() => { if (ptrDown) return goneLater(200); gone.clear(); if (ui.tab === 'lista') renderList(); }, ms); }
+/** Odhaczenie albo przywrócenie pozycji (te same wiersze listy). Odhaczona znika, a dymek pozwala cofnąć pomyłkę. */
+function tickItems(items, done, key, name) {
+  if (!items.length) return;
+  const set = v => ({ t: 'list_items', kind: 'update', values: { done: v }, match: { id: items.map(i => i.id) } });
+  if (!done) { gone.delete(key); write(set(false), `Wraca na listę: ${name}`); return; }
+  const stockOps = restockOps(items), low = stockOps.map(o => ({ ...o, values: { ...o.values, low: true } }));
+  gone.add(key); goneFrom = Date.now(); goneLater(GONE_MS);
+  write([set(true), ...stockOps]); toast(`Kupione: ${name}`, [set(false), ...low]);
+}
+function tickGroup(pid, on) {
+  const items = S.list_items.filter(x => x.product_id === pid && !x.manual && !!x.done === !!on);
+  tickItems(items, !on, pid, S.products[pid]?.name || items[0]?.name || '');
+}
+function tickOne(id) { const m = S.list_items.find(x => x.id === id); if (m) tickItems([m], !m.done, m.id, m.name || S.products[m.product_id]?.name || ''); }
+/** Zwinięta sekcja „Kupione” na końcu listy: podgląd, przywracanie i usunięcie od razu (inaczej znikną same w nocy). */
+function boughtHtml(xs) {
+  if (!xs.length) return '';
+  const name = x => x.p?.name || x.name || S.products[x.product_id]?.name || '?';
+  return `<div class="grp bought"><button type="button" class="grp-h" data-act="bought-toggle" aria-expanded="${!!ui.boughtOpen}"><h3>Kupione (${xs.length})</h3><span class="pm-c" aria-hidden="true">›</span></button><div ${ui.boughtOpen ? '' : 'hidden'}>${xs.sort((a, b) => name(a).localeCompare(name(b), 'pl')).map(x => `<div class="item done"><button class="ck on" ${x.pid ? `data-act="tick" data-on="1" data-pid="${esc(x.pid)}"` : `data-act="tick-m" data-id="${esc(x.id)}"`} aria-label="Przywróć na listę: ${esc(name(x))}">${CHECK}</button><div class="nm"><b>${esc(name(x))}</b>${x.pid && !x.p.pantry && x.q ? `<small>${buyText(x.p, x.q)}</small>` : ''}</div><div class="pr"></div></div>`).join('')}<div class="bought-f"><span class="sub">Odhacz, żeby przywrócić na listę. W nocy znikną same.</span><button class="btn sm" data-act="clear-done">Usuń teraz</button></div></div></div>`;
 }
 
 /* ---------- FREEZER ---------- */
@@ -1329,6 +1360,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2026-12-22T10:44', ic: 'cart', t: 'Odhaczone znika z listy', x: 'Zaznaczona rzecz od razu schodzi z listy zakupów. Pomyłkę cofniesz przyciskiem „Cofnij” albo w sekcji „Kupione” na dole listy. Kupione rzeczy usuwają się same w nocy.', go: 'lista' },
   { d: '2026-12-22T10:05', ic: 'tag', t: 'Dokładniejsze ceny z Biedronki', x: 'Z gazetki czytam teraz znacznie więcej ofert, z ceną przed obniżką. Promocja „przy zakupie 3” liczy się dopiero, gdy na liście są trzy sztuki – inaczej pokażę, od ilu się opłaca.', go: 'lista' },
   { d: '2026-12-22T09:43', ic: 'cal', t: 'Kiedy sklepy są zamknięte', x: 'Przed świętami i niedzielami bez handlu przypomnę o zakupach na ekranie Dziś i na liście. Najbliższa przerwa: 24–27 grudnia, ostatnie zakupy w środę 23.12.', go: 'dzis' },
   { d: '2026-12-22T09:44', ic: 'cart', t: 'Zwykle kupujecie', x: 'Stuknij + na liście: zanim coś wpiszesz, zobaczysz rzeczy, które regularnie macie na paragonach, a których nie ma na liście. Jedno stuknięcie dopisuje je ze zwykłą ilością.', go: '@list-quick' },
@@ -1745,7 +1777,7 @@ function renderSugg() {
     + `<div class="sub" style="padding:4px 2px">${pq ? 'Ilość z wpisu dopiszę razem z produktem.' : 'Możesz od razu dopisać ilość, np. „cebula 0,4” albo „śmietanka 2”.'} Nie ma na liście? Stuknij „Dodaj”, dopiszę jako zwykłą pozycję.</div>`;
 }
 /* ---------- edycja pozycji listy zakupów (ilość bez usuwania i dopisywania od nowa) ---------- */
-const itemDocs = pid => S.list_items.filter(x => x.product_id === pid && !x.manual);
+const itemDocs = pid => S.list_items.filter(x => x.product_id === pid && !x.manual && !x.done); // kupione zostają w spokoju
 const qtyLabel = (p, q) => p.unit === 'kg' ? (q < 1 ? `${Math.round(q * 1000)} g` : `${String(+q.toFixed(3)).replace('.', ',')} kg`) : p.unit === 'l' ? (q < 1 ? `${Math.round(q * 1000)} ml` : `${String(+q.toFixed(3)).replace('.', ',')} l`) : `${String(+q.toFixed(2)).replace('.', ',')} ${p.unit === 'szt' ? 'szt.' : p.unit}`;
 function readItemQty(p, v) {
   if (!['kg', 'l', 'szt'].includes(p.unit)) v = String(v || '').replace(new RegExp('\\s*' + p.unit + '\\.?$', 'i'), '');
@@ -1917,8 +1949,10 @@ document.addEventListener('click', async e => {
     case 'own-edit': ui.sheet = { type: 'own', id: d.id }; drawSheet(); break;
     case 'plan': ui.plan = d.k; renderList(); break;
     case 'trip': ui.trip = ui.trip >= 20 ? 0 : ui.trip + 4; lsSet('trip', ui.trip); ui.plan = null; renderList(); break;
-    case 'tick': tickGroup(d.pid); break;
-    case 'tick-m': { const m = S.list_items.find(x => x.id === d.id); if (m) write([{ t: 'list_items', kind: 'update', values: { done: !m.done }, match: { id: d.id } }, ...(!m.done ? restockOps([m]) : [])]); break; }
+    case 'tick': tickGroup(d.pid, !!d.on); break;
+    case 'undo': { const ops = ui.undo; $('#toast').hidden = true; if (ops) { ui.undo = null; gone.clear(); write(ops); } break; }
+    case 'bought-toggle': ui.boughtOpen = !ui.boughtOpen; renderList(); break;
+    case 'tick-m': tickOne(d.id); break;
     case 'mem-ask': ui.sheet.confirmRm = d.id; drawSheet(); break;
     case 'mem-cancel': ui.sheet.confirmRm = null; drawSheet(); break;
     case 'mem-rm': busy(t, () => removeMember(d.id)); break;
@@ -1926,7 +1960,7 @@ document.addEventListener('click', async e => {
     case 'list-view': ui.listView = d.k; lsSet('listView', d.k); renderList(); break;
     case 'pick': addOwn(d.pid, +d.q || 0, d.l || ''); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
     case 'own-inc': addOwn(d.pid); break;
-    case 'own-dec': { const own = S.list_items.filter(x => x.product_id === d.pid && !x.recipe_id && !x.manual); const last = own[own.length - 1]; if (last) write({ t: 'list_items', kind: 'delete', match: { id: last.id } }); break; }
+    case 'own-dec': { const own = S.list_items.filter(x => x.product_id === d.pid && !x.recipe_id && !x.manual && !x.done); const last = own[own.length - 1]; if (last) write({ t: 'list_items', kind: 'delete', match: { id: last.id } }); break; }
     case 'del-item': if (ui.sheet?.type === 'item') closeSheet(); write({ t: 'list_items', kind: 'delete', match: { id: d.id } }); break;
     case 'item-edit': ui.sheet = { type: 'item', pid: d.pid }; drawSheet(); break;
     case 'item-edit-m': ui.sheet = { type: 'item', id: d.id }; drawSheet(); break;

@@ -403,6 +403,20 @@ input,select,textarea,.input{font-size:16px!important}
 .hrow .row{flex-wrap:nowrap}
 .sugg{display:flex;flex-direction:column;gap:6px}
 .sugg:empty{display:none}
+.item[data-gone]{animation:itemgone .9s ease-in both}
+@keyframes itemgone{0%,55%{opacity:1}100%{opacity:0}}
+.bought{margin-top:12px}
+.bought .grp-h{width:100%;border:0;background:none;font:inherit;color:var(--muted);text-align:left;cursor:pointer}
+.bought .grp-h h3{color:var(--muted);font-size:15px}
+.bought .pm-c{transition:transform .15s}
+.bought .grp-h[aria-expanded="true"] .pm-c{transform:rotate(90deg)}
+.bought .item:first-child{border-top:1px solid var(--line)}
+.bought-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
+.bought-f .btn{flex:none}
+.empty.allok{margin-bottom:10px}
+.toast.act{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px}
+.toast.act[hidden]{display:none}
+.toast button{border:0;border-radius:999px;background:rgba(255,255,255,.18);color:inherit;font:inherit;font-weight:700;min-height:36px;padding:0 14px}
 .itp{box-shadow:none;border:1px solid var(--line)}
 .itp-r{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit}
 .itp-r small{flex:1;color:var(--muted);font-size:12.5px}
@@ -618,7 +632,7 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
 
   <section class="view" id="v-lista" hidden>
     <div class="vh"><div><h1>Lista zakupów</h1><div class="sub">Wspólna dla całego domu</div></div>
-      <button class="btn sm ghost" data-act="clear-done">Usuń kupione</button></div>
+    </div>
     <div id="llist"></div>
   </section>
 

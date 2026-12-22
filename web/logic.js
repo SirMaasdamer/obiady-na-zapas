@@ -267,10 +267,11 @@ export function aggList() {
   for (const it of S.list_items) {
     const p = S.products[it.product_id];
     if (it.manual || !p) { manual.push(it); continue; }
-    const b = p.pantry ? pantry : rows, g = b[p.id] ??= { pid: p.id, p, q: 0, docs: [], srcs: new Set() };
+    // kupione i niekupione osobno: dopisana później cebula nie zwiększa się o tę, która jest już w koszyku
+    const b = p.pantry ? pantry : rows, g = b[p.id + (it.done ? '|kupione' : '')] ??= { pid: p.id, p, q: 0, docs: [], srcs: new Set(), done: !!it.done };
     g.q += +it.qty || 0; g.docs.push(it); if (it.recipe_name) g.srcs.add(it.recipe_name);
   }
-  const fin = o => Object.values(o).map(g => ({ ...g, done: g.docs.every(d => d.done) }));
+  const fin = o => Object.values(o).sort((a, b) => a.done - b.done);
   return { rows: fin(rows), pantry: fin(pantry), manual };
 }
 
@@ -289,7 +290,7 @@ export function plans(rows, stores = SK) {
     for (const g of rows) {
       let best = null, bs = null;
       for (const s of st) { const c = costBuy(g.p, s, g.q); if (c != null && (best == null || c < best)) { best = c; bs = s; } }
-      assign[g.pid] = bs ? { s: bs, c: best } : null;
+      if (!(g.done && g.pid in assign)) assign[g.pid] = bs ? { s: bs, c: best } : null; // ta sama rzecz kupiona i do kupienia: liczy się ta do kupienia
       if (!g.done) { if (bs) total += best; else missing++; }
     }
     return { key: st.join(''), st, total, missing, assign, todo: todo.length };
