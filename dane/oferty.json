@@ -1,6 +1,51 @@
 {
- "updated": "2026-12-25T23:43:35.590Z",
+ "updated": "2026-12-26T22:43:49.734Z",
  "runs": [
+  {
+   "store": "b",
+   "ran_at": "2026-12-26T22:22:42.219Z",
+   "status": "ok",
+   "message": "gazetki.pl: 3 · PDF: 0 (+ gramatura/warunki: 0) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-22",
+   "valid_to": "2026-12-30",
+   "matched": 3
+  },
+  {
+   "store": "l",
+   "ran_at": "2026-12-26T22:30:11.997Z",
+   "status": "ok",
+   "message": "gazetki.pl: 24 · PDF: 15 (+ gramatura/warunki: 2) · strony sklepu: 2 · OCR: 0",
+   "valid_from": "2026-12-24",
+   "valid_to": "2027-01-06",
+   "matched": 41
+  },
+  {
+   "store": "k",
+   "ran_at": "2026-12-26T22:35:44.457Z",
+   "status": "ok",
+   "message": "gazetki.pl: 59 · PDF: 14 (+ gramatura/warunki: 19) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "matched": 73
+  },
+  {
+   "store": "i",
+   "ran_at": "2026-12-26T22:40:43.301Z",
+   "status": "ok",
+   "message": "gazetki.pl: 43 · PDF: 7 (+ gramatura/warunki: 3) · strony sklepu: 0 · OCR: 0",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "matched": 50
+  },
+  {
+   "store": "r",
+   "ran_at": "2026-12-26T22:43:49.645Z",
+   "status": "ok",
+   "message": "sklep online: 42",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "matched": 42
+  },
   {
    "store": "b",
    "ran_at": "2026-12-25T23:21:17.944Z",
@@ -225,51 +270,6 @@
    "valid_from": "2026-12-22",
    "valid_to": "2026-12-28",
    "matched": 42
-  },
-  {
-   "store": "b",
-   "ran_at": "2026-12-22T10:02:50.653Z",
-   "status": "ok",
-   "message": "gazetki.pl: 65 · PDF: 10 (+ gramatura/warunki: 4) · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-12-20",
-   "valid_to": "2026-12-23",
-   "matched": 75
-  },
-  {
-   "store": "l",
-   "ran_at": "2026-12-22T10:14:16.754Z",
-   "status": "ok",
-   "message": "gazetki.pl: 58 · PDF: 37 (+ gramatura/warunki: 9) · strony sklepu: 2 · OCR: 0",
-   "valid_from": "2026-12-21",
-   "valid_to": "2026-12-23",
-   "matched": 97
-  },
-  {
-   "store": "k",
-   "ran_at": "2026-12-22T10:24:24.649Z",
-   "status": "ok",
-   "message": "gazetki.pl: 126 · PDF: 19 (+ gramatura/warunki: 30) · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-12-17",
-   "valid_to": "2026-12-23",
-   "matched": 145
-  },
-  {
-   "store": "i",
-   "ran_at": "2026-12-22T10:29:36.894Z",
-   "status": "ok",
-   "message": "gazetki.pl: 78 · PDF: 11 (+ gramatura/warunki: 5) · strony sklepu: 0 · OCR: 0",
-   "valid_from": "2026-12-22",
-   "valid_to": "2026-12-28",
-   "matched": 89
-  },
-  {
-   "store": "r",
-   "ran_at": "2026-12-22T10:31:42.222Z",
-   "status": "ok",
-   "message": "sklep online: 42",
-   "valid_from": "2026-12-22",
-   "valid_to": "2026-12-28",
-   "matched": 42
   }
  ],
  "promos": [
@@ -322,11 +322,11 @@
    "name": "Balsam do ciała",
    "store": "r",
    "store_name": "Rossmann",
-   "promo": 13.99,
-   "regular": 19.99,
+   "promo": 14.99,
+   "regular": 21.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
-   "note": "Soraya Glam Oils balsam do ciała, nawilżający, Kwiat Brzoskwini, Olejek Migdałowy · 100 ml = 7,00 zł"
+   "to": "2027-01-01",
+   "note": "AA Help balsam do ciała, Awokado, kuracja nawilżająca, skóra sucha i odwodniona · 100 ml = 3,75 zł"
   },
   {
    "product_id": "banany",
@@ -358,7 +358,7 @@
    "promo": 1,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Baton Crush caramel white chocolate & salted peanuts E.Wedel"
   },
   {
@@ -413,7 +413,7 @@
    "promo": 3,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Chipsy Fromage Lay's"
   },
   {
@@ -457,7 +457,7 @@
    "promo": 2,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Chrupki kukurydziane Cheese Cheetos"
   },
   {
@@ -568,7 +568,7 @@
    "regular": null,
    "from": "2026-12-26",
    "to": "2026-12-28",
-   "note": "Dove Dezodorant"
+   "note": "DOVE Dezodorant"
   },
   {
    "product_id": "dezodorant",
@@ -578,7 +578,7 @@
    "promo": 9.99,
    "regular": 12.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "STR8 Original dezodorant w sprayu dla mężczyzn, 48h · 100 ml = 6,66 zł"
   },
   {
@@ -600,7 +600,7 @@
    "promo": 15.99,
    "regular": 24.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Syoss Permanent Color farba do włosów, trwała, nr 3_1 Ciemny Brąz · 1 szt. = 15,99 zł"
   },
   {
@@ -644,7 +644,7 @@
    "promo": 4.69,
    "regular": 6.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "viGO! Folia aluminiowa folia aluminiowa, mocna, 10m · 1 szt. = 4,69 zł"
   },
   {
@@ -795,11 +795,11 @@
    "name": "Kapsułki do prania",
    "store": "r",
    "store_name": "Rossmann",
-   "promo": 29.99,
-   "regular": 46.99,
+   "promo": 20.99,
+   "regular": 29.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
-   "note": "Persil Deep Clean Color kapsułki do prania tkanin kolorowych, 4w1 Discs · 1 szt. = 1,36 zł"
+   "to": "2027-01-01",
+   "note": "Vizir All in 1 Pods kapsułki do prania, tkanin kolorowych · 1 szt. = 1,23 zł"
   },
   {
    "product_id": "kapusta_kiszona",
@@ -930,7 +930,7 @@
    "promo": 10,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kawa rozpuszczalna Mocca Fix Gold Woseba"
   },
   {
@@ -985,7 +985,7 @@
    "promo": 6.99,
    "regular": 9.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kret Color Power kostka do WC, barwiąca wodę na niebiesko, Ocean Fresh · 100 g = 4,66 zł"
   },
   {
@@ -1007,7 +1007,7 @@
    "promo": 5.39,
    "regular": 6.69,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ziaja Krem do rąk i stóp krem do rąk i stóp, głęboko odżywczy · 100 ml = 10,78 zł"
   },
   {
@@ -1018,7 +1018,7 @@
    "promo": 6.79,
    "regular": 11.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Soraya Kolagen Argan krem do twarzy, przeciwzmarszczkowy, nawilżający, dzień/noc · 100 ml = 13,58 zł"
   },
   {
@@ -1029,7 +1029,7 @@
    "promo": 11.49,
    "regular": 19.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "NIVEA Soft Daily UV krem uniwersalny, nawilżający, SPF15 · 100 ml = 11,49 zł"
   },
   {
@@ -1073,7 +1073,7 @@
    "promo": 12,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Lakier do włosów Taft Power"
   },
   {
@@ -1084,7 +1084,7 @@
    "promo": 10.99,
    "regular": 13.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Schwarzkopf Taft Power lakier do włosów, poziom utrwalenia 5 · 100 ml = 14,65 zł"
   },
   {
@@ -1106,7 +1106,7 @@
    "promo": 2,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Makaron udon pszenny House of Asia"
   },
   {
@@ -1238,7 +1238,7 @@
    "promo": 4.99,
    "regular": 5.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Gillette Venus Simply Smooth maszynka do golenia dla kobiet, 2 ostrzowa · 1 szt. = 4,99 zł"
   },
   {
@@ -1326,7 +1326,7 @@
    "promo": 43.99,
    "regular": 67.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Nestlé NAN OPTIpro Plus 2 mleko następne w proszku, dla niemowląt po 6. m-cu życia · 100 g = 5,50 zł"
   },
   {
@@ -1359,7 +1359,7 @@
    "promo": 1.99,
    "regular": 2.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kubuś Mus owocowy mus owocowy, Jabłko, Arbuz, Aronia · 100 g = 1,99 zł"
   },
   {
@@ -1381,7 +1381,7 @@
    "promo": 2.59,
    "regular": 3.29,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Palmolive Mydło w kostce mydło w kostce, do rąk, Sól Morska i Aloes · 100 g = 2,88 zł"
   },
   {
@@ -1392,7 +1392,7 @@
    "promo": 2.59,
    "regular": 3.29,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Palmolive Mydło w kostce mydło w kostce, do rąk, Sól Morska i Aloes · 100 g = 2,88 zł"
   },
   {
@@ -1480,7 +1480,7 @@
    "promo": 13.99,
    "regular": 18.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Dr. Beckmann Original odplamiacz do tkanin ze szczoteczką, do wszystkich kolorów i rodzajów tkanin · 100 ml = 5,60 zł"
   },
   {
@@ -1491,7 +1491,7 @@
    "promo": 13.49,
    "regular": 18.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ambi Pur Bathroom odświeżacz powietrza, Apple&Cinnamon · 100 ml = 168,63 zł"
   },
   {
@@ -1502,7 +1502,7 @@
    "promo": 12,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Odżywka do włosów Syoss Intense Glaze"
   },
   {
@@ -1513,7 +1513,7 @@
    "promo": 11.49,
    "regular": 17.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "L'Oréal Paris Elseve Hyaluron Plump odżywka do włosów, nawilżająco-scalająca, 72H, Kwas Hialuronowy, włosy odwodnione · 100 ml = 5,75 zł"
   },
   {
@@ -1568,7 +1568,7 @@
    "promo": 11.99,
    "regular": 13.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Johnson's Baby oliwka dla dzieci · 100 ml = 6,00 zł"
   },
   {
@@ -1601,7 +1601,7 @@
    "promo": 10,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Paluszki rybne złote Frosta"
   },
   {
@@ -1645,7 +1645,7 @@
    "promo": 7,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Papier toaletowy Regina Delicate Odświeżający Aloes 3-warstwowy 8-pak"
   },
   {
@@ -1700,7 +1700,7 @@
    "promo": 8,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Pasta do zębów ProSzkliwo codzienna ochrona Sensodyne"
   },
   {
@@ -1711,7 +1711,7 @@
    "promo": 3.99,
    "regular": 5.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Colgate Total Original pasta do zębów, multiochronna z fluorem · 100 ml = 19,95 zł"
   },
   {
@@ -1722,7 +1722,7 @@
    "promo": 4.19,
    "regular": 5.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kindii Linen Care patyczki higieniczne dla niemowląt i dzieci · 1 szt. = 0,07 zł"
   },
   {
@@ -1733,7 +1733,7 @@
    "promo": 11.99,
    "regular": 17.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "NIVEA MEN Sensitive pianka do golenia, łagodząca, natychmiastowa ochrona · 100 ml = 6,00 zł"
   },
   {
@@ -1744,8 +1744,8 @@
    "promo": 39.99,
    "regular": 46.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
-   "note": "Huggies Little Movers Pants pieluchomajtki, rozm.5, 12-17 kg · 1 szt. = 1,18 zł"
+   "to": "2027-01-01",
+   "note": "Huggies Little Movers Pants pieluchomajtki, rozm. 6, 15-25 kg · 1 szt. = 1,33 zł"
   },
   {
    "product_id": "pieluchy",
@@ -1788,7 +1788,7 @@
    "promo": 4,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Pierogi po wiejsku Proste Historie"
   },
   {
@@ -1843,7 +1843,7 @@
    "promo": 6.39,
    "regular": 8.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Bielenda Carbo Detox plastry na nos, węglowe, oczyszczające · 1 szt. = 3,20 zł"
   },
   {
@@ -1865,7 +1865,7 @@
    "promo": 6.59,
    "regular": 8.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ajax Płyn do podłóg płyn do podłóg, z olejkami eterycznymi, Neroli & Yuzu · 1 l = 6,59 zł"
   },
   {
@@ -1887,7 +1887,7 @@
    "promo": 12.99,
    "regular": 19.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Lenor Płyn do płukania tkanin płyn do płukania tkanin, Gold Orchid & Vanilla · 100 ml = 1,32 zł"
   },
   {
@@ -1898,7 +1898,7 @@
    "promo": 6.79,
    "regular": 8.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Listerine Cool Mint płyn do higieny jamy ustnej, Łagodny Smak · 100 ml = 8,49 zł"
   },
   {
@@ -1920,7 +1920,7 @@
    "promo": 7.99,
    "regular": 10.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Clin Streak free płyn do mycia okien i powierzchni szklanych, 2w1, zapobiegający parowaniu · 100 ml = 1,60 zł"
   },
   {
@@ -1931,7 +1931,7 @@
    "promo": 14.99,
    "regular": 17.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Bielenda Fresh Juice płyn micelarny, z bioaktywną wodą cytrusową, nawilżający · 100 ml = 3,00 zł"
   },
   {
@@ -1942,7 +1942,7 @@
    "promo": 4.99,
    "regular": 7.29,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Naturella Maxi podpaski higieniczne, ze skrzydełkami, Maxi 3 · 1 szt. = 0,31 zł"
   },
   {
@@ -1997,7 +1997,7 @@
    "promo": 37.99,
    "regular": 57.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ariel Fast Dissolving Ultra Oxi Effect proszek do prania białych i jasnych tkanin · 100 g = 1,97 zł"
   },
   {
@@ -2019,7 +2019,7 @@
    "promo": 8,
    "regular": null,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ręcznik papierowy Almusso Lemon XXL 2-warstwowy"
   },
   {
@@ -2261,7 +2261,7 @@
    "promo": 8.99,
    "regular": 13.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Schauma For Men szampon do włosów dla mężczyzn, do codziennego stosowania · 100 ml = 2,25 zł"
   },
   {
@@ -2272,7 +2272,7 @@
    "promo": 8.29,
    "regular": 11.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Colgate ZigZag Charcoal szczoteczka do zębów, Medium · 1 szt. = 4,15 zł"
   },
   {
@@ -2283,7 +2283,7 @@
    "promo": 7.49,
    "regular": 10.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Vileda Sponge Cloth ściereczki gąbkowe · 1 szt. = 2,50 zł"
   },
   {
@@ -2294,7 +2294,7 @@
    "promo": 6.99,
    "regular": 9.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kotex Tampony higieniczne tampony higieniczne, Normal UltraSorb · 1 szt. = 0,44 zł"
   },
   {
@@ -2305,7 +2305,7 @@
    "promo": 10.99,
    "regular": 15.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Kret Granulki granulki do udrażniania rur · 100 g = 1,96 zł"
   },
   {
@@ -2371,7 +2371,7 @@
    "promo": 7.79,
    "regular": 9.49,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ziaja Witamina C.B3 tonik do twarzy, kwasowy 1%, AHA+PHA · 100 ml = 6,49 zł"
   },
   {
@@ -2382,7 +2382,7 @@
    "promo": 3.99,
    "regular": 5.79,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Discreet Wkładki higieniczne wkładki higieniczne, zapachowe, uniwersalne dopasowanie · 1 szt. = 0,20 zł"
   },
   {
@@ -2426,7 +2426,7 @@
    "promo": 4.99,
    "regular": 6.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Jan Niezbędny Worki na śmieci worki na śmieci, łazienkowe, zawiązywane, poj. 15 L, zapachowe · 1 szt. = 0,19 zł"
   },
   {
@@ -2547,7 +2547,7 @@
    "promo": 29.99,
    "regular": 49.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Coccolino Wonder Wash żel do prania, Fruity Fiesta · 100 ml = 2,03 zł"
   },
   {
@@ -2558,7 +2558,7 @@
    "promo": 8.99,
    "regular": 12.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Cillit Bang Power Cleaner WC: Kamień i Brud żel do WC · 100 ml = 1,20 zł"
   },
   {
@@ -2569,7 +2569,7 @@
    "promo": 8.29,
    "regular": 9.99,
    "from": "2026-12-26",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "note": "Ziaja Żel pod prysznic żel pod prysznic, Mięta Herbaciana · 100 ml = 1,66 zł"
   }
  ],
@@ -2876,11 +2876,11 @@
   },
   {
    "store": "l",
-   "product_id": "wodka",
-   "name": "Żubrówka Biała, wódka",
-   "price": 24.79,
-   "price_for_pack": 24.79,
-   "regular": 29.99,
+   "product_id": "prosecco",
+   "name": "Prosecco Brut",
+   "price": 14.57,
+   "price_for_pack": 14.57,
+   "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-24",
    "valid_to": "2027-01-06",
@@ -2891,11 +2891,11 @@
   },
   {
    "store": "l",
-   "product_id": "prosecco",
-   "name": "Prosecco Brut",
-   "price": 14.57,
-   "price_for_pack": 14.57,
-   "regular": null,
+   "product_id": "wodka",
+   "name": "Żubrówka Biała, wódka",
+   "price": 24.79,
+   "price_for_pack": 24.79,
+   "regular": 29.99,
    "unit_info": null,
    "valid_from": "2026-12-24",
    "valid_to": "2027-01-06",
@@ -4017,7 +4017,7 @@
   {
    "store": "k",
    "product_id": "dezodorant",
-   "name": "Dove Dezodorant",
+   "name": "DOVE Dezodorant",
    "price": 12.99,
    "price_for_pack": 12.99,
    "regular": null,
@@ -4428,7 +4428,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4608,7 +4608,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4623,7 +4623,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4638,7 +4638,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4713,7 +4713,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4773,7 +4773,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4803,7 +4803,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4833,7 +4833,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4848,7 +4848,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4878,7 +4878,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4923,7 +4923,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -4968,7 +4968,7 @@
    "regular": null,
    "unit_info": null,
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": null,
    "source": "gazetki.pl",
    "page": "gazetki.pl",
@@ -5088,7 +5088,7 @@
    "regular": 11.49,
    "unit_info": "50 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 13,58 zł",
    "source": "www",
    "page": null,
@@ -5103,7 +5103,7 @@
    "regular": 13.49,
    "unit_info": "400 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 2,25 zł",
    "source": "www",
    "page": null,
@@ -5118,7 +5118,7 @@
    "regular": 17.49,
    "unit_info": "200 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 5,75 zł",
    "source": "www",
    "page": null,
@@ -5133,7 +5133,7 @@
    "regular": 8.49,
    "unit_info": "80 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 8,49 zł",
    "source": "www",
    "page": null,
@@ -5148,7 +5148,7 @@
    "regular": 9.49,
    "unit_info": "120 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 6,49 zł",
    "source": "www",
    "page": null,
@@ -5163,7 +5163,7 @@
    "regular": 24.99,
    "unit_info": "1 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 15,99 zł",
    "source": "www",
    "page": null,
@@ -5172,14 +5172,14 @@
   {
    "store": "r",
    "product_id": "kapsulki_pranie",
-   "name": "Persil Deep Clean Color kapsułki do prania tkanin kolorowych, 4w1 Discs",
-   "price": 29.99,
-   "price_for_pack": 29.99,
-   "regular": 46.99,
-   "unit_info": "22 szt.",
+   "name": "Vizir All in 1 Pods kapsułki do prania, tkanin kolorowych",
+   "price": 20.99,
+   "price_for_pack": 20.99,
+   "regular": 29.99,
+   "unit_info": "17 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "1 szt. = 1,36 zł",
+   "valid_to": "2027-01-01",
+   "note": "1 szt. = 1,23 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5193,7 +5193,7 @@
    "regular": 5.99,
    "unit_info": "60 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 0,07 zł",
    "source": "www",
    "page": null,
@@ -5208,23 +5208,8 @@
    "regular": 7.29,
    "unit_info": "16 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 0,31 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "maszynki",
-   "name": "Gillette Venus Simply Smooth maszynka do golenia dla kobiet, 2 ostrzowa",
-   "price": 4.99,
-   "price_for_pack": 4.99,
-   "regular": 5.99,
-   "unit_info": "1 szt.",
-   "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "1 szt. = 4,99 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5238,7 +5223,7 @@
    "regular": 9.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 1,66 zł",
    "source": "www",
    "page": null,
@@ -5253,7 +5238,7 @@
    "regular": 6.69,
    "unit_info": "50 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 10,78 zł",
    "source": "www",
    "page": null,
@@ -5268,7 +5253,7 @@
    "regular": 3.29,
    "unit_info": "90 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 2,88 zł",
    "source": "www",
    "page": null,
@@ -5283,8 +5268,23 @@
    "regular": 9.99,
    "unit_info": "16 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 0,44 zł",
+   "source": "www",
+   "page": null,
+   "leaflet": "https://www.rossmann.pl/promocje"
+  },
+  {
+   "store": "r",
+   "product_id": "krem_spf",
+   "name": "NIVEA Soft Daily UV krem uniwersalny, nawilżający, SPF15",
+   "price": 11.49,
+   "price_for_pack": 11.49,
+   "regular": 19.49,
+   "unit_info": "100 ml",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "note": "100 ml = 11,49 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5298,8 +5298,23 @@
    "regular": 12.99,
    "unit_info": "750 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 1,20 zł",
+   "source": "www",
+   "page": null,
+   "leaflet": "https://www.rossmann.pl/promocje"
+  },
+  {
+   "store": "r",
+   "product_id": "balsam",
+   "name": "AA Help balsam do ciała, Awokado, kuracja nawilżająca, skóra sucha i odwodniona",
+   "price": 14.99,
+   "price_for_pack": 14.99,
+   "regular": 21.49,
+   "unit_info": "400 ml",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "note": "100 ml = 3,75 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5313,7 +5328,7 @@
    "regular": 5.99,
    "unit_info": "20 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 19,95 zł",
    "source": "www",
    "page": null,
@@ -5328,38 +5343,8 @@
    "regular": 11.49,
    "unit_info": "2 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 4,15 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "balsam",
-   "name": "Soraya Glam Oils balsam do ciała, nawilżający, Kwiat Brzoskwini, Olejek Migdałowy",
-   "price": 13.99,
-   "price_for_pack": 13.99,
-   "regular": 19.99,
-   "unit_info": "200 ml",
-   "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "100 ml = 7,00 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "krem_spf",
-   "name": "NIVEA Soft Daily UV krem uniwersalny, nawilżający, SPF15",
-   "price": 11.49,
-   "price_for_pack": 11.49,
-   "regular": 19.49,
-   "unit_info": "100 ml",
-   "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "100 ml = 11,49 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5373,8 +5358,23 @@
    "regular": 8.49,
    "unit_info": "2 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 3,20 zł",
+   "source": "www",
+   "page": null,
+   "leaflet": "https://www.rossmann.pl/promocje"
+  },
+  {
+   "store": "r",
+   "product_id": "maszynki",
+   "name": "Gillette Venus Simply Smooth maszynka do golenia dla kobiet, 2 ostrzowa",
+   "price": 4.99,
+   "price_for_pack": 4.99,
+   "regular": 5.99,
+   "unit_info": "1 szt.",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "note": "1 szt. = 4,99 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5388,7 +5388,7 @@
    "regular": 10.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 1,60 zł",
    "source": "www",
    "page": null,
@@ -5403,7 +5403,7 @@
    "regular": 13.99,
    "unit_info": "75 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 14,65 zł",
    "source": "www",
    "page": null,
@@ -5418,7 +5418,7 @@
    "regular": 3.29,
    "unit_info": "90 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 2,88 zł",
    "source": "www",
    "page": null,
@@ -5433,7 +5433,7 @@
    "regular": 5.79,
    "unit_info": "20 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 0,20 zł",
    "source": "www",
    "page": null,
@@ -5448,7 +5448,7 @@
    "regular": 19.99,
    "unit_info": "987 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 1,32 zł",
    "source": "www",
    "page": null,
@@ -5463,7 +5463,7 @@
    "regular": 12.49,
    "unit_info": "150 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 6,66 zł",
    "source": "www",
    "page": null,
@@ -5478,7 +5478,7 @@
    "regular": 17.99,
    "unit_info": "500 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 3,00 zł",
    "source": "www",
    "page": null,
@@ -5493,23 +5493,8 @@
    "regular": 17.49,
    "unit_info": "200 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 6,00 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "odplamiacz",
-   "name": "Dr. Beckmann Original odplamiacz do tkanin ze szczoteczką, do wszystkich kolorów i rodzajów tkanin",
-   "price": 13.99,
-   "price_for_pack": 13.99,
-   "regular": 18.49,
-   "unit_info": "250 ml",
-   "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "100 ml = 5,60 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5523,8 +5508,23 @@
    "regular": 49.99,
    "unit_info": "1 480 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 2,03 zł",
+   "source": "www",
+   "page": null,
+   "leaflet": "https://www.rossmann.pl/promocje"
+  },
+  {
+   "store": "r",
+   "product_id": "odplamiacz",
+   "name": "Dr. Beckmann Original odplamiacz do tkanin ze szczoteczką, do wszystkich kolorów i rodzajów tkanin",
+   "price": 13.99,
+   "price_for_pack": 13.99,
+   "regular": 18.49,
+   "unit_info": "250 ml",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "note": "100 ml = 5,60 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5538,7 +5538,7 @@
    "regular": 6.99,
    "unit_info": "1 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 4,69 zł",
    "source": "www",
    "page": null,
@@ -5553,7 +5553,7 @@
    "regular": 15.99,
    "unit_info": "560 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 1,96 zł",
    "source": "www",
    "page": null,
@@ -5568,7 +5568,7 @@
    "regular": 6.99,
    "unit_info": "26 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 0,19 zł",
    "source": "www",
    "page": null,
@@ -5583,7 +5583,7 @@
    "regular": 8.99,
    "unit_info": "1 l",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 l = 6,59 zł",
    "source": "www",
    "page": null,
@@ -5598,7 +5598,7 @@
    "regular": 9.99,
    "unit_info": "3 x 50 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 4,66 zł",
    "source": "www",
    "page": null,
@@ -5613,7 +5613,7 @@
    "regular": 13.99,
    "unit_info": "200 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 6,00 zł",
    "source": "www",
    "page": null,
@@ -5628,7 +5628,7 @@
    "regular": 67.99,
    "unit_info": "800 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 5,50 zł",
    "source": "www",
    "page": null,
@@ -5643,7 +5643,7 @@
    "regular": 2.49,
    "unit_info": "100 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 1,99 zł",
    "source": "www",
    "page": null,
@@ -5658,7 +5658,7 @@
    "regular": 18.99,
    "unit_info": "8 ml",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 ml = 168,63 zł",
    "source": "www",
    "page": null,
@@ -5673,23 +5673,8 @@
    "regular": 10.99,
    "unit_info": "3 szt.",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "1 szt. = 2,50 zł",
-   "source": "www",
-   "page": null,
-   "leaflet": "https://www.rossmann.pl/promocje"
-  },
-  {
-   "store": "r",
-   "product_id": "pieluchomajtki",
-   "name": "Huggies Little Movers Pants pieluchomajtki, rozm.5, 12-17 kg",
-   "price": 39.99,
-   "price_for_pack": 39.99,
-   "regular": 46.99,
-   "unit_info": "34 szt.",
-   "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
-   "note": "1 szt. = 1,18 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
@@ -5703,8 +5688,23 @@
    "regular": 57.99,
    "unit_info": "1 925 g",
    "valid_from": "2026-12-26",
-   "valid_to": "2026-12-31",
+   "valid_to": "2027-01-01",
    "note": "100 g = 1,97 zł",
+   "source": "www",
+   "page": null,
+   "leaflet": "https://www.rossmann.pl/promocje"
+  },
+  {
+   "store": "r",
+   "product_id": "pieluchomajtki",
+   "name": "Huggies Little Movers Pants pieluchomajtki, rozm. 6, 15-25 kg",
+   "price": 39.99,
+   "price_for_pack": 39.99,
+   "regular": 46.99,
+   "unit_info": "30 szt.",
+   "valid_from": "2026-12-26",
+   "valid_to": "2027-01-01",
+   "note": "1 szt. = 1,33 zł",
    "source": "www",
    "page": null,
    "leaflet": "https://www.rossmann.pl/promocje"
