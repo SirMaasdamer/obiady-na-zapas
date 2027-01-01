@@ -324,6 +324,16 @@ try {
     await P.locator('.card[data-act="open"]').first().click(); ok(await y('#sheet [data-act="to-list"]') > H * .8, 'A: „Dodaj do listy” w przepisie na dole okna');
     await P.click('#sheet [data-act="close"]'); await sleep(600);
   }
+  { // zapasy: napis o promocji jest czytelny (kiedyś dziedziczył tło kafelka promocji z przepisów)
+    const P = A.page, hh = houseOf(keyA).id, id = crypto.randomUUID(), at = () => new Date(Date.now() + 2000).toISOString();
+    M.rows.hh_stock.push({ id, household_id: hh, product_id: 'kurczak_filet', name: 'Filet testowy', low: false, position: 0, created_at: at(), updated_at: at() });
+    M.hhv.set(hh + '|hh_stock', at()); await P.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await P.click('button.tab[data-tab="wiecej"]'); await P.locator('#v-wiecej [data-k="zapasy"]').first().click();
+    const row = P.locator('#stlist .stk', { hasText: 'Filet testowy' }).locator('small span');
+    ok(await until(async () => await row.count() === 1) && await row.evaluate(e => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).display === 'inline'), 'A: promocja w zapasach to zwykły, czytelny napis');
+    M.rows.hh_stock = M.rows.hh_stock.filter(r => r.id !== id); M.hhv.set(hh + '|hh_stock', new Date(Date.now() + 4000).toISOString()); await P.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await until(async () => await row.count() === 0);
+  }
   { // „Ostatnio na liście”: usunięta rzecz wraca jednym stuknięciem, a z podpowiedzi można ją usunąć
     const P = A.page, n = () => rowsOf('list_items', keyA).filter(r => r.name === 'Lampion testowy').length, chip = P.locator('#llist .rchip', { hasText: 'Lampion testowy' });
     await P.click('button.tab[data-tab="lista"]'); await P.locator('[data-act="list-quick"]:visible').first().click(); await P.fill('#manual', 'Lampion testowy'); await P.press('#manual', 'Enter'); await until(() => n() === 1);
