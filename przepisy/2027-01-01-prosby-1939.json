@@ -1,0 +1,61 @@
+{
+  "opis": "Prośby z aplikacji: szarlotka (Kwestia Smaku), zupa koperkowa (link z Instagrama)",
+  "products": [],
+  "recipes": [
+    {
+      "id": "szarlotka-prazone-jablka-kwestia-smaku",
+      "meal": "deser",
+      "category": "wege",
+      "name": "Szarlotka z prażonymi jabłkami i tartym ciastem",
+      "base": 12,
+      "minutes": 100,
+      "freeze_months": 3,
+      "sides": "lody waniliowe, bita śmietana",
+      "thaw": "Rozmrażaj w lodówce przez noc, potem podgrzej kawałki kilka minut w piekarniku w 160°C, żeby kruszonka znów była chrupiąca. Przed podaniem posyp cukrem pudrem.",
+      "inspired_by": "Kwestia Smaku",
+      "source_url": "https://www.kwestiasmaku.com/przepis/szarlotka",
+      "orig": {
+        "yield": "12 porcji",
+        "items": [
+          "Jabłka:",
+          "1,5 kg jabłek (na szarlotkę najlepiej twardych i kwaśnych, np. szara reneta)",
+          "5 łyżek cukru",
+          "1/2 łyżeczki cynamonu",
+          "Ciasto:",
+          "320 g mąki (2 szklanki)",
+          "250 g zimnego masła*",
+          "1,5 łyżeczki proszku do pieczenia",
+          "5 łyżek cukru",
+          "1 łyżka cukru wanilinowego",
+          "1 jajko",
+          "Do posypania: cukier puder"
+        ]
+      },
+      "ingredients": [
+        { "pid": "jablka", "amt": 1500, "unit": "g" },
+        { "pid": "cukier_kg", "amt": 10, "unit": "łyżka" },
+        { "pid": "cynamon", "amt": 0.5, "unit": "łyżeczka" },
+        { "pid": "maka_pszenna", "amt": 320, "unit": "g" },
+        { "pid": "maslo", "amt": 250, "unit": "g" },
+        { "pid": "proszek_do_pieczenia", "amt": 1.5, "unit": "łyżeczka" },
+        { "pid": "cukier_wanilinowy", "amt": 3, "unit": "łyżeczka" },
+        { "pid": "jajka", "amt": 1, "unit": "szt" },
+        { "pid": "cukier_puder", "amt": 1, "unit": "łyżka" }
+      ],
+      "steps": [
+        "Jabłka obierz, wytnij gniazda nasienne i pokrój w drobną kostkę. Przełóż do szerokiego garnka, dodaj 5 łyżek cukru i cynamon.",
+        "Praż jabłka na średnim ogniu około 20 minut, często mieszając, aż zmiękną i zaczną się rozpadać. Odstaw do przestygnięcia.",
+        "Zimne masło pokrój w kostkę i połącz z mąką, proszkiem do pieczenia, pozostałymi 5 łyżkami cukru i cukrem wanilinowym. Rozetrzyj palcami albo mikserem na kruszonkę, na koniec dodaj jajko i szybko zagnieć miękkie ciasto.",
+        "Podziel ciasto na dwie części i włóż obie do zamrażarki na około 15 minut.",
+        "Nagrzej piekarnik do 180°C (góra–dół, bez termoobiegu). Przygotuj formę 21 x 27 cm, 24 x 24 cm albo tortownicę o średnicy 26 cm wyłożoną papierem.",
+        "Jedną część ciasta pokrój nożem w cienkie plastry i wyłóż nimi dno formy, dociskając palcami. Rozsmaruj na nim prażone jabłka.",
+        "Drugą część ciasta zetrzyj na tarce o grubych oczkach bezpośrednio na jabłka, równą warstwą.",
+        "Piecz około 50 minut, aż wierzch będzie złoty. Wystudź w formie i przed podaniem oprósz cukrem pudrem."
+      ]
+    }
+  ],
+  "prosby": [
+    { "id": "96ca7e02-0fb6-4154-89c9-6a23f98346b5", "status": "gotowe", "recipe_ids": ["szarlotka-prazone-jablka-kwestia-smaku"] },
+    { "id": "5bf01b5b-dad6-4de8-97b1-d1dda2b347ee", "status": "blad", "note": "Instagram nie pozwala odczytać tego filmiku, więc nie mogłem spisać przepisu. Wklej link do przepisu z innej strony albo wpisz samą nazwę dania." }
+  ]
+}
