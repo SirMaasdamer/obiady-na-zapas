@@ -331,6 +331,7 @@ try {
     await P.click('button.tab[data-tab="wiecej"]'); await P.locator('#v-wiecej [data-k="zapasy"]').first().click();
     const row = P.locator('#stlist .stk', { hasText: 'Filet testowy' }).locator('small span');
     ok(await until(async () => await row.count() === 1) && await row.evaluate(e => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).display === 'inline'), 'A: promocja w zapasach to zwykły, czytelny napis');
+    ok(await P.evaluate(() => /promocja Biedronka 14,39 zł/.test(document.querySelector('#stlist .stk small')?.textContent || '')), 'A: promocja w zapasach ma sklep i cenę');
     M.rows.hh_stock = M.rows.hh_stock.filter(r => r.id !== id); M.hhv.set(hh + '|hh_stock', new Date(Date.now() + 4000).toISOString()); await P.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await until(async () => await row.count() === 0);
   }

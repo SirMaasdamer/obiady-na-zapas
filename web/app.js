@@ -1018,9 +1018,9 @@ function stockDeal(s) {
   return best;
 }
 function stockRow(s) {
-  const d = stockDeal(s), bits = [];
+  const d = stockDeal(s), need = d ? L.promoMin(d.pr.note) : 1, bits = [];
   if (s.low) bits.push(onListOpen(s) ? 'na liście zakupów' : 'kończy się');
-  if (d) bits.push(`<span class="stpr">promocja ${SN[d.s]} ${zl(d.pr.p)}${d.pr.until ? ' do ' + dPL(d.pr.until) : ''}</span>`);
+  if (d) bits.push(`<span class="stpr">promocja ${SN[d.s]} ${zl(d.pr.p)}${need > 1 ? ` przy ${need} ${S.products[s.product_id]?.loose ? 'kg' : 'szt.'}` : ''}${/kart[ąa]|aplikacj/i.test(d.pr.note || '') ? ' z kartą lub aplikacją' : ''}${d.pr.until ? ' do ' + dPL(d.pr.until) : ''}</span>`);
   return `<div class="stk wi">${itemPic(s.name, S.products[s.product_id])}<span><b>${esc(s.name)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${s.low ? `<button class="btn sm low" data-act="stock-ok" data-id="${esc(s.id)}">Już jest</button>` : `<button class="btn sm" data-act="stock-low" data-id="${esc(s.id)}">Kończy się</button>`}<button class="btn sm ghost" data-act="stock-del" data-id="${esc(s.id)}" aria-label="Usuń z zapasów: ${esc(s.name)}">✕</button></span></div>`;
 }
 function renderStock() {
