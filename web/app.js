@@ -494,6 +494,7 @@ function drawRecipeDyn() {
   <div class="sec"><h4>Przygotowanie</h4><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${r.thaw ? `<div class="sec"><h4>${r.freezer === false ? 'Przechowywanie' : 'Mrożenie i odgrzewanie'}</h4><div class="box">${esc(r.thaw)}</div></div>` : ''}
   <div>${ui.sheet.confirmDel ? `<div class="row"><span class="sub">${r.own ? 'Usunąć ten przepis? Tego nie da się cofnąć.' : 'Usunąć to danie z Waszych przepisów?'}</span><button class="btn sm danger" data-act="del-recipe">Tak, usuń</button><button class="btn sm" data-act="cancel-del">Anuluj</button></div>` : `<button class="btn sm ghost danger" data-act="ask-del">Usuń przepis</button>`}</div>`;
+  thumbBar();
 }
 function addRecipeToList() {
   const r = S.recipes[ui.sheet.id], md = recipeMode(r), n = md.n, m = md.m, batch = r.id + '-' + Date.now();
@@ -646,7 +647,7 @@ function renderTasks() {
   // listy: bez wybranej – kafelki list (menu); w liście – wyraźny powrót do wszystkich list
   const cur = ui.tlist === '__none' ? { id: '__none', name: 'Bez listy' } : lists.find(l => l.id === ui.tlist);
   // otwarta lista: nagłówek ekranu staje się nagłówkiem listy („‹ Listy”, nazwa, licznik, Edytuj)
-  $('#t-back').hidden = !cur; $('#t-h1').textContent = cur ? cur.name : 'Zadania';
+  syncDock(); $('#t-back').hidden = !cur; $('#t-h1').textContent = cur ? cur.name : 'Zadania';
   const te = $('#t-edit'); te.hidden = !cur || cur.id === '__none'; if (cur) te.dataset.id = cur.id;
   if (cur) {
     const open = all.filter(t => cur.id === '__none' ? !t.list_id : t.list_id === cur.id), lateN = open.filter(t => t.due && t.due < t0).length;
@@ -1371,6 +1372,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2027-01-01T12:32', ic: 'spark', t: 'Wygodniej jednym kciukiem', x: 'Zamykanie, pole do wpisywania i „Zapisz” są teraz na dole okna. Okno zamkniesz też, przeciągając je w dół albo gestem „wstecz”. Przełącznik Kuchni i wyszukiwanie są przy dolnym menu.', go: '@list-quick' },
   { d: '2027-01-01T12:12', ic: 'cart', t: 'Ostatnio na liście', x: 'Pod listą zakupów i po stuknięciu + są rzeczy, które ostatnio na niej były. Jedno stuknięcie dopisuje je z poprzednią ilością.', go: 'lista' },
   { d: '2027-01-01T10:43', ic: 'palette', t: 'Nowe kolory i obrazki', x: 'Cieplejsze tło, wyraźniejsze przyciski i kolorowe obrazki przy produktach, zadaniach i przepisach. Poprzednie kolory znajdziesz w Więcej → Wygląd.', go: '@look' },
   { d: '2027-01-01T10:32', ic: 'clean', t: 'Zadania w kolorach domowników', x: 'Kafelek zadania ma teraz odcień osoby, która je wykonuje. Kolor zmienisz w ustawieniach domu: stuknij kółko z inicjałem przy imieniu.', go: 'zadania' },
@@ -1645,12 +1647,57 @@ function historyHtml(pid) {
 function drawSheet() {
   const st = ui.sheet, el = $('#sheet'), inn = $('#sheet-in'); if (!st) { el.hidden = true; return; }
   const html = st.type === 'taskq' ? taskqSheet() : st.type === 'listq' ? listqSheet() : st.type === 'stockq' ? stockqSheet() : st.type === 'recipe' ? recipeSheet() : st.type === 'price' ? priceSheet() : st.type === 'look' ? lookSheet() : st.type === 'task' ? taskSheet() : st.type === 'tlistedit' ? tlistEditSheet() : st.type === 'meal' ? mealSheet() : st.type === 'push' ? pushSheet() : st.type === 'news' ? newsSheet() : st.type === 'shortcut' ? shortcutSheet() : st.type === 'reicon' ? reiconSheet() : st.type === 'fb' ? fbSheet() : st.type === 'fbadmin' ? fbAdminSheet() : st.type === 'note' ? noteSheet() : st.type === 'tlistnew' ? tlistSheet() : st.type === 'paste' ? pasteSheet() : st.type === 'ask' ? askSheet() : st.type === 'own' ? ownSheet() : st.type === 'item' ? itemSheet() : st.type === 'rimport' ? importSheet() : st.type === 'receipt' ? receiptSheet() : st.type === 'budget' ? budgetSheet() : whoSheet();
-  if (!ui.sheet) return; inn.innerHTML = html; inn.classList.toggle('qa', st.type === 'listq' || st.type === 'stockq'); el.hidden = false; document.body.style.overflow = 'hidden'; fitSheet();
+  if (!ui.sheet) return; inn.innerHTML = html; inn.classList.toggle('qa', st.type === 'listq' || st.type === 'stockq'); el.hidden = false; document.body.style.overflow = 'hidden'; fitSheet(); thumbBar(); backGuard();
   if (st.type === 'recipe') drawRecipeDyn();
   if (st.type === 'own') renderOwnPrev();
   if (st.type === 'item' && st.pid) itemHint();
   if (st.type === 'listq') renderSugg();
   const qf = { taskq: '#task-q', listq: '#manual', stockq: '#stock-q' }[st.type]; if (qf) $(qf)?.focus();
+}
+/* Obsługa jednym kciukiem: zamykanie i główny przycisk arkusza są w pasku na dole (nad klawiaturą), a nie u góry ekranu. */
+function thumbBar() {
+  const inn = $('#sheet-in'), x = inn.querySelector('.sheet-head .x'), out = b => b && !b.closest('.sheet-foot') ? b : null;
+  const main = out(inn.querySelector('[data-act="to-list"]')) || out([...inn.querySelectorAll('[data-act="save-receipt"],.btn.pri[data-act="close"],form:not(.row):not([data-form]):not(#f-who):not(#f-task) .btn.pri[type="submit"]')].find(out));
+  let f = inn.querySelector('.sheet-foot'); if (!x && !main) return;
+  if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; }
+  inn.append(f); if (x) f.prepend(x);
+  if (main) { const form = main.closest('form'); if (form?.id) main.setAttribute('form', form.id); main.removeAttribute('style'); f.querySelector('.btn.pri')?.remove(); f.append(main); }
+  const c = f.querySelector('.x'); if (c) { const solo = !f.querySelector('.btn.pri'); c.classList.toggle('solo', solo); c.textContent = solo ? 'Zamknij' : '✕'; }
+}
+/* Gest „wstecz” (przeciągnięcie od krawędzi, przycisk w Androidzie) zamyka otwarte okno zamiast wychodzić z aplikacji. */
+let popping = false;
+try { history.scrollRestoration = 'manual'; } catch { }
+function backGuard() { if (!popping && !history.state?.sheet) history.pushState({ sheet: 1 }, '', location.href); }
+function backRelease() { setTimeout(() => { if (!ui.sheet && !popping && history.state?.sheet) { popping = true; history.back(); } }, 350); }
+addEventListener('popstate', () => {
+  const ours = popping; popping = false;
+  if (!$('#app').hidden && TABS.includes(ui.tab) && (ours || ui.sheet) && location.hash !== '#' + ui.tab) history.replaceState(history.state, '', '#' + ui.tab);
+  if (ours) { if (ui.sheet) backGuard(); } else if (ui.sheet && !history.state?.sheet) closeSheet();
+});
+/* Przeciągnięcie okna w dół zamyka je: za nagłówek zawsze, za treść tylko gdy jest przewinięta do góry i nic nie jest wpisane. */
+{
+  const inn = $('#sheet-in'); let g = null;
+  const atTop = n => (getComputedStyle(n).flexDirection === 'column-reverse' ? n.scrollHeight - n.clientHeight + n.scrollTop : n.scrollTop) <= 1;
+  const free = t => { for (let n = t; n && n !== inn.parentNode; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && !atTop(n)) return false; return true; };
+  const typed = () => [...inn.querySelectorAll('input:not([type=checkbox]),textarea')].some(i => i.value !== i.defaultValue);
+  const reset = () => { inn.style.transition = inn.style.transform = ''; };
+  inn.addEventListener('touchstart', e => {
+    const t = e.target; g = null; if (!ui.sheet || e.touches.length !== 1) return;
+    if (!t.closest('.sheet-head') && (t.closest('textarea,select,input,.sheet-foot') || !free(t) || (typed() && !inn.classList.contains('qa')))) return;
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, d: 0, on: false };
+  }, { passive: true });
+  inn.addEventListener('touchmove', e => {
+    if (!g) return; const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (!g.on) { if (!dx && !dy) return; if (e.touches.length > 1 || dy <= 0 || Math.abs(dx) > dy || !e.cancelable) { g = null; return; } g.on = true; inn.style.transition = 'none'; }
+    e.preventDefault(); g.d = Math.max(0, dy); inn.style.transform = g.d > 6 ? `translateY(${g.d}px)` : '';
+  }, { passive: false });
+  const end = e => {
+    if (!g) return; const { d, t, on } = g; g = null; if (!on) return;
+    const go = e.type === 'touchend' && (d > 120 || (d > 40 && d / Math.max(1, e.timeStamp - t) > .5)), st = ui.sheet;
+    inn.style.transition = 'transform .18s ease-out'; inn.style.transform = go ? 'translateY(100%)' : '';
+    setTimeout(() => { if (go && ui.sheet === st) closeSheet(); reset(); }, 180);
+  };
+  inn.addEventListener('touchend', end); inn.addEventListener('touchcancel', end);
 }
 function whoSheet() {
   const st = ui.sheet;
@@ -1688,6 +1735,7 @@ const VV = window.visualViewport;
 function fitSheet() {
   const el = $('#sheet'); if (!el) return;
   if (!VV) { el.style.top = el.style.height = ''; return; }
+  el.classList.toggle('kb', document.documentElement.clientHeight - VV.height > 140); // klawiatura zasłania dolny margines telefonu
   el.style.top = Math.max(0, VV.offsetTop) + 'px'; el.style.height = VV.height + 'px'; el.style.bottom = 'auto';
 }
 if (VV) { VV.addEventListener('resize', fitSheet); VV.addEventListener('scroll', fitSheet); }
@@ -1696,7 +1744,16 @@ const FAB = { przepisy: ['own-new', 'Dodaj własny przepis'], zadania: ['task-qu
 function syncFab() {
   const b = $('#fab'); if (!b) return; const f = FAB[ui.tab];
   b.hidden = !f; if (f) { b.dataset.act = f[0]; b.setAttribute('aria-label', f[1]); }
-  document.body.classList.toggle('fab-on', !!f);
+  document.body.classList.toggle('fab-on', !!f); syncDock();
+}
+// pasek przy kciuku, obok „+”: przełącznik Kuchni, powrót z podstron i skok do wyszukiwarki
+function syncDock() {
+  const d = $('#dock'), t = ui.tab; if (!d) return;
+  const find = '<button class="dk ic" type="button" data-act="dock-find" aria-label="Szukaj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>';
+  const h = TAB_OF[t] === 'kuchnia' ? `<div class="kseg" role="group" aria-label="Kuchnia">${[['przepisy', 'Przepisy'], ['plan', 'Plan'], ['zamrazarka', 'Zamrażarka']].map(([k, n]) => `<button type="button" data-act="go" data-k="${k}" aria-pressed="${k === t}">${n}</button>`).join('')}</div>${t === 'przepisy' ? find : ''}`
+    : TAB_OF[t] === 'wiecej' && t !== 'wiecej' ? `<button class="dk" type="button" data-act="go" data-k="wiecej">‹ Więcej</button>${t === 'ceny' ? find : ''}`
+      : t === 'zadania' && ui.tlist ? '<button class="dk" type="button" data-act="tlist" data-k="">‹ Listy</button>' : '';
+  if (d.dataset.h !== h) { d.dataset.h = h; d.innerHTML = h; } d.hidden = !h; document.body.classList.toggle('dock-on', !!h);
 }
 // „Kiedy” w szybkim dodawaniu zadania: dziś, jutro, najbliższy weekend (sobota; w weekend – dziś)
 function whenDate(k) {
@@ -1704,26 +1761,27 @@ function whenDate(k) {
   if (k === 'weekend') { const dow = new Date(t0 + 'T12:00').getDay(); return dow === 6 || dow === 0 ? t0 : L.addDays(t0, 6 - dow); }
   return null;
 }
-const closeX = '<button class="x" data-act="close" aria-label="Zamknij">✕</button>';
+const closeX = '<button type="button" class="x" data-act="close" aria-label="Zamknij">✕</button>';
 function taskqSheet() {
   const st = ui.sheet, ms = S.hh_members || [], cur = (S.hh_task_lists || []).find(l => l.id === realList());
   const W = [['dzis', 'Dziś'], ['jutro', 'Jutro'], ['weekend', 'W weekend'], ['', 'Bez terminu']];
-  return `<div class="sheet-head"><div><h2>Nowe zadanie</h2>${cur ? `<div class="sub" style="margin-top:4px">lista: ${esc(cur.name)}</div>` : ''}</div>${closeX}</div>
-  <form id="f-task" class="sec" style="gap:12px"><div class="row" style="flex-wrap:nowrap"><input class="input" id="task-q" placeholder="Co trzeba zrobić?" aria-label="Co trzeba zrobić" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></div>
+  return `<div class="sheet-head"><div><h2>Nowe zadanie</h2>${cur ? `<div class="sub" style="margin-top:4px">lista: ${esc(cur.name)}</div>` : ''}</div></div>
+  <form id="f-task" class="sec" style="gap:12px">
   <div class="qlab">Kiedy</div><div class="qchips">${W.map(([k, n]) => `<button type="button" class="chip" data-act="tq-when" data-k="${k}" aria-pressed="${(st.when || '') === k}">${n}</button>`).join('')}</div>
   ${ms.length > 1 ? `<div class="qlab">Kto</div><div class="qchips"><button type="button" class="chip" data-act="tq-who" data-id="" aria-pressed="${!st.who}">Ktokolwiek</button>${ms.map(m => `<button type="button" class="chip" data-act="tq-who" data-id="${esc(m.id)}" aria-pressed="${st.who === m.id}">${esc(m.name)}${m.id === house?.member_id ? ' (Ty)' : ''}</button>`).join('')}</div>` : ''}
-  <button type="button" class="btn ghost" data-act="tq-more" style="align-self:flex-start">Więcej opcji: powtarzanie, lista, notatka</button></form>`;
+  <button type="button" class="btn ghost" data-act="tq-more" style="align-self:flex-start">Więcej opcji: powtarzanie, lista, notatka</button>
+  <div class="qbar">${closeX}<input class="input" id="task-q" placeholder="Co trzeba zrobić?" aria-label="Co trzeba zrobić" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></div></form>`;
 }
 function listqSheet() {
-  return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Podpowiem, gdzie najtaniej</div></div>${closeX}</div>
-  <form class="row" id="f-manual" style="flex-wrap:nowrap"><input class="input" id="manual" placeholder="np. cebula 0,4 · śmietanka 2 · chleb" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="sugg"></div>`;
+  return `<div class="sheet-head"><div><h2>Dopisz do listy</h2><div class="sub" style="margin-top:4px">Podpowiem, gdzie najtaniej</div></div></div><div class="sugg" id="sugg"></div>
+  <form class="row qbar" id="f-manual">${closeX}<input class="input" id="manual" placeholder="np. cebula 0,4" aria-label="Co dopisać" autocomplete="off" maxlength="200" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form>`;
 }
 function stockqSheet() {
-  return `<div class="sheet-head"><div><h2>Dodaj do zapasów</h2><div class="sub" style="margin-top:4px">Rzeczy, które zawsze mają być w domu</div></div>${closeX}</div>
-  <form class="row" id="f-stock" style="flex-wrap:nowrap"><input class="input" id="stock-q" placeholder="papier toaletowy, kawa…" aria-label="Co dodać do zapasów" autocomplete="off" maxlength="120" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form><div class="sugg" id="stsugg"></div>`;
+  return `<div class="sheet-head"><div><h2>Dodaj do zapasów</h2><div class="sub" style="margin-top:4px">Rzeczy, które zawsze mają być w domu</div></div></div><div class="sugg" id="stsugg"></div>
+  <form class="row qbar" id="f-stock">${closeX}<input class="input" id="stock-q" placeholder="papier toaletowy, kawa…" aria-label="Co dodać do zapasów" autocomplete="off" maxlength="120" enterkeyhint="send"><button class="btn pri" type="submit">Dodaj</button></form>`;
 }
 function closeSheet() {
-  if (ui.reloadLater) { ui.reloadLater = false; setTimeout(() => location.reload(), 50); } ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; }
+  if (ui.reloadLater) { ui.reloadLater = false; setTimeout(() => location.reload(), 50); } ui.sheet = null; $('#sheet').hidden = true; document.body.style.overflow = ''; backRelease(); }
 const TABS = ['dzis', 'lista', 'zadania', 'przepisy', 'plan', 'zamrazarka', 'wiecej', 'wydatki', 'ceny', 'zapasy', 'tablica'];
 // widok → zakładka w dolnym menu (Kuchnia = przepisy + zamrażarka, Więcej = wydatki, ceny, ustawienia)
 const TAB_OF = { dzis: 'dzis', lista: 'lista', zadania: 'zadania', przepisy: 'kuchnia', plan: 'kuchnia', zamrazarka: 'kuchnia', wiecej: 'wiecej', wydatki: 'wiecej', ceny: 'wiecej', zapasy: 'wiecej', tablica: 'wiecej' };
@@ -1734,8 +1792,7 @@ function setTab(t) {
   if (t === 'zadania' && ui.tab === 'zadania' && ui.tlist) { ui.tlist = null; renderTasks(); scrollTo(0, 0); return; } // ponowne stuknięcie zakładki = powrót do list
   const changed = ui.tab !== t;
   ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[t] ? 'page' : 'false'));
-  document.querySelectorAll('.kseg [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t));
-  TABS.forEach(v => $('#v-' + v).hidden = v !== t); syncFab(); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); window.scrollTo(0, 0);
+  TABS.forEach(v => $('#v-' + v).hidden = v !== t); syncFab(); if (location.hash !== '#' + t) history.replaceState(history.state, '', '#' + t); window.scrollTo(0, 0);
   if (changed && db) renderAll();
 }
 // Rysujemy tylko widoczny widok (pozostałe przy przełączeniu zakładki) i licznik na zakładce „Lista”.
@@ -1769,11 +1826,11 @@ function recentsHtml(max) {
 function usualsHtml() {
   const up = new Set(L.recents(ui.recAll ? 150 : 16).map(r => r.pid || r.key)); // bez powtórek z „Ostatnio na liście”
   const us = L.usuals(40).filter(u => !up.has(u.pid || '~' + u.name.toLowerCase())).slice(0, 6); if (!us.length) return '';
-  return `<div class="sub" style="padding:2px">Zwykle kupujecie, a nie ma tego na liście:</div>` + us.map(u => {
+  return `<section class="rec"><div class="sub" style="padding:2px">Zwykle kupujecie, a nie ma tego na liście:</div>` + us.map(u => {
     const p = S.products[u.pid], best = p && SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p)[0];
     const lab = p ? buyText(p, u.qty) : u.qty > 1 ? `× ${u.qty}` : '';
     return `<button type="button" class="sg" ${p ? `data-act="pick" data-pid="${esc(u.pid)}" data-q="${u.qty}" data-l="${esc(lab)}"` : `data-act="pick-r" data-n="${esc(u.name + (u.qty > 1 ? ` × ${u.qty}` : ''))}"`}><span><b>${esc(u.name)}${lab ? ` <i class="qtag">${esc(lab)}</i>` : ''}</b><small>ostatnio ${dPL(u.last)}${u.due >= 1 ? ' · chyba pora' : ''}</small></span>${best ? `<span class="sg-p">od ${zl(best.pr.p)}${p.loose ? '/' + (p.unit === 'kg' ? 'kg' : p.unit) : ''}<small class="store ${best.s}">${SN[best.s]}${best.pr.promo ? ' · promocja' : ''}</small></span>` : ''}</button>`;
-  }).join('');
+  }).join('') + '</section>';
 }
 function redrawRec() { if (ui.sheet?.type === 'listq') renderSugg(); else if (ui.tab === 'lista') renderList(); }
 function renderSugg() {
@@ -1930,6 +1987,7 @@ document.addEventListener('click', async e => {
     case 'tq-when': case 'tq-who': { const st = ui.sheet; if (st?.type !== 'taskq') break; if (a === 'tq-when') st.when = d.k || ''; else st.who = d.id || '';
       t.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === t)); $('#task-q')?.focus(); break; }
     case 'tq-more': { const st = ui.sheet || {}; ui.sheet = { type: 'task', f: { title: cleanT($('#task-q')?.value || '', 200), notes: '', list_id: realList(), assignee: st.who || '', due: whenDate(st.when) || '', repeat: '', rotate: false } }; drawSheet(); break; }
+    case 'dock-find': { const q = $(ui.tab === 'ceny' ? '#pq' : '#q'); scrollTo(0, 0); q?.focus({ preventScroll: true }); q?.select?.(); break; }
     case 'rec-edit': ui.recEdit = !ui.recEdit; redrawRec(); break;
     case 'rec-all': ui.recAll = true; redrawRec(); break;
     case 'rec-del': write({ t: 'hh_recent', kind: 'delete', match: { key: d.key } }); redrawRec(); break;
@@ -2078,8 +2136,8 @@ document.addEventListener('change', e => {
   if (e.target.classList?.contains('pu-k')) { pushSet({ [e.target.dataset.k]: e.target.checked }); return; }
  if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
 // stuknięcie w podpowiedź albo „Dodaj” na liście zakupów nie chowa klawiatury: przycisk nie przejmuje fokusu
-document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
-document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual .btn, #stsugg .sg, #f-stock .btn, #f-task .btn.pri')) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual .btn, #stsugg .sg, #f-stock .btn, #f-task .btn.pri')) e.preventDefault(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderRecipes, 220); }
   else if (e.target.id === 'manual') renderSugg();
@@ -2090,7 +2148,7 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'pq') { ui.pq = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderPrices, 220); }
   else if (e.target.id === 'rd-n') { const n = parseInt(e.target.value); if (n > 0 && n <= 40) { ui.portions = n; lsSet('portions', n); document.querySelectorAll('[data-act="pset"]').forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === n)); drawRecipeDyn(); } }
 });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) || h === 'kuchnia') setTab(h); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== ui.tab && (TABS.includes(h) || h === 'kuchnia')) setTab(h); });
 
 /* ---------- dom: zakładanie, zaproszenia, start ---------- */
 const keyFrom = v => (String(v || '').match(/[0-9a-f]{64}/) || [null])[0];

@@ -464,6 +464,35 @@ body:has(#sheet:not([hidden])) .toast{top:calc(14px + env(safe-area-inset-top,0p
 #llist > .chips{margin:10px 0 2px}
 #pllist:has(.pday.slim){gap:8px}
 body.fab-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+/* obsługa jednym kciukiem: pasek na dole arkusza i pasek nad menu */
+.sheet-head::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:99px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+.sheet-head{padding-top:24px}
+.sheet-inner{overscroll-behavior:contain}
+.sheet-inner:has(.sheet-foot){padding-bottom:0}
+.sheet-foot{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;margin:auto -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.sheet-foot .btn.pri{flex:1;min-height:50px}
+.sheet-foot .x,.qbar .x{width:50px;height:50px}
+.sheet-foot .x.solo{width:100%;font:inherit;font-weight:700;color:var(--ink)}
+.qbar{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+.qbar .input{flex:1;min-width:0;min-height:50px}.qbar .btn{min-height:50px}
+.sheet.kb .sheet-inner{padding-bottom:10px}.sheet.kb .sheet-inner:has(.sheet-foot){padding-bottom:0}.sheet.kb .sheet-foot{padding-bottom:10px}
+/* podpowiedzi rosną od pola w górę: najlepsza i najnowsza najbliżej kciuka */
+.sheet-inner.qa .sugg,.sheet-inner.qa .sugg:empty{display:flex;flex-direction:column-reverse;margin-top:0}
+.sheet-inner.qa .rec-c{flex-wrap:wrap-reverse}
+.sheet-inner.qa .rec-h{position:sticky;top:0;z-index:1;background:var(--bg);padding-bottom:4px}
+.dock{position:fixed;z-index:7;left:max(18px,calc((100vw - 640px) / 2 + 18px),env(safe-area-inset-left,0px));bottom:calc(102px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:calc(100vw - 104px)}
+.dock[hidden]{display:none}
+.dock .kseg,.dk{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 22px rgba(30,27,75,.18);height:50px}
+:root[data-theme="dark"] :is(.dock .kseg,.dk){background:color-mix(in srgb,var(--surface) 84%,var(--ink));border-color:color-mix(in srgb,var(--surface) 65%,var(--ink))}
+.dock .kseg{display:flex;padding:4px;gap:2px}
+.dock .kseg button{border:0;background:none;border-radius:14px;padding:0 11px;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
+.dock .kseg button[aria-pressed="true"]{background:var(--soft);color:var(--accent)}
+.dk{padding:0 16px;font:inherit;font-size:14.5px;font-weight:700;color:var(--accent)}
+.dk.ic{width:50px;flex:none;padding:0;display:grid;place-items:center}.dk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media (max-width:379px){.dock .kseg button{padding:0 7px;font-size:12px}.dk.ic{width:44px}.dock{gap:6px}}
+body.dock-on main{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+body.dock-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+body:has(#sheet:not([hidden])) .toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
 .addrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--accent);font:inherit;font-size:15.5px;font-weight:700;text-align:left;min-height:50px}
 .addrow b{width:28px;text-align:center;font-size:22px;line-height:1;font-weight:600}
 .addrow.solo{border:1px solid var(--line);border-radius:var(--r)}
@@ -674,7 +703,7 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
   </section>
 
   <section class="view" id="v-przepisy" hidden>
-    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
+    <div class="vh"><div><h1>Przepisy</h1><div class="sub" id="rcount">Dania, które dobrze znoszą mrożenie</div></div>
       <button class="btn sm" data-act="ask">+ Brakuje przepisu?</button>
       <input class="input" id="q" type="search" placeholder="Szukaj: kurczak, curry, sernik…" autocomplete="off"></div>
     <div class="rsels" id="rcats"></div>
@@ -689,13 +718,13 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
   </section>
 
   <section class="view" id="v-zamrazarka" hidden>
-    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
+    <div class="vh"><div><h1>Zamrażarka</h1><div class="sub" id="fsub">Najstarsze pudełka na górze</div></div><div class="tiles" id="fstats"></div></div>
     <form class="row" id="f-freeze" style="flex-wrap:nowrap"><input class="input" id="fz-name" placeholder="Pudełko spoza przepisów" autocomplete="off" maxlength="200"><input class="input" id="fz-n" type="number" min="1" max="200" value="2" style="width:72px;flex:none" aria-label="Porcje"><button class="btn pri" type="submit">Dodaj</button></form>
     <div id="flist"></div>
   </section>
 
   <section class="view" id="v-plan" hidden>
-    <div class="vh"><div class="chips seg kseg" role="group" aria-label="Kuchnia"><button class="chip" data-act="go" data-k="przepisy">Przepisy</button><button class="chip" data-act="go" data-k="plan">Plan</button><button class="chip" data-act="go" data-k="zamrazarka">Zamrażarka</button></div><div><h1>Plan obiadów</h1><div class="sub" id="plsub">Co jemy w najbliższych dniach</div></div>
+    <div class="vh"><div><h1>Plan obiadów</h1><div class="sub" id="plsub">Co jemy w najbliższych dniach</div></div>
       <div class="row"><button class="btn sm" data-act="plan-fill">Uzupełnij z zamrażarki</button><button class="btn sm" data-act="plan-shop">Brakujące → lista</button></div></div>
     <div class="row pweek"><button class="btn sm ghost" data-act="plan-week" data-k="-1" aria-label="Poprzedni tydzień">‹</button><b id="plweek"></b><button class="btn sm ghost" data-act="plan-week" data-k="1" aria-label="Następny tydzień">›</button></div>
     <div id="pllist"></div>
@@ -732,6 +761,7 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
   <button class="tab" data-tab="kuchnia"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Kuchnia</button>
   <button class="tab" data-tab="wiecej"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Więcej</button>
 </div></nav>
+<div class="dock" id="dock" hidden></div>
 <button class="fab" id="fab" type="button" hidden aria-label="Dodaj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 

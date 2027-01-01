@@ -52,7 +52,7 @@ try {
   ok(await until(async () => (await A.page.locator('#sheet-in').textContent().catch(() => '')).includes('Witaj w Domowniku')), 'A: komunikat „Co nowego” po aktualizacji');
   await A.page.click('[data-act="news-go"][data-k="plan"]');
   ok(await until(() => A.page.locator('#v-plan').isVisible()), 'A: z komunikatu do planu obiadów');
-  await A.page.click('.view:not([hidden]) .kseg [data-k="przepisy"]');
+  await A.page.click('#dock .kseg [data-k="przepisy"]');
   await A.page.reload(); await A.page.locator('#app').waitFor(); await sleep(800);
   ok(await A.page.locator('#sheet').isHidden(), 'A: komunikat pokazany tylko raz');
   // użytkownik, który widział start Domownika: komunikat tylko z późniejszymi zmianami
@@ -174,7 +174,7 @@ try {
   await A.page.click('button.tab[data-tab="kuchnia"]');
   await A.page.click('#v-przepisy [data-act="ask"]');
   for (const q of ['burrito', 'tikka masala', 'leczo', 'bigos']) {
-    await A.page.fill('#ask-q', q); await A.page.click('#f-ask button[type="submit"]');
+    await A.page.fill('#ask-q', q); await A.page.click('[type="submit"][form="f-ask"]');
     await sleep(900);
   }
   ok(rowsOf('recipe_requests', keyA).length === 3, 'A: 3 prośby zapisane, 4. odrzucona przez limit');
@@ -240,7 +240,7 @@ try {
   await A.page.fill('#own-ing', '500 g piersi z kurczaka\n2 ząbki czosnku\n200 ml śmietanki 30%\nsól, pieprz\nszczypta miłości');
   ok(await until(async () => { const t = await A.page.locator('#own-prev').textContent(); return t.includes('Filet z piersi kurczaka') && t.includes('nie rozpoznano') && t.includes('4 z 5'); }), 'A: podgląd rozpoznanych składników');
   await A.page.fill('#own-steps', 'Pokrój kurczaka.\nDuś ze śmietanką.');
-  await A.page.click('#f-own [type="submit"]');
+  await A.page.click('[type="submit"][form="f-own"]');
   const own = () => rowsOf('hh_own_recipes', keyA)[0];
   ok(await until(() => !!own()) && own().ingredients.some(i => i.pid === 'kurczak_filet' && i.amt === 500 && i.unit === 'g') && own().orig.items.length === 5 && own().steps.length === 2 && own().base === 4, 'A: własny przepis zapisany w bazie (składniki, kroki, porcje)');
   ok(await until(async () => (await A.page.locator('#sheet-in').textContent()).includes('Wasz przepis') && (await A.page.locator('#sheet-in .ing').textContent()).includes('szczypta miłości')), 'A: własny przepis otwiera się z linijkami jak wpisano');
@@ -251,7 +251,7 @@ try {
   await A.page.click('#rlist .card[data-act="open"]');
   await A.page.click('[data-act="own-edit"]');
   await A.page.fill('#own-name', 'Kurczak babci Heli');
-  await A.page.click('#f-own [type="submit"]');
+  await A.page.click('[type="submit"][form="f-own"]');
   ok(await until(() => own()?.name === 'Kurczak babci Heli'), 'A: edycja własnego przepisu');
   await A.page.click('[data-act="ask-del"]'); await A.page.click('[data-act="del-recipe"]');
   ok(await until(() => !own()), 'A: usunięcie własnego przepisu');
@@ -303,6 +303,27 @@ try {
   await A.page.click('button.tab[data-tab="zadania"]');
   ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
 
+  { // obsługa jednym kciukiem: pole i zamykanie na dole, przeciągnięcie w dół i gest „wstecz” zamykają okno
+    const P = A.page, closed = () => P.locator('#sheet').isHidden(), open = async () => { await P.locator('#fab').click(); await P.locator('#manual').waitFor(); await sleep(300); };
+    const drag = (sel, dy) => P.evaluate(async ([sel, dy]) => {
+      const t = document.querySelector(sel), r = t.getBoundingClientRect(), x = r.left + 30, y = r.top + 12, ev = (type, yy) => { const o = new Touch({ identifier: 1, target: t, clientX: x, clientY: yy }); t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [o], changedTouches: [o] })); };
+      ev('touchstart', y); for (let i = 1; i <= 8; i++) { ev('touchmove', y + dy * i / 8); await new Promise(r => setTimeout(r, 25)); } ev('touchend', y + dy);
+    }, [sel, dy]);
+    await P.click('button.tab[data-tab="lista"]'); await open();
+    const H = P.viewportSize().height, y = async s => (await P.locator(s).boundingBox()).y;
+    ok(await y('#manual') > H * .8 && await y('#sheet [data-act="close"]') > H * .8 && await P.locator('#sheet [data-act="close"]').count() === 1, 'A: pole i zamykanie na dole okna');
+    await P.fill('#manual', 'ser'); await until(async () => await P.locator('#sugg .sg').count() > 1);
+    ok(await y('#sugg .sg >> nth=0') > await y('#sugg .sg >> nth=1'), 'A: najlepsza podpowiedź najbliżej pola');
+    await drag('#sheet .sheet-head', 30); await sleep(300); ok(!await closed(), 'A: lekkie przesunięcie nie zamyka okna');
+    await drag('#sheet .sheet-head', 200); ok(await until(closed), 'A: przeciągnięcie w dół zamyka okno');
+    await sleep(600); ok(await P.evaluate(() => !history.state?.sheet && location.hash === '#lista'), 'A: po zamknięciu historia wraca na miejsce');
+    await open(); await P.goBack(); ok(await until(closed) && await P.evaluate(() => location.hash === '#lista') && await P.locator('#v-lista').isVisible(), 'A: „wstecz” zamyka okno i zostaje na liście');
+    await open(); await P.click('#sheet [data-act="close"]'); await P.click('button.tab[data-tab="przepisy"],button.tab[data-tab="kuchnia"]'); await sleep(700);
+    ok(await P.evaluate(() => location.hash === '#przepisy'), 'A: szybka zmiana zakładki po zamknięciu okna zostaje');
+    await P.click('#dock [data-act="dock-find"]'); ok(await P.evaluate(() => document.activeElement?.id === 'q'), 'A: lupa przy menu otwiera wyszukiwanie przepisów');
+    await P.locator('.card[data-act="open"]').first().click(); ok(await y('#sheet [data-act="to-list"]') > H * .8, 'A: „Dodaj do listy” w przepisie na dole okna');
+    await P.click('#sheet [data-act="close"]'); await sleep(600);
+  }
   { // „Ostatnio na liście”: usunięta rzecz wraca jednym stuknięciem, a z podpowiedzi można ją usunąć
     const P = A.page, n = () => rowsOf('list_items', keyA).filter(r => r.name === 'Lampion testowy').length, chip = P.locator('#llist .rchip', { hasText: 'Lampion testowy' });
     await P.click('button.tab[data-tab="lista"]'); await P.locator('[data-act="list-quick"]:visible').first().click(); await P.fill('#manual', 'Lampion testowy'); await P.press('#manual', 'Enter'); await until(() => n() === 1);
@@ -366,7 +387,7 @@ try {
   ok(await A.page.locator('#tlist [data-act="task-quick"]').count() > 0, 'A: na końcu listy jest „+ Dodaj zadanie”');
   await A.page.click('[data-act="tlist-edit"]');
   await A.page.fill('#tle-name', 'Paczki');
-  await A.page.click('#f-tlistedit button[type="submit"]');
+  await A.page.click('[type="submit"][form="f-tlistedit"]');
   ok(await until(() => zam()?.name === 'Paczki'), 'A: zmiana nazwy listy');
   await A.page.click('#t-back');
 
@@ -394,13 +415,13 @@ try {
   ok(await until(async () => (await A.page.locator('#it-q').inputValue()) === `${Math.round(cebQ * 1000)} g`), 'A: edycja pozycji pokazuje obecną ilość');
   await A.page.fill('#it-q', '1,5 kg');
   ok(await until(async () => (await A.page.locator('#it-hint').textContent()).includes('Kupisz')), 'A: podpowiedź przy zmianie ilości');
-  await A.page.click('#f-item [type="submit"]');
+  await A.page.click('[type="submit"][form="f-item"]');
   ok(await until(() => Math.abs(rowsOf('list_items', keyA).filter(x => x.product_id === 'cebula' && !x.done).reduce((t, x) => t + +x.qty, 0) - 1.5) < 1e-6), 'A: ilość pozycji zmieniona bez usuwania (razem 1,5 kg)');
   const smQ = () => rowsOf('list_items', keyA).filter(x => x.product_id === 'smietanka30' && !x.done).reduce((t, x) => t + +x.qty, 0), sm0 = smQ();
   await A.page.locator('#llist [data-act="item-edit"][data-pid="smietanka30"]').first().click();
   await A.page.click('[data-act="it-step"][data-k="1"]');
   ok(await until(async () => (await A.page.locator('#it-hint').textContent()).includes(`${Math.round((sm0 + 0.33) / 0.33)} × 330 ml`)), 'A: przycisk + w edycji dodaje opakowanie');
-  await A.page.click('#f-item [type="submit"]');
+  await A.page.click('[type="submit"][form="f-item"]');
   ok(await until(() => Math.abs(smQ() - sm0 - 0.33) < 1e-6), 'A: śmietanka zwiększona o opakowanie');
   { // „Zła cena”: promocja z gazetki wyłączona z karty ceny i przywrócona
     const pr = M.shared.prices.find(x => x.store === 'b' && x.promo != null), money = v => v.toLocaleString('pl-PL', { minimumFractionDigits: 2 });
@@ -417,7 +438,7 @@ try {
   }
   await A.page.locator('#llist [data-act="item-edit-m"]', { hasText: 'Ręczniki z bambusa' }).click();
   await A.page.fill('#it-name', 'Ręczniki papierowe z bambusa');
-  await A.page.click('#f-item-m [type="submit"]');
+  await A.page.click('[type="submit"][form="f-item-m"]');
   ok(await until(() => rowsOf('list_items', keyA).some(x => x.name === 'Ręczniki papierowe z bambusa')), 'A: zmiana nazwy pozycji wpisanej tekstem');
   await A.page.locator('.item', { hasText: 'Ręczniki papierowe z bambusa' }).locator('[data-act="tick-m"]').click();
   for (const sel of ['[data-act="tick"][data-pid="cebula"]', '[data-act="tick"][data-pid="smietanka30"]']) if (await A.page.locator(sel).count()) await A.page.locator(sel).first().click();
@@ -449,7 +470,7 @@ try {
 
   /* 11d. Plan obiadów: przepis na dziś, składniki na listę, zjedzone */
   await A.page.click('button.tab[data-tab="kuchnia"]');
-  await A.page.click('.view:not([hidden]) .kseg [data-k="plan"]');
+  await A.page.click('#dock .kseg [data-k="plan"]');
   await A.page.locator('.pday.today [data-act="meal-add"]').click();
   await A.page.click('[data-act="meal-tab"][data-k="r"]');
   await A.page.fill('#ml-q', 'gulasz');
@@ -479,7 +500,7 @@ try {
   await A.page.locator('.note', { hasText: 'Wi‑Fi' }).locator('[data-act="note-edit"]').click();
   await A.page.fill('#nt-body', 'Sieć: Dom\nHasło: test-123');
   await A.page.check('#nt-pin');
-  await A.page.click('#f-note button[type="submit"]');
+  await A.page.click('[type="submit"][form="f-note"]');
   ok(await until(() => rowsOf('hh_board', keyA).find(n => n.title === 'Wi‑Fi')?.pinned === true), 'A: karteczka przypięta');
   await A.page.click('button.tab[data-tab="dzis"]');
   ok(await until(async () => (await A.page.locator('#dlist').textContent()).includes('test-123')), 'A: przypięta karteczka na ekranie Dziś');
@@ -527,7 +548,7 @@ try {
   await A.page.click('[data-act="feedback"]');
   await A.page.click('[data-act="fb-kind"][data-k="pomysl"]');
   await A.page.fill('#fb-body', 'Przydałby się <b>tryb</b> ciemny w kalendarzu');
-  await A.page.click('#f-fb button[type="submit"]');
+  await A.page.click('[type="submit"][form="f-fb"]');
   ok(await until(() => M.rows.feedback.length === 1 && M.rows.feedback[0].kind === 'pomysl' && M.rows.feedback[0].diag?.wersja), 'A: zgłoszenie wysłane z informacjami technicznymi');
   await A.page.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
   ok(!(await A.page.locator('[data-act="fbadmin"]').count()), 'A: bez roli autora nie widzi panelu zgłoszeń');
