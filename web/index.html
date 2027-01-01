@@ -134,7 +134,7 @@ textarea.input{resize:vertical;min-height:70px}
 .stepper .n button{border:0;background:none;width:42px;height:42px;font-size:20px;font-weight:600}
 .stepper input{width:48px;border:0;background:none;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:18px;padding:0}
 .ing{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ing li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ing li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
 .ing li:last-child{border-bottom:0}
 .ing .q{font-family:var(--f-mono);font-size:13.5px;white-space:nowrap;font-weight:500;text-align:right}
 .ing .nm{min-width:0}
@@ -196,7 +196,7 @@ ol.steps li::marker{font-family:var(--f-mono);font-weight:700;color:var(--accent
 .pc.promo{background:color-mix(in srgb,var(--promo) 13%,transparent);color:var(--promo);font-weight:700}
 .pc.none{color:var(--muted)}
 .pc small{display:block;font-size:9.5px;font-family:var(--f-body);font-weight:700}
-.offer{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 14px;border-top:1px solid var(--line);align-items:baseline}
+.offer{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 14px;border-top:1px solid var(--line);align-items:center}
 .grp-h + .offer{border-top:0}
 .offer .nm{min-width:0}
 .offer .nm small{display:block;color:var(--muted);font-size:12px}
@@ -502,9 +502,9 @@ body.fab-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 .task.tint .now{color:var(--soft-ink)}
 .mem button.face{cursor:pointer;padding:0;position:relative}
 .mem button.face::after{content:"";position:absolute;inset:-6px}
-.sw{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:6px;justify-content:space-between}
-.sw button{aspect-ratio:1;border:0;border-radius:50%;color:#fff;font-weight:800;padding:0}
-.sw button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.pcols{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:6px;justify-content:space-between}
+.pcols button{aspect-ratio:1;border:0;border-radius:50%;color:#fff;font-weight:800;padding:0}
+.pcols button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 .task .late{color:#C2410C;font-weight:700}
 .task .now{color:var(--accent);font-weight:700}
 .grp-h .cnt{font-size:12.5px;color:var(--muted);font-weight:600}
@@ -578,6 +578,39 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
 .rsel span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .rsel select{min-height:44px;padding-block:8px}
 .sc-row{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+/* ===== paleta „Domowy”: ciepłe tło, granatowy nagłówek, niebieska nawigacja, koralowe działania ===== */
+:root[data-pal="domowy"]{--bg:#F4EFE6;--surface:#FFFFFF;--sunk:#E9E1D3;--ink:#1D2033;--muted:#5F6070;--line:#E2D9C9;
+  --hero:#323E9E;--hero-2:#4450B4;--hero-3:#5A66C8;--hero-muted:#D3D8FA;--shadow:0 1px 2px rgba(60,45,20,.08),0 4px 14px rgba(60,45,20,.07)}
+:root[data-pal="domowy"][data-theme="dark"]{--bg:#131318;--surface:#1F2028;--sunk:#2A2B35;--ink:#F1F0F5;--muted:#AEAEBD;--line:#363743;
+  --hero:#232954;--hero-2:#333A6E;--hero-3:#434B87;--hero-muted:#BFC6F0;--shadow:none}
+:root[data-pal="domowy"] .vh{background:linear-gradient(180deg,var(--hero),color-mix(in srgb,var(--hero) 82%,#000))}
+:root[data-pal="domowy"] .grp,:root[data-pal="domowy"] .card,:root[data-pal="domowy"] .dcard,:root[data-pal="domowy"] .mbox{border:1px solid var(--line)}
+:root[data-pal="domowy"] .dcard .grp{border:0}
+:root[data-pal="domowy"] .tabs{border:1px solid var(--line)}
+:root[data-pal="domowy"] .ck:not(.on){border-color:color-mix(in srgb,var(--muted) 55%,var(--surface))}
+:root[data-pal="domowy"] .task .late{color:#B4232C}
+:root[data-pal="domowy"][data-theme="dark"] .task .late{color:#FF9A9F}
+/* obrazki w kółkach */
+.em{flex:none;width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;font-size:19px;line-height:1;background:color-mix(in srgb,var(--kc) 20%,var(--surface));font-weight:400;letter-spacing:0;text-decoration:none}
+:root[data-theme="dark"] .em{background:color-mix(in srgb,var(--kc) 34%,var(--surface))}
+.em.lg{width:46px;height:46px;font-size:25px}
+.item.wi{grid-template-columns:28px 36px minmax(0,1fr) auto}
+#tlist{display:flex;flex-direction:column;gap:12px}
+.offer.wi{grid-template-columns:36px minmax(0,1fr) auto}
+.stk.wi{grid-template-columns:36px minmax(0,1fr) auto}
+.meal.wi{grid-template-columns:28px 36px minmax(0,1fr) auto}
+.item.done .em,.meal.done .em{opacity:.5}
+.grp-h h3:has(.em),.fz h3:has(.em){display:flex;align-items:center;gap:10px}
+.grp-h:has(.em){align-items:center}
+.grp-h .em{width:30px;height:30px;font-size:16px}
+.task .em{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 35%,transparent)}
+.tlcard:has(.em){display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;align-content:center;align-items:center}.tlcard .em{grid-row:1/3}
+.dcard h3:has(.em){justify-content:flex-start;gap:10px}
+.dcard h3 .btn{margin-left:auto;flex:none}
+.dcard .row-i.wi{justify-content:flex-start}.dcard .row-i.wi > b{margin-left:auto;white-space:nowrap}
+.rcard .rt{display:flex;align-items:center;gap:12px;padding-right:34px}
+.mitem .ic.kc{background:var(--kc);color:#fff}
+:root[data-theme="dark"] .mitem .ic.kc{background:color-mix(in srgb,var(--kc) 80%,#000)}
 </style>
 </head>
 <body>
@@ -670,7 +703,7 @@ ol.steps b{color:var(--ink);font-size:15px}ol.steps span{font-size:13px}
   </section>
 
   <section class="view" id="v-ceny" hidden>
-    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Ceny i promocje</h1><div class="sub">Z gazetek Biedronki, Lidla i Kauflandu</div></div><div id="pstores"></div></div>
+    <div class="vh"><button class="back" data-act="go" data-k="wiecej">‹ Więcej</button><div><h1>Ceny i promocje</h1><div class="sub">Z gazetek i sklepów, codziennie</div></div><div id="pstores"></div></div>
     <div class="chips"><button class="chip" data-act="pmode" data-k="offers" id="pm-offers">Promocje z gazetek</button><button class="chip" data-act="pmode" data-k="table" id="pm-table">Ceny produktów</button></div>
     <input class="input" id="pq" type="search" placeholder="Szukaj produktu" autocomplete="off">
     <div id="plist"></div>

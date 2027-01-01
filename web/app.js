@@ -3,6 +3,7 @@ import { createClient } from './vendor/supabase/supabase.mjs';
 import * as L from './logic.js';
 import * as RC from './receipt.js';
 import * as D from './dane.js';
+import { productPic, taskPic, recipePic, CATS as PIC_CATS } from './obrazki.js';
 
 const CFG = window.APP_CONFIG || {};
 const STORES = L.STORES, SK = L.SK, SN = L.SN, MAIN_STORES = ['b', 'l', 'k'];
@@ -406,10 +407,10 @@ function renderRecipes() {
   const card = r => {
     const best = SK.filter(s => !r.c.miss[s]).sort((a, b) => r.c.tot[a] - r.c.tot[b])[0];
     const nPromo = new Set(r.c.promos.map(x => x.pid)).size, liked = r.re.like.includes(ui.member);
-    return `<div class="card" role="button" tabindex="0" data-act="open" data-id="${esc(r.id)}">
+    return `<div class="card rcard" role="button" tabindex="0" data-act="open" data-id="${esc(r.id)}">
       <span class="tape">${esc(recipeLabel(r))} · ${r.freezer === false ? 'na bieżąco' : `mroź do ${r.freeze_months || 3} mies.`}</span>
       ${r.own ? '' : `<button class="heart ${liked ? 'on' : ''}" data-act="like" data-id="${esc(r.id)}" aria-label="Ulubione">${liked ? HEART : HEART_O}</button>`}
-      <h3 style="padding-right:30px">${esc(r.name)}</h3>
+      <div class="rt">${pic(recipePic(r.name, r.category, r.own ? null : mealOf(r)), 'lg')}<h3>${esc(r.name)}</h3></div>
       <div class="meta">${r.own ? '<span class="pill muted">Wasz przepis</span>' : ''}${r.isNew ? '<span class="pill new">Nowe</span>' : ''}${nPromo ? `<span class="pill promo">${nPromo} w promocji</span>` : ''}${r.re.want.length ? `<span class="pill want">Zróbmy to ${faces(r.re.want)}</span>` : ''}${r.re.like.length ? `<span class="pill muted">♥ ${faces(r.re.like)}</span>` : ''}<span>${r.minutes || '?'} min · z: ${esc(r.sides || 'dowolne dodatki')}</span></div>
       <div class="price-line"><span class="sub">${mealOf(r) === 'deser' ? 'kawałek' : 'porcja'} od</span><span><b class="num">${zl(r.c.mix / 2)}</b>${best ? ` <span class="sub">· najtaniej <span class="store ${best}">${SN[best]}</span></span>` : ''}</span></div>
     </div>`;
@@ -521,7 +522,8 @@ const IC = {
   pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 };
-const icon = k => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
+const MCOL = { zapasy: '#C77700', tablica: '#D0508F', wydatki: '#1F7A55', ceny: '#D84A2B', '@push': '#C23B4E', '@whoami': '#2F6BD8', '@look': '#7448D6', '@news': '#B8860B', '@reicon': '#5B6275', '@feedback': '#0F766E', '@fbadmin': '#0F766E', '@share-app': '#2F6BD8' };
+const icon = (k, c) => `<span class="ic${c ? ' kc' : ''}"${c ? ` style="--kc:${c}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
 function weekDeals(n) { // największe obniżki: najpierw produkty z listy zakupów, potem reszta
   const onList = new Set(S.list_items.filter(i => !i.done && i.product_id).map(i => i.product_id)), inStock = new Set(stock().map(s => s.product_id).filter(Boolean)), out = [];
   for (const p of Object.values(S.products)) { if (p.pantry) continue;
@@ -535,7 +537,7 @@ const openItems = () => { const { rows, manual } = L.aggList(); return rows.filt
 function shopCard() {
   const b = L.shopNotice(); if (!b || (b.n === 1 && b.open)) return '';
   const n = openItems();
-  return `<div class="dcard shopoff"><h3>${esc(b.title)} <button class="btn sm" data-act="${n ? 'go' : 'list-quick'}" data-k="lista">${n ? 'Lista' : 'Dopisz'}</button></h3><div class="sub">${esc(b.text)}${b.open ? ` ${n ? `Do kupienia: ${nOpen(n, 'pozycja', 'pozycje', 'pozycji')}.` : 'Lista zakupów jest pusta.'}` : ' Małe sklepy i stacje mogą być otwarte.'}</div></div>`;
+  return `<div class="dcard shopoff"><h3>${pic(['🔒', '#2F6BD8'])}${esc(b.title)} <button class="btn sm" data-act="${n ? 'go' : 'list-quick'}" data-k="lista">${n ? 'Lista' : 'Dopisz'}</button></h3><div class="sub">${esc(b.text)}${b.open ? ` ${n ? `Do kupienia: ${nOpen(n, 'pozycja', 'pozycje', 'pozycji')}.` : 'Lista zakupów jest pusta.'}` : ' Małe sklepy i stacje mogą być otwarte.'}</div></div>`;
 }
 function shopLine() { const b = L.shopNotice(); return b ? `<div class="banner shopoff-l"><b>${esc(b.title)}.</b> ${esc(b.text)}</div>` : ''; }
 function renderToday() {
@@ -546,33 +548,33 @@ function renderToday() {
   // zadania na dziś (moje i wspólne, z zaległymi)
   const t0 = today(), dueNow = (S.hh_tasks || []).filter(t => taskOpen(t) && t.due && t.due <= t0 && myTask(t)).sort((a, b) => String(a.due).localeCompare(b.due));
   const openN = (S.hh_tasks || []).filter(taskOpen).length;
-  if (dueNow.length || openN) out += `<div class="dcard"><h3>Twoje zadania na dziś <button class="btn sm" data-act="go" data-k="zadania">Wszystkie</button></h3>${dueNow.length ? `<div class="grp" style="box-shadow:none;margin:0 -16px">${dueNow.slice(0, 6).map(taskRow).join('')}</div>${dueNow.length > 6 ? `<div class="sub">i ${dueNow.length - 6} więcej</div>` : ''}` : '<div class="sub">Na dziś nic. Odpocznij.</div>'}</div>`;
-  else out += `<div class="dcard"><h3>Obowiązki domowe <button class="btn sm" data-act="go" data-k="zadania">Zacznij</button></h3><div class="sub">Podziel obowiązki między domowników: sprzątanie, rachunki, rośliny. Gotowe listy dodasz jednym stuknięciem.</div></div>`;
+  if (dueNow.length || openN) out += `<div class="dcard"><h3>${pic(['✅', '#2F6BD8'])}Twoje zadania na dziś <button class="btn sm" data-act="go" data-k="zadania">Wszystkie</button></h3>${dueNow.length ? `<div class="grp" style="box-shadow:none;margin:0 -16px">${dueNow.slice(0, 6).map(taskRow).join('')}</div>${dueNow.length > 6 ? `<div class="sub">i ${dueNow.length - 6} więcej</div>` : ''}` : '<div class="sub">Na dziś nic. Odpocznij.</div>'}</div>`;
+  else out += `<div class="dcard"><h3>${pic(['🧹', '#2F6BD8'])}Obowiązki domowe <button class="btn sm" data-act="go" data-k="zadania">Zacznij</button></h3><div class="sub">Podziel obowiązki między domowników: sprzątanie, rachunki, rośliny. Gotowe listy dodasz jednym stuknięciem.</div></div>`;
   // obiad na dziś: z planu albo podpowiedź z zamrażarki
   const todayMeals = meals().filter(m => m.day === t0);
-  if (todayMeals.length) out += `<div class="dcard"><h3>Dziś na obiad <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div>${todayMeals.map(mealRow).join('')}</div></div>`;
+  if (todayMeals.length) out += `<div class="dcard"><h3>${pic(['🍽️', '#3F9B46'])}Dziś na obiad <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div>${todayMeals.map(mealRow).join('')}</div></div>`;
   else if (S.freezer.length) { const f = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''))[0];
-    out += `<div class="dcard"><h3>Co dziś na obiad? <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div class="row-i"><span>${esc(f.name)}<small>najstarsze w zamrażarce · ${f.portions} porcji</small></span><button class="btn sm pri" data-act="meal-quick" data-id="${esc(f.id)}">Dziś to</button></div></div>`; }
+    out += `<div class="dcard"><h3>${pic(['🍽️', '#3F9B46'])}Co dziś na obiad? <button class="btn sm" data-act="go" data-k="plan">Plan</button></h3><div class="row-i"><span>${esc(f.name)}<small>najstarsze w zamrażarce · ${f.portions} porcji</small></span><button class="btn sm pri" data-act="meal-quick" data-id="${esc(f.id)}">Dziś to</button></div></div>`; }
   // zapasy, które się kończą
   const low = stock().filter(s => s.low);
-  if (low.length) out += `<div class="dcard"><h3>Kończy się w domu <button class="btn sm" data-act="go" data-k="zapasy">Zapasy</button></h3><div class="sub">${low.slice(0, 8).map(s => esc(s.name)).join(', ')}${low.length > 8 ? ` i ${low.length - 8} więcej` : ''}${low.every(onListOpen) ? ' · wszystko na liście zakupów' : ''}</div></div>`;
+  if (low.length) out += `<div class="dcard"><h3>${pic(['📦', '#E0A100'])}Kończy się w domu <button class="btn sm" data-act="go" data-k="zapasy">Zapasy</button></h3><div class="sub">${low.slice(0, 8).map(s => esc(s.name)).join(', ')}${low.length > 8 ? ` i ${low.length - 8} więcej` : ''}${low.every(onListOpen) ? ' · wszystko na liście zakupów' : ''}</div></div>`;
   // zakupy
   const { rows, manual } = L.aggList(), left = rows.filter(g => !g.done).length + manual.filter(m => !m.done).length;
   let shop = '';
   if (left) { const { chosen } = L.pickPlan(L.plans(rows), ui.trip, ui.plan);
     shop = `<div class="row-i"><span>${left} ${left === 1 ? 'rzecz' : left < 5 ? 'rzeczy' : 'rzeczy'} do kupienia</span><b>${chosen.total ? zl(chosen.total) : ''}</b></div><div class="sub">${chosen.st.map(s => SN[s]).join(' + ')}${chosen.missing ? ` · ${chosen.missing} bez ceny` : ''}</div>`; }
   else shop = '<div class="sub">Lista jest pusta. Dopisz coś, a policzę, gdzie wyjdzie najtaniej.</div>';
-  out += `<div class="dcard"><h3>Zakupy <button class="btn sm" data-act="go" data-k="lista">Otwórz</button></h3>${shop}</div>`;
+  out += `<div class="dcard"><h3>${pic(['🛒', '#E08A1E'])}Zakupy <button class="btn sm" data-act="go" data-k="lista">Otwórz</button></h3>${shop}</div>`;
   // zamrażarka
   const fs = [...S.freezer].sort((a, b) => (a.frozen_on || '').localeCompare(b.frozen_on || ''));
   if (fs.length) {
     const lim = f => (S.recipes[f.recipe_id]?.freeze_months || 3) * 30, soon = fs.filter(f => daysSince(f.frozen_on) > lim(f) - 14);
     const totalP = fs.reduce((t, f) => t + (f.portions || 0), 0);
-    out += `<div class="dcard"><h3>Zamrażarka <button class="btn sm" data-act="go" data-k="zamrazarka">Otwórz</button></h3><div class="sub">${num(totalP / 2, 0)} ${(n => n === 1 ? 'posiłek' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'posiłki' : 'posiłków')(Math.round(totalP / 2))} dla 2 osób w ${fs.length} pudełkach</div>${(soon.length ? soon : fs.slice(0, 2)).slice(0, 3).map(f => `<div class="row-i"><span>${esc(f.name)}<small>${soon.includes(f) ? 'zjedz wkrótce' : 'najstarsze'} · ${f.portions} porcji</small></span></div>`).join('')}</div>`;
+    out += `<div class="dcard"><h3>${pic(['❄️', '#2F9BD8'])}Zamrażarka <button class="btn sm" data-act="go" data-k="zamrazarka">Otwórz</button></h3><div class="sub">${num(totalP / 2, 0)} ${(n => n === 1 ? 'posiłek' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'posiłki' : 'posiłków')(Math.round(totalP / 2))} dla 2 osób w ${fs.length} pudełkach</div>${(soon.length ? soon : fs.slice(0, 2)).slice(0, 3).map(f => `<div class="row-i"><span>${esc(f.name)}<small>${soon.includes(f) ? 'zjedz wkrótce' : 'najstarsze'} · ${f.portions} porcji</small></span></div>`).join('')}</div>`;
   }
   // promocje
   const deals = weekDeals(4);
-  if (deals.length) out += `<div class="dcard"><h3>Promocje tygodnia <button class="btn sm" data-act="go" data-k="ceny">Wszystkie</button></h3>${deals.map(x => `<div class="row-i"><span>${esc(x.p.name)}<small><span class="store ${x.s}">${SN[x.s]}</span>${x.pr.until ? ' · do ' + dPL(x.pr.until) : ''}${x.list ? ' · masz na liście' : x.stock ? ' · z Waszych zapasów' : ''}</small></span><b>−${Math.round(x.off * 100)}% <span class="sub">${zl(x.pr.p)}</span></b></div>`).join('')}</div>`;
+  if (deals.length) out += `<div class="dcard"><h3>${pic(['🏷️', '#D84A2B'])}Promocje tygodnia <button class="btn sm" data-act="go" data-k="ceny">Wszystkie</button></h3>${deals.map(x => `<div class="row-i wi">${itemPic(x.p.name, x.p)}<span>${esc(x.p.name)}<small><span class="store ${x.s}">${SN[x.s]}</span>${x.pr.until ? ' · do ' + dPL(x.pr.until) : ''}${x.list ? ' · masz na liście' : x.stock ? ' · z Waszych zapasów' : ''}</small></span><b>−${Math.round(x.off * 100)}% <span class="sub">${zl(x.pr.p)}</span></b></div>`).join('')}</div>`;
   // karteczki przypięte do ekranu Dziś
   out += board().filter(n => n.pinned).map(noteCard).join('');
   $('#dlist').innerHTML = out;
@@ -583,7 +585,7 @@ function renderMore() {
     ['zapasy', 'box', 'Zapasy domowe', (() => { const n = stock().length, l = stock().filter(s => s.low).length; return n ? `${n} ${n === 1 ? 'rzecz' : 'rzeczy'}${l ? ' · ' + l + ' kończy się' : ''}` : 'Co zawsze ma być w domu'; })()],
     ['tablica', 'pin', 'Tablica domu', board().length ? `${board().length} ${board().length === 1 ? 'karteczka' : board().length < 5 ? 'karteczki' : 'karteczek'}` : 'Wi‑Fi, telefony, liczniki'],
     ['wydatki', 'receipt', 'Wydatki i paragony', 'Skanowanie paragonów, wydatki w miesiącu'],
-    ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek Biedronki, Lidla i Kauflandu'],
+    ['ceny', 'tag', 'Ceny i promocje', 'Oferty z gazetek i Wasze ceny'],
     ['@push', 'bell', 'Powiadomienia', lsGet(pushKey(), null) ? 'Włączone na tym telefonie' : 'Zadania na dziś i obiad, raz dziennie'],
     ['@whoami', 'home', 'Dom i domownicy', `${house?.name || 'Twój dom'} · zaproszenia, lista domowników`],
     ['@look', 'palette', 'Wygląd', 'Motyw i kolory'],
@@ -595,7 +597,7 @@ function renderMore() {
   ];
   // trzy grupy zamiast jednej długiej kolumny: to, z czego korzysta się co tydzień, osobno od ustawień i pomocy
   const G = [['Dom', ['zapasy', 'tablica', 'wydatki', 'ceny']], ['Ustawienia', ['@whoami', '@push', '@look', '@reicon']], ['Pomoc', ['@news', '@feedback', '@fbadmin', '@share-app']]];
-  const row = ([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic)}<span><b>${t}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+  const row = ([k, ic, t, sub]) => `<button class="mitem" ${k[0] === '@' ? `data-act="${k.slice(1)}"` : `data-act="go" data-k="${k}"`}>${icon(ic, MCOL[k])}<span><b>${t}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
   $('#mlist').innerHTML = G.map(([g, ks]) => { const xs = ks.map(k => items.find(x => x[0] === k)).filter(Boolean); return xs.length ? `<section class="mgrp" aria-label="${g}"><h4>${g}</h4><div class="mbox">${xs.map(row).join('')}</div></section>` : ''; }).join('');
 }
 /* ---------- ZADANIA DOMOWE ---------- */
@@ -629,7 +631,7 @@ function taskRow(t) {
   if (list && ui.tlist !== list.id) bits.push(esc(list.name));
   const done = !!t.done_at && !t.repeat;
   const tint = who && !done ? personColor(who) : null; // odcień osoby; wspólne i zrobione zostają neutralne
-  return `<div class="task ${done ? 'done' : ''}${tint ? ' tint' : ''}"${tint ? ` style="--pc:${tint}"` : ''}><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button><span></span></div>`;
+  return `<div class="task ${done ? 'done' : ''}${tint ? ' tint' : ''}"${tint ? ` style="--pc:${tint}"` : ''}><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button>${pic([taskPic(t.title, list?.name), tint || '#8A8F9C'])}</div>`;
 }
 function renderTasks() {
   const lists = [...(S.hh_task_lists || [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pl'));
@@ -650,7 +652,7 @@ function renderTasks() {
     $('#tsub').textContent = `${nOpen(open.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · ${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}` : ''}`;
     $('#tlists').innerHTML = '';
   } else {
-    const card = (k, name, xs) => { const lateN = xs.filter(t => t.due && t.due < t0).length; return `<button class="tlcard" data-act="tlist" data-k="${esc(k)}"><b>${esc(name)}</b><small>${nOpen(xs.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · <span class="late">${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}</span>` : ''}</small></button>`; };
+    const card = (k, name, xs) => { const lateN = xs.filter(t => t.due && t.due < t0).length; return `<button class="tlcard" data-act="tlist" data-k="${esc(k)}">${pic([k === '__none' ? '📌' : taskPic(name), '#2F6BD8'])}<b>${esc(name)}</b><small>${nOpen(xs.length, 'otwarte', 'otwarte', 'otwartych')}${lateN ? ` · <span class="late">${nOpen(lateN, 'zaległe', 'zaległe', 'zaległych')}</span>` : ''}</small></button>`; };
     $('#tlists').innerHTML = lists.length ? `<div class="tlcards">${lists.map(l => card(l.id, l.name, all.filter(t => t.list_id === l.id))).join('')}${all.some(t => !t.list_id) ? card('__none', 'Bez listy', all.filter(t => !t.list_id)) : ''}<button class="tlcard add" data-act="tlist-new"><b>+ Lista</b><small>nowa albo gotowa</small></button></div>` : `<button class="chip soft" data-act="tlist-new">+ Lista</button>`;
   }
   const box = $('#tlist');
@@ -793,6 +795,9 @@ function renderBadge() {
   const b = $('#lbadge'); b.hidden = !left; b.textContent = left;
 }
 /* lista wg kategorii (kolejność jak w sklepie): pozycje z ceną pokazują sklep z wybranego planu, dopisane ręcznie – kategorię z paragonów albo z nazwy */
+// kolorowe kółko z obrazkiem: od razu widać, co to za rzecz (sam obrazek jest ozdobą, więc czytnik ekranu go pomija)
+const pic = ([e, c], cls = '') => `<span class="em${cls ? ' ' + cls : ''}" style="--kc:${c}" aria-hidden="true">${e}</span>`;
+const itemPic = (name, p) => pic(productPic(name, catOfItem(name, p)));
 const LIST_CATS = ['Warzywa i owoce', 'Pieczywo', 'Mięso i ryby', 'Nabiał', 'Mrożonki', 'Spiżarnia', 'Napoje', 'Słodycze i przekąski', 'Alkohol', 'Chemia i higiena', 'Dziecko i zwierzęta', 'Dom', 'Inne'];
 const catOfItem = (name, p) => p ? RC.categoryOf(name, p) : (receiptDict().get(fold(name))?.category || RC.categoryOf(name));
 // promocja od kilku sztuk, a na liście jest mniej: podpowiedź, ile wziąć
@@ -805,10 +810,10 @@ function listByCategory(rows, manual, chosen) {
   for (const c of LIST_CATS) {
     const xs = groups[c]; if (!xs) continue;
     xs.sort((a, b) => String(a.g?.p.name || a.m.name).localeCompare(String(b.g?.p.name || b.m.name), 'pl'));
-    h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="sub">${xs.filter(x => !(x.g || x.m).done).length} do kupienia</span></div>${xs.map(({ g, m }) => {
-      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
+    h += `<div class="grp"><div class="grp-h"><h3>${pic(PIC_CATS[c] || PIC_CATS.Inne)}${esc(c)}</h3><span class="sub">${xs.filter(x => !(x.g || x.m).done).length} do kupienia</span></div>${xs.map(({ g, m }) => {
+      if (m) { const r = receiptDict().get(fold(m.name)); return `<div class="item wi ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button>${itemPic(m.name || S.products[m.product_id]?.name || '', null)}<div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b><small>${r ? `ostatnio ${zl(r.price)} · <span class="store ${esc(r.store)}">${esc(r.storeName)}</span>` : 'bez ceny'}${m.member && m.member !== ui.member ? ' · ' + esc(m.member) : ''}</small></div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`; }
       const a = chosen.assign[g.pid], pr = a ? L.priceAt(g.p, a.s, g.q) : null;
-      return `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}${needHtml(g.p, pr)}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+      return `<div class="item wi ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button>${itemPic(g.p.name, g.p)}<div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${a ? ` · <span class="store ${a.s}">${SN[a.s]}</span>` : ' · bez ceny'}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja</span>` : ''}${needHtml(g.p, pr)}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
   }
   return h;
@@ -857,13 +862,13 @@ function renderList() {
       const sub = gs.filter(g => !g.done).reduce((t, g) => t + (chosen.assign[g.pid]?.c || 0), 0);
       h += `<div class="grp"><div class="grp-h"><h3 class="${s !== 'none' ? 'store ' + s : ''}">${s === 'none' ? 'Bez ceny' : SN[s]}</h3>${s !== 'none' ? `<span class="num" style="font-family:var(--f-mono)">${zs(sub)} zł</span>` : ''}</div>${gs.map(g => {
         const a = chosen.assign[g.pid], pr = a ? L.priceAt(g.p, a.s, g.q) : null;
-        return `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${needHtml(g.p, pr)}${pr?.note && !pr.need ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
+        return `<div class="item wi ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Kupione">${g.done ? CHECK : ''}</button>${itemPic(g.p.name, g.p)}<div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${buyText(g.p, g.q)}${pr?.promo ? ` · <span style="color:var(--promo);font-weight:700">promocja${pr.until ? ' do ' + dPL(pr.until) : ''}</span>` : ''}${needHtml(g.p, pr)}${pr?.note && !pr.need ? ' · ' + esc(pr.note) : ''}</small><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr">${a ? `<span>${zs(a.c)}</span>` : ''}${g.docs.some(x => !x.recipe_id) ? `<span class="own"><button class="round sm" data-act="own-dec" data-pid="${esc(g.pid)}" aria-label="Mniej: ${esc(g.p.name)}">−</button><button class="round sm" data-act="own-inc" data-pid="${esc(g.pid)}" aria-label="Więcej: ${esc(g.p.name)}">+</button></span>` : ''}</div></div>`;
       }).join('')}</div>`;
     }
   }
   if (!rows.length && manual.length) { h += viewChips(); if (ui.listView === 'kat') { h += listByCategory([], manual, { assign: {} }); manual.length = 0; } }
-  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>Inne</h3></div>${manual.map(m => `<div class="item ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button><div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
-  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button><div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
+  if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>${pic(PIC_CATS.Inne)}Inne</h3></div>${manual.map(m => `<div class="item wi ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button>${itemPic(m.name || S.products[m.product_id]?.name || '', null)}<div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
+  if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>${pic(['🔎', '#6B7A8F'])}Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item wi ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button>${itemPic(g.p.name, g.p)}<div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
   if (!rows.length && !pantry.length && !manual0) h += '<div class="empty allok"><h3>Wszystko kupione</h3><div>Lista jest pusta. Dopisz coś, gdy znowu czegoś zabraknie.</div></div>';
   box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>' + boughtHtml(bought);
 }
@@ -907,7 +912,7 @@ function renderFreezer() {
   const total = fs.reduce((t, f) => t + (f.portions || 0), 0);
   box.innerHTML = `<div class="sub">Najstarsze na górze · razem ${total} porcji</div>` + fs.map(f => {
     const age = daysSince(f.frozen_on), lim = (S.recipes[f.recipe_id]?.freeze_months || 3) * 30, old = age > lim;
-    return `<div class="fz"><span class="tape">${dPL(f.frozen_on)} · ${age} dni${old ? ' · zjedz szybko' : ''}</span><div><h3>${esc(f.name)}</h3><div class="sub ${old ? 'old' : ''}">${old ? 'Przekroczony zalecany czas mrożenia' : (lim - age < 7 ? 'Zjedz w tym tygodniu' : 'Dobre jeszcze ok. ' + Math.round((lim - age) / 7) + ' tyg.')}</div></div>
+    return `<div class="fz"><span class="tape">${dPL(f.frozen_on)} · ${age} dni${old ? ' · zjedz szybko' : ''}</span><div class="fzt"><h3>${pic(recipePic(f.name, S.recipes[f.recipe_id]?.category))}<span>${esc(f.name)}</span></h3><div class="sub ${old ? 'old' : ''}">${old ? 'Przekroczony zalecany czas mrożenia' : (lim - age < 7 ? 'Zjedz w tym tygodniu' : 'Dobre jeszcze ok. ' + Math.round((lim - age) / 7) + ' tyg.')}</div></div>
     <div class="n"><button class="round" data-act="fz-dec" data-id="${esc(f.id)}" aria-label="Wyjmij porcję">−</button><b class="num">${f.portions}</b><button class="round" data-act="fz-inc" data-id="${esc(f.id)}" aria-label="Dodaj porcję">+</button></div><div class="life ${old || lim - age < 14 ? 'old' : ''}"><i style="width:${Math.min(100, Math.round(age / lim * 100))}%"></i></div></div>`;
   }).join('');
 }
@@ -926,7 +931,8 @@ function mealSub(m) {
   return 'wpisane ręcznie';
 }
 function mealRow(m) {
-  return `<div class="meal ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="meal-done" data-id="${esc(m.id)}" aria-label="${m.done ? 'Przywróć' : 'Zjedzone'}">${m.done ? CHECK : ''}</button><button class="nm" data-act="meal-open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${mealSub(m)}</small></button><button class="btn sm ghost" data-act="meal-del" data-id="${esc(m.id)}" aria-label="Usuń z planu: ${esc(m.title)}">✕</button></div>`;
+  const r = S.recipes[m.recipe_id];
+  return `<div class="meal wi ${m.done ? 'done' : ''}"><button class="ck ${m.done ? 'on' : ''}" data-act="meal-done" data-id="${esc(m.id)}" aria-label="${m.done ? 'Przywróć' : 'Zjedzone'}">${m.done ? CHECK : ''}</button>${pic(recipePic(m.title, r?.category, r && mealOf(r)))}<button class="nm" data-act="meal-open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${mealSub(m)}</small></button><button class="btn sm ghost" data-act="meal-del" data-id="${esc(m.id)}" aria-label="Usuń z planu: ${esc(m.title)}">✕</button></div>`;
 }
 function renderPlan() {
   const days = L.weekDays(planStart(), 7), t0 = today(), ms = meals();
@@ -1013,7 +1019,7 @@ function stockRow(s) {
   const d = stockDeal(s), bits = [];
   if (s.low) bits.push(onListOpen(s) ? 'na liście zakupów' : 'kończy się');
   if (d) bits.push(`<span class="deal">promocja ${SN[d.s]} ${zl(d.pr.p)}${d.pr.until ? ' do ' + dPL(d.pr.until) : ''}</span>`);
-  return `<div class="stk"><span><b>${esc(s.name)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${s.low ? `<button class="btn sm low" data-act="stock-ok" data-id="${esc(s.id)}">Już jest</button>` : `<button class="btn sm" data-act="stock-low" data-id="${esc(s.id)}">Kończy się</button>`}<button class="btn sm ghost" data-act="stock-del" data-id="${esc(s.id)}" aria-label="Usuń z zapasów: ${esc(s.name)}">✕</button></span></div>`;
+  return `<div class="stk wi">${itemPic(s.name, S.products[s.product_id])}<span><b>${esc(s.name)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${s.low ? `<button class="btn sm low" data-act="stock-ok" data-id="${esc(s.id)}">Już jest</button>` : `<button class="btn sm" data-act="stock-low" data-id="${esc(s.id)}">Kończy się</button>`}<button class="btn sm ghost" data-act="stock-del" data-id="${esc(s.id)}" aria-label="Usuń z zapasów: ${esc(s.name)}">✕</button></span></div>`;
 }
 function renderStock() {
   const all = [...stock()].sort((a, b) => a.name.localeCompare(b.name, 'pl')), low = all.filter(s => s.low);
@@ -1022,7 +1028,7 @@ function renderStock() {
   const groups = {};
   for (const s of all) { const c = s.cat || catOfItem(s.name, s.product_id ? S.products[s.product_id] : null); (groups[LIST_CATS.includes(c) ? c : 'Inne'] ??= []).push(s); }
   let h = low.length ? `<div class="grp"><div class="grp-h"><h3>Kończy się</h3><span class="cnt">${low.length}</span></div>${low.map(stockRow).join('')}</div>` : '';
-  for (const c of LIST_CATS) if (groups[c]) h += `<div class="grp"><div class="grp-h"><h3>${esc(c)}</h3><span class="cnt">${groups[c].length}</span></div>${groups[c].map(stockRow).join('')}</div>`;
+  for (const c of LIST_CATS) if (groups[c]) h += `<div class="grp"><div class="grp-h"><h3>${pic(PIC_CATS[c] || PIC_CATS.Inne)}${esc(c)}</h3><span class="cnt">${groups[c].length}</span></div>${groups[c].map(stockRow).join('')}</div>`;
   $('#stlist').innerHTML = h + '<button class="addrow solo" data-act="stock-quick"><b>+</b>Dodaj do zapasów</button>';
 }
 function renderStockSugg() {
@@ -1364,6 +1370,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2027-01-01T10:43', ic: 'palette', t: 'Nowe kolory i obrazki', x: 'Cieplejsze tło, wyraźniejsze przyciski i kolorowe obrazki przy produktach, zadaniach i przepisach. Poprzednie kolory znajdziesz w Więcej → Wygląd.', go: '@look' },
   { d: '2027-01-01T10:32', ic: 'clean', t: 'Zadania w kolorach domowników', x: 'Kafelek zadania ma teraz odcień osoby, która je wykonuje. Kolor zmienisz w ustawieniach domu: stuknij kółko z inicjałem przy imieniu.', go: 'zadania' },
 ];
 // testy podstawiają własną listę (window.__changes), żeby nie zależeć od bieżących wpisów
@@ -1418,7 +1425,7 @@ function renderPrices() {
     box.innerHTML = STORES.map(s => {
       const os = offs.filter(o => o.store === s.k).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
       if (!os.length) return '';
-      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${nOpen(os.length, 'oferta', 'oferty', 'ofert')}</span></div>${os.map(o => `<div class="offer"${S.products[o.product_id] ? ` data-act="price" data-pid="${esc(o.product_id)}" data-s="${o.store}" role="button" tabindex="0"` : ''}><div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
+      return `<div class="grp"><div class="grp-h"><h3 class="store ${s.k}">${s.n}</h3><span class="sub">${nOpen(os.length, 'oferta', 'oferty', 'ofert')}</span></div>${os.map(o => `<div class="offer wi"${S.products[o.product_id] ? ` data-act="price" data-pid="${esc(o.product_id)}" data-s="${o.store}" role="button" tabindex="0"` : ''}>${itemPic(S.products[o.product_id]?.name || o.name, S.products[o.product_id])}<div class="nm">${esc(S.products[o.product_id]?.name || o.name)}<small>${esc(o.name)}${o.unit_info ? ' · ' + esc(o.unit_info) : ''}${o.valid_from || o.valid_to ? ` · ${dPL(o.valid_from)}–${dPL(o.valid_to)}` : ''}${o.note ? ' · ' + esc(o.note) : ''}</small></div><div class="pr">${o.price != null ? zs(o.price) + ' zł' : ''}${o.regular ? `<small>${zs(o.regular)} zł</small>` : ''}</div></div>`).join('')}</div>`;
     }).join('');
     return;
   }
@@ -1668,7 +1675,7 @@ function knownHtml(exceptKey, where) {
   return `<div class="sec"><h4>${where === 'who' ? 'Inne domy na tym telefonie' : 'Twoje domy na tym telefonie'}</h4><div class="box">${hs.map(h => `<div class="hrow"><b>${esc(h.name)}</b><div class="row"><button class="btn sm pri" type="button" data-act="open-known" data-k="${esc(h.key)}">${where === 'who' ? 'Przełącz' : 'Otwórz'}</button><button class="btn sm ghost" type="button" data-act="forget-known" data-k="${esc(h.key)}" aria-label="Zapomnij ten dom">✕</button></div></div>`).join('')}</div></div>`;
 }
 function lookSheet() {
-  const t = lsGet('theme', 'light'), a = lsGet('accent', 'niebieski'), P = window.THEME?.presets || {};
+  const t = lsGet('theme', 'light'), a = lsGet('accent', 'domowy'), P = window.THEME?.presets || {};
   return `<div class="sheet-head"><div><h2>Wygląd</h2><div class="sub" style="margin-top:4px">Zmiana działa od razu, tylko na tym telefonie</div></div><button class="x" data-act="close" aria-label="Zamknij">✕</button></div>
   <div class="sec"><h4>Motyw</h4><div class="chips">${[['light', 'Jasny'], ['dark', 'Ciemny'], ['auto', 'Jak w telefonie']].map(([k, n]) => `<button class="chip" data-act="set-theme" data-k="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h4>Kolory</h4><div class="swatches">${Object.entries(P).map(([k, p]) => `<button class="sw" data-act="set-accent" data-k="${k}" aria-pressed="${a === k}"><i><b style="background:${p.l[0]}"></b><b style="background:${p.l[1]}"></b></i>${esc(p.n)}</button>`).join('')}</div></div>`;
@@ -1867,7 +1874,7 @@ document.addEventListener('click', async e => {
     case 'reicon': ui.sheet = { type: 'reicon' }; drawSheet(); break;
     case 'copy-mylink': navigator.clipboard?.writeText(myLink()).then(() => toast('Skopiowano. Teraz wklej go w przeglądarce.'), () => toast('Nie udało się skopiować')); break;
     case 'news-go': closeSheet(); setTab(d.k); break;
-    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'list-quick') { closeSheet(); setTab('lista'); ui.sheet = { type: 'listq' }; drawSheet(); } else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } else if (d.k === 'own-new') { setTab('przepisy'); ui.sheet = { type: 'own' }; drawSheet(); } break;
+    case 'news-act': if (d.k === 'push') openPush(); else if (d.k === 'look') { ui.sheet = { type: 'look' }; drawSheet(); } else if (d.k === 'list-quick') { closeSheet(); setTab('lista'); ui.sheet = { type: 'listq' }; drawSheet(); } else if (d.k === 'feedback') openFb(); else if (d.k === 'reicon') { ui.sheet = { type: 'reicon' }; drawSheet(); } else if (d.k === 'news') showNews(true); else if (d.k === 'ask') { ui.sheet = { type: 'ask' }; drawSheet(); } else if (d.k === 'shortcut') { setTab('wydatki'); openShortcut(); } else if (d.k === 'own-new') { setTab('przepisy'); ui.sheet = { type: 'own' }; drawSheet(); } break;
     case 'push-on': pushOn(); break;
     case 'push-off': pushOff(); break;
     case 'push-test': pushTest(); break;
@@ -2238,7 +2245,7 @@ function heartbeat(force) {
 const ago = s => { const d = daysSince(new Date(s).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' })); return d === 0 ? 'dziś' : d === 1 ? 'wczoraj' : d < 30 ? `${d} dni temu` : 'ponad miesiąc temu'; };
 function swatches(m) {
   const cur = L.personColors(S.hh_members || [], S.hh_colors || [])[L.personKey(m.name)];
-  return `<div class="sw" role="group" aria-label="Kolor: ${esc(m.name)}">${Object.entries(L.PCOLORS).map(([k, [n, c]]) => `<button type="button" data-act="mem-color-set" data-id="${esc(m.id)}" data-k="${k}" style="background:${c}" aria-label="${n}" aria-pressed="${k === cur}">${k === cur ? '✓' : ''}</button>`).join('')}</div>`;
+  return `<div class="pcols" role="group" aria-label="Kolor: ${esc(m.name)}">${Object.entries(L.PCOLORS).map(([k, [n, c]]) => `<button type="button" data-act="mem-color-set" data-id="${esc(m.id)}" data-k="${k}" style="background:${c}" aria-label="${n}" aria-pressed="${k === cur}">${k === cur ? '✓' : ''}</button>`).join('')}</div>`;
 }
 function membersHtml(st) {
   const me = house.member_id, ms = [...(S.hh_members || [])].sort((a, b) => (b.id === me) - (a.id === me) || String(b.last_seen).localeCompare(String(a.last_seen)));

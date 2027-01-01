@@ -335,6 +335,14 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(E.matchOffers([{ page: 1, text: 'kawałku, XXL\n14,99 zł' }], [kaw]).length, 0, 'oferty: „kawa” w „kawałku” to nie kawa');
 }
 
+// ---------- obrazki ----------
+{
+  const O = await import('../web/obrazki.js'), P = (n, c) => O.productPic(n, c)[0];
+  eq([P('Ser żółty gouda', 'Nabiał'), P('Serwetki', 'Dom'), P('Granat', 'Warzywa i owoce'), P('Kawa mielona', 'Napoje'), P('Sos sojowy', 'Spiżarnia'), P('Sok jabłkowy', 'Napoje'), P('Coś nieznanego', 'Mrożonki')].join(' '), '🧀 🧻 🍎 ☕ 🥫 🧃 ❄️', 'obrazki: produkty i kategoria zastępcza');
+  eq([O.taskPic('Odkurzanie'), O.taskPic('Gaz'), O.taskPic('Xyz', 'Rachunki'), O.taskPic('Xyz')].join(' '), '🧹 🔥 🧾 📌', 'obrazki: zadania, potem nazwa listy');
+  eq([O.recipePic('Pierogi ruskie', 'wege', 'obiad')[0], O.recipePic('Coś dobrego', 'zupy', 'obiad')[0]].join(' '), '🥟 🍲', 'obrazki: przepisy');
+}
+
 // ---------- kolory domowników ----------
 {
   const ms = ['Ala', 'Olek', 'ala ', 'Ela'].map(name => ({ name }));
