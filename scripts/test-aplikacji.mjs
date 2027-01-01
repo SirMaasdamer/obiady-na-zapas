@@ -311,6 +311,19 @@ try {
     await P.click(`[data-act="del-item"][data-id="${rowsOf('list_items', keyA).find(r => r.name === 'Lampion testowy').id}"]`);
     ok(await until(async () => n() === 0 && await chip.count() === 1), 'A: po usunięciu jest w „Ostatnio na liście”');
     await chip.click(); ok(await until(async () => n() === 1 && await chip.count() === 0), 'A: jedno stuknięcie dopisuje ją znowu');
+    { // dwa produkty kupowane regularnie, jeden z nich był też ostatnio na liście
+      const hh = houseOf(keyA).id, bump = () => { for (const t of ['receipts', 'receipt_items', 'hh_recent']) M.hhv.set(hh + '|' + t, new Date(Date.now() + 1000 + Math.random() * 1000).toISOString()); return P.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); };
+      const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), ids = ['szampon', 'karma_kot_mokra'], rs = [3, 12].map(n => ({ id: crypto.randomUUID(), household_id: hh, store: 'lidl', bought_on: day(n), total: 20, created_at: new Date().toISOString() }));
+      M.rows.receipts.push(...rs); for (const r of rs) for (const k of ids) M.rows.receipt_items.push({ id: crypto.randomUUID(), household_id: hh, receipt_id: r.id, product_id: k, name: k, qty: 1, total: 10, weighed: false });
+      M.rows.hh_recent.push({ household_id: hh, key: 'szampon', product_id: 'szampon', name: null, qty: 1, last_at: new Date().toISOString() });
+      await bump(); await P.waitForSelector('#llist .rchip[data-pid="szampon"]');
+      await P.locator('[data-act="list-quick"]:visible').first().click();
+      const has = s => P.locator('#sugg ' + s).count();
+      ok(await until(async () => await has('.rchip[data-pid="szampon"]') === 1 && await has('.sg[data-pid="karma_kot_mokra"]') === 1) && await has('.sg[data-pid="szampon"]') === 0, 'A: „Zwykle kupujecie” nie powtarza rzeczy z „Ostatnio”');
+      await P.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+      M.rows.receipts = M.rows.receipts.filter(r => !rs.includes(r)); M.rows.receipt_items = M.rows.receipt_items.filter(r => !rs.some(x => x.id === r.receipt_id)); M.rows.hh_recent = M.rows.hh_recent.filter(r => r.key !== 'szampon');
+      await bump(); await until(async () => await P.locator('#llist .rchip[data-pid="szampon"]').count() === 0);
+    }
     await P.click(`[data-act="del-item"][data-id="${rowsOf('list_items', keyA).find(r => r.name === 'Lampion testowy').id}"]`); await until(async () => await chip.count() === 1);
     await P.click('#llist [data-act="rec-edit"]'); await chip.click();
     ok(await until(async () => !rowsOf('hh_recent', keyA).some(r => r.name === 'Lampion testowy') && await chip.count() === 0), 'A: rzecz usunięta z podpowiedzi');

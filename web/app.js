@@ -1767,7 +1767,8 @@ function recentsHtml(max) {
 }
 // puste pole: rzeczy, które zwykle kupujecie (z paragonów), a których nie ma na liście – jedno stuknięcie dopisuje
 function usualsHtml() {
-  const us = L.usuals(8); if (!us.length) return '';
+  const up = new Set(L.recents(ui.recAll ? 150 : 16).map(r => r.pid || r.key)); // bez powtórek z „Ostatnio na liście”
+  const us = L.usuals(40).filter(u => !up.has(u.pid || '~' + u.name.toLowerCase())).slice(0, 6); if (!us.length) return '';
   return `<div class="sub" style="padding:2px">Zwykle kupujecie, a nie ma tego na liście:</div>` + us.map(u => {
     const p = S.products[u.pid], best = p && SK.map(s => ({ s, pr: L.priceOf(p.id, s) })).filter(x => x.pr).sort((a, b) => a.pr.p - b.pr.p)[0];
     const lab = p ? buyText(p, u.qty) : u.qty > 1 ? `× ${u.qty}` : '';
