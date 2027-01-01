@@ -7,6 +7,7 @@
 // Dane są sprawdzane tutaj tymi samymi regułami co w funkcji (supabase/functions/ingest/walidacja.mjs),
 // żeby błąd było widać w logu workflowu, zanim cokolwiek trafi do bazy.
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
+import { alarms } from './alarm.mjs';
 import { checkCatalog, checkOffers, cleanText } from '../supabase/functions/ingest/walidacja.mjs';
 
 const [route, file] = process.argv.slice(2);
@@ -63,8 +64,17 @@ if (route === 'oferty') {
   await summary(`### Oferty w bazie\nPrzebieg ${json.runId}: zapisano ${json.inserted} obserwacji, pominięto ${json.dropped} niepoprawnych wpisów.${json.duplicate ? ' (ten przebieg był już zapisany)' : ''}`);
   if (json.anomalies?.length) {
     await summary(`**Uwaga:** podejrzanie mało ofert (${json.anomalies.map(a => `${a.store}: ${a.nowe} zamiast ${a.poprzednio}`).join(', ')}). Poprzednie oferty zostały w bazie, aplikacja pokazuje ostrzeżenie.`);
-    process.exit(1); // błąd workflowu = mail od GitHuba
+    console.log(`::warning::Mniej ofert niż zwykle: ${json.anomalies.map(a => `${a.store} ${a.nowe}/${a.poprzednio}`).join(', ')}`);
   }
+  // mail od GitHuba (błąd przebiegu) tylko przy prawdziwym problemie, nie przy jednorazowym spadku
+  let runs = [];
+  try {
+    const key = config.match(/"anon":"([^"]+)"/)?.[1];
+    const r = await fetch(`${base}/rest/v1/scrape_runs?select=store,ran_at,status,matched&order=ran_at.desc&limit=150`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`); runs = await r.json();
+  } catch (e) { console.log(`::warning::Nie udało się odczytać historii przebiegów: ${e.message}`); }
+  const bad = alarms(runs, json.anomalies || []);
+  if (bad.length) { await summary(`**Do sprawdzenia:** ${bad.join('; ')}.`); process.exit(1); }
 } else if (route === 'katalog') {
   await summary(`### Katalog w bazie\nZmienione: ${json.products} produktów, ${json.prices} cen szacunkowych, ${json.recipes} przepisów; wycofane: ${json.retired}; zamknięte prośby: ${json.requests}.`);
 } else {

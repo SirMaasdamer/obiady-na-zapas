@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import * as L from '../web/logic.js';
 import { parseJson } from './lib.mjs';
+import { alarms } from './alarm.mjs';
 import { matchOffers, findValidity, scoreLink, norm } from './extract.mjs';
 const products = JSON.parse(readFileSync(new URL('../seed/products.json', import.meta.url)));
 const recipes = JSON.parse(readFileSync(new URL('../seed/recipes.json', import.meta.url)));
@@ -341,6 +342,15 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq([P('Ser żółty gouda', 'Nabiał'), P('Serwetki', 'Dom'), P('Granat', 'Warzywa i owoce'), P('Kawa mielona', 'Napoje'), P('Sos sojowy', 'Spiżarnia'), P('Sok jabłkowy', 'Napoje'), P('Coś nieznanego', 'Mrożonki')].join(' '), '🧀 🧻 🍎 ☕ 🥫 🧃 ❄️', 'obrazki: produkty i kategoria zastępcza');
   eq([O.taskPic('Odkurzanie'), O.taskPic('Gaz'), O.taskPic('Xyz', 'Rachunki'), O.taskPic('Xyz')].join(' '), '🧹 🔥 🧾 📌', 'obrazki: zadania, potem nazwa listy');
   eq([O.recipePic('Pierogi ruskie', 'wege', 'obiad')[0], O.recipePic('Coś dobrego', 'zupy', 'obiad')[0]].join(' '), '🥟 🍲', 'obrazki: przepisy');
+}
+
+// ---------- alarm o cenach ----------
+{
+  const run = (store, xs) => xs.map((m, i) => ({ store, ran_at: new Date(Date.UTC(2027, 0, 20 - i)).toISOString(), status: m < 0 ? 'error' : 'ok', matched: Math.max(0, m) }));
+  eq(alarms(run('i', [18, 53, 50, 50, 50, 50, 27, 82]), [{ store: 'i' }]).length, 0, 'alarm: jednorazowy spadek (brak gazetki w święto) nie wysyła maila');
+  eq(alarms(run('b', [3, 3, 3, 70, 68, 69, 75])).length, 1, 'alarm: trzy słabe dni z rzędu');
+  eq(alarms(run('l', [-1, -1, -1, 80, 80, 80])).length, 1, 'alarm: trzy dni błędów');
+  eq(alarms([], [{ store: 'b' }, { store: 'l' }]).length, 1, 'alarm: spadek w dwóch sklepach naraz');
 }
 
 // ---------- ostatnio na liście ----------
