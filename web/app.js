@@ -32,11 +32,11 @@ const ui = {
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_bad_offers', 'hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_colors', 'hh_bad_offers', 'hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -51,7 +51,9 @@ const HEART_O = HEART.replace('fill="currentColor"', 'fill="none" stroke="curren
 
 /* ---------- people ---------- */
 const COLORS = ['#2F5BEA', '#6D3FE0', '#B8327E', '#0B7285', '#B25E09', '#3D3880'];
-const colorOf = n => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+// domownik ma swój kolor (wybrany albo przydzielony), inne imiona – kolor z liter
+const personColor = n => { const k = L.personColors(S.hh_members || [], S.hh_colors || [])[L.personKey(n)]; return k ? L.PCOLORS[k][1] : null; };
+const colorOf = n => personColor(n) || COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const faces = names => names.length ? '<span class="faces">' + names.slice(0, 5).map(n => `<span class="face" style="background:${colorOf(n)}" title="${esc(n)}">${esc(n[0]?.toUpperCase() || '?')}</span>`).join('') + '</span>' : '';
 
 /* ---------- zapisy ---------- */
@@ -139,6 +141,7 @@ const TABLES = {
   prices: q => q.select('*').order('product_id').order('store'),
   recipes: q => q.select('*').order('name').order('id'),
   hh_recipes: q => q.select('*').order('recipe_id'),
+  hh_colors: q => q.select('person,color').order('person'),
   hh_bad_offers: q => q.select('*').gte('until', L.today()).order('product_id').order('store'),
   hh_own_recipes: q => q.select('*').order('created_at').order('id'),
   hh_prices: q => q.select('*').order('product_id').order('store'),
@@ -625,7 +628,8 @@ function taskRow(t) {
   if (who) bits.push(`<span class="who"><span class="face" style="background:${colorOf(who)}">${esc(who[0].toUpperCase())}</span>${esc(who)}</span>`);
   if (list && ui.tlist !== list.id) bits.push(esc(list.name));
   const done = !!t.done_at && !t.repeat;
-  return `<div class="task ${done ? 'done' : ''}"><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button><span></span></div>`;
+  const tint = who && !done ? personColor(who) : null; // odcień osoby; wspólne i zrobione zostają neutralne
+  return `<div class="task ${done ? 'done' : ''}${tint ? ' tint' : ''}"${tint ? ` style="--pc:${tint}"` : ''}><button class="ck ${done ? 'on' : ''}" data-act="task-tick" data-id="${esc(t.id)}" aria-label="${done ? 'Przywróć' : 'Zrobione'}">${done ? CHECK : ''}</button><button class="nm" data-act="task-edit" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button><span></span></div>`;
 }
 function renderTasks() {
   const lists = [...(S.hh_task_lists || [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pl'));
@@ -1360,17 +1364,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
-  { d: '2026-12-22T10:44', ic: 'cart', t: 'Odhaczone znika z listy', x: 'Zaznaczona rzecz od razu schodzi z listy zakupów. Pomyłkę cofniesz przyciskiem „Cofnij” albo w sekcji „Kupione” na dole listy. Kupione rzeczy usuwają się same w nocy.', go: 'lista' },
-  { d: '2026-12-22T10:05', ic: 'tag', t: 'Dokładniejsze ceny z Biedronki', x: 'Z gazetki czytam teraz znacznie więcej ofert, z ceną przed obniżką. Promocja „przy zakupie 3” liczy się dopiero, gdy na liście są trzy sztuki – inaczej pokażę, od ilu się opłaca.', go: 'lista' },
-  { d: '2026-12-22T09:43', ic: 'cal', t: 'Kiedy sklepy są zamknięte', x: 'Przed świętami i niedzielami bez handlu przypomnę o zakupach na ekranie Dziś i na liście. Najbliższa przerwa: 24–27 grudnia, ostatnie zakupy w środę 23.12.', go: 'dzis' },
-  { d: '2026-12-22T09:44', ic: 'cart', t: 'Zwykle kupujecie', x: 'Stuknij + na liście: zanim coś wpiszesz, zobaczysz rzeczy, które regularnie macie na paragonach, a których nie ma na liście. Jedno stuknięcie dopisuje je ze zwykłą ilością.', go: '@list-quick' },
-  { d: '2026-12-22T09:45', ic: 'tag', t: 'Zła cena? Jedno stuknięcie', x: 'Stuknij pozycję na liście, a potem cenę w sklepie. Jeśli promocja jest błędna albo dotyczy innego produktu, wyłączysz ją i suma od razu się poprawi.', go: 'lista' },
-  { d: '2026-12-21T00:40', ic: 'receipt', t: 'Stałe promocje z Waszych paragonów', x: 'Jeśli coś kupujecie w sklepie stale taniej (np. filet „Mega Paka” w Biedronce), aplikacja liczy cenę, którą faktycznie płacicie, a nie cenę z półki.', go: 'ceny' },
-  { d: '2026-12-21T00:20', ic: 'tag', t: 'Intermarché i Rossmann, ceny codziennie', x: 'Promocje pobieram teraz co noc, także z Intermarché i Rossmanna (chemia i kosmetyki). Przy ofertach widać gramaturę i warunki, np. „z aplikacją Lidl Plus” albo „przy zakupie 2”.', go: 'ceny' },
-  { d: '2026-12-20T23:40', ic: 'cart', t: 'Zmiana ilości na liście', x: 'Stuknij nazwę pozycji na liście zakupów, żeby zmienić ilość (np. 0,5 kg albo 3 szt.) albo poprawić nazwę – bez usuwania i dopisywania od nowa.', go: 'lista' },
-  { d: '2026-12-19T12:40', ic: 'book', t: 'Własne przepisy', x: 'W Przepisach stuknij + i wpisz swoje danie: składniki linijka po linijce, tak jak w zeszycie. Aplikacja rozpozna produkty, policzy koszt i doda je do listy zakupów.', go: '@own-new' },
-  { d: '2026-12-19T12:00', ic: 'book', t: 'Ponad 40 nowych przepisów', x: 'Dania Ewy Szczęsnej oraz sałatki, pasty, śniadania i przekąski od Ani Gotuje. „Jak w oryginale” ma teraz prawie 190 przepisów, a lista zakupów bierze z niego ilości.', go: 'przepisy' },
-  { d: '2026-12-19T11:00', ic: 'book', t: 'Składniki jak w oryginale', x: 'W przepisach ze strony z linku przełącz „Jak w oryginale”, żeby zobaczyć ilości dokładnie tak, jak podaje autor – bez przeliczania na porcje.', go: 'przepisy' },
+  { d: '2027-01-01T10:32', ic: 'clean', t: 'Zadania w kolorach domowników', x: 'Kafelek zadania ma teraz odcień osoby, która je wykonuje. Kolor zmienisz w ustawieniach domu: stuknij kółko z inicjałem przy imieniu.', go: 'zadania' },
 ];
 // testy podstawiają własną listę (window.__changes), żeby nie zależeć od bieżących wpisów
 const NEWS = window.__changes || CHANGES;
@@ -1972,6 +1966,9 @@ document.addEventListener('click', async e => {
     case 'fz-inc': fzChange(d.id, 1); break;
     case 'bad-offer': { const r = S.prices[d.pid]?.[d.s]; if (r?.promo == null) break;
       write({ t: 'hh_bad_offers', kind: 'upsert', rows: [{ product_id: d.pid, store: d.s, price: +r.promo, until: r.promo_to || L.addDays(today(), 7) }] }, 'Nie liczę już tej promocji'); drawSheet(); break; }
+    case 'mem-color': ui.sheet.colorFor = ui.sheet.colorFor === d.id ? null : d.id; drawSheet(); break;
+    case 'mem-color-set': { const m = (S.hh_members || []).find(x => x.id === d.id); if (!m) break;
+      ui.sheet.colorFor = null; write({ t: 'hh_colors', kind: 'upsert', rows: [{ person: L.personKey(m.name), color: d.k }] }, `Kolor zmieniony: ${m.name}`); drawSheet(); break; }
     case 'bad-undo': write({ t: 'hh_bad_offers', kind: 'delete', match: { product_id: d.pid, store: d.s } }, 'Promocja znowu się liczy'); drawSheet(); break;
     case 'price': ui.sheet = { type: 'price', pid: d.pid, s: d.s }; drawSheet(); break;
     case 'pmode': ui.pmode = d.k; renderPrices(); break;
@@ -2160,7 +2157,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
@@ -2239,9 +2236,13 @@ function heartbeat(force) {
   db.rpc('member_touch', { p_name: ui.member.slice(0, 40), p_device: deviceLabel() }).then(() => sync(), () => { });
 }
 const ago = s => { const d = daysSince(new Date(s).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' })); return d === 0 ? 'dziś' : d === 1 ? 'wczoraj' : d < 30 ? `${d} dni temu` : 'ponad miesiąc temu'; };
+function swatches(m) {
+  const cur = L.personColors(S.hh_members || [], S.hh_colors || [])[L.personKey(m.name)];
+  return `<div class="sw" role="group" aria-label="Kolor: ${esc(m.name)}">${Object.entries(L.PCOLORS).map(([k, [n, c]]) => `<button type="button" data-act="mem-color-set" data-id="${esc(m.id)}" data-k="${k}" style="background:${c}" aria-label="${n}" aria-pressed="${k === cur}">${k === cur ? '✓' : ''}</button>`).join('')}</div>`;
+}
 function membersHtml(st) {
   const me = house.member_id, ms = [...(S.hh_members || [])].sort((a, b) => (b.id === me) - (a.id === me) || String(b.last_seen).localeCompare(String(a.last_seen)));
-  return `<div class="sec"><h4>Domownicy</h4>${ms.length ? `<div class="grp">${ms.map(m => `<div class="mem"><span class="face" style="background:${colorOf(m.name)}">${esc(m.name[0]?.toUpperCase() || '?')}</span><div class="nm"><b>${esc(m.name)}${m.id === me ? ' <span class="pill want">Ty</span>' : ''}</b><small>${esc(m.device || 'telefon')} · ostatnio ${ago(m.last_seen)} · od ${dPL(new Date(m.created_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }))}</small></div>${m.id === me || !house.member ? '' : st.confirmRm === m.id ? `<span class="row" style="flex-wrap:nowrap"><button class="btn sm danger" data-act="mem-rm" data-id="${esc(m.id)}">Usuń</button><button class="btn sm" data-act="mem-cancel">Nie</button></span>` : `<button class="btn sm ghost" data-act="mem-ask" data-id="${esc(m.id)}" aria-label="Usuń domownika">Usuń</button>`}</div>`).join('')}</div>` : '<div class="sub">Lista pojawi się, gdy domownicy otworzą aplikację.</div>'}
+  return `<div class="sec"><h4>Domownicy</h4>${ms.length ? `<div class="sub">Stuknij kółko, żeby zmienić kolor osoby i jej zadań.</div><div class="grp">${ms.map(m => `<div class="mem"><button type="button" class="face" data-act="mem-color" data-id="${esc(m.id)}" aria-expanded="${st.colorFor === m.id}" aria-label="Zmień kolor: ${esc(m.name)}" style="background:${colorOf(m.name)}">${esc(m.name[0]?.toUpperCase() || '?')}</button><div class="nm"><b>${esc(m.name)}${m.id === me ? ' <span class="pill want">Ty</span>' : ''}</b><small>${esc(m.device || 'telefon')} · ostatnio ${ago(m.last_seen)} · od ${dPL(new Date(m.created_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }))}</small></div>${m.id === me || !house.member ? '' : st.confirmRm === m.id ? `<span class="row" style="flex-wrap:nowrap"><button class="btn sm danger" data-act="mem-rm" data-id="${esc(m.id)}">Usuń</button><button class="btn sm" data-act="mem-cancel">Nie</button></span>` : `<button class="btn sm ghost" data-act="mem-ask" data-id="${esc(m.id)}" aria-label="Usuń domownika">Usuń</button>`}${st.colorFor === m.id ? swatches(m) : ''}</div>`).join('')}</div>` : '<div class="sub">Lista pojawi się, gdy domownicy otworzą aplikację.</div>'}
    ${st.confirmRm ? `<div class="banner">Usunięty domownik od razu straci dostęp do domu, a wysłane wcześniej zaproszenia przestaną działać. Pozostali domownicy nic nie muszą robić.</div>` : ''}</div>`;
 }
 // lista domowników nie ma wersji w app_state: odświeżamy ją przy otwarciu ustawień i po zmianach

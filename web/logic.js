@@ -469,6 +469,18 @@ export function usuals(max = 8, t0 = today()) {
   return out.sort((a, b) => (b.due >= 1) - (a.due >= 1) || b.n - a.n || a.last.localeCompare(b.last) || a.name.localeCompare(b.name, 'pl')).slice(0, max);
 }
 
+/* ---------- kolory domowników ---------- */
+export const PCOLORS = { niebieski: ['Niebieski', '#2F6BD8'], roz: ['Różowy', '#C2347F'], zielony: ['Zielony', '#2E7D4F'], pomarancz: ['Pomarańczowy', '#B8560F'], fiolet: ['Fioletowy', '#7448D6'], mieta: ['Miętowy', '#0F766E'], zolty: ['Żółty', '#8A6D00'], szary: ['Szary', '#5B6275'] };
+export const personKey = n => String(n || '').trim().toLowerCase();
+/** Imię → kolor. Wybrane w domu mają pierwszeństwo, reszta dostaje po kolei pierwszy wolny (tak samo na każdym telefonie). */
+export function personColors(members, chosen) {
+  const keys = Object.keys(PCOLORS), out = {}, people = [...new Set(members.map(m => personKey(m.name)).filter(Boolean))];
+  for (const c of chosen) if (PCOLORS[c.color]) out[c.person] = c.color;
+  const used = new Set(people.map(p => out[p]).filter(Boolean));
+  people.forEach((p, i) => { if (!out[p]) { out[p] = keys.find(k => !used.has(k)) || keys[i % keys.length]; used.add(out[p]); } });
+  return out;
+}
+
 /* ---------- ostatnie zmiany ---------- */
 // wpisy z ostatnich `days` dni (d = „RRRR-MM-DDTGG:MM”), od najnowszych
 export function recentChanges(changes, now, days = 7) {

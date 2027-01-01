@@ -303,6 +303,22 @@ try {
   await A.page.click('button.tab[data-tab="zadania"]');
   ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
 
+  { // zadanie przypisane do osoby ma jej kolor; kolor zmieniony w ustawieniach domu
+    const t = rowsOf('hh_tasks', keyA)[0], A1 = A.page;
+    await A1.locator('button.tab[data-tab="zadania"]').click(); await A1.click('[data-act="tfilter"][data-k="wszystkie"]');
+    const row = A1.locator(`.task:has([data-act="task-edit"][data-id="${t.id}"])`);
+    ok(await row.evaluate(e => !e.classList.contains('tint')), 'A: wspólne zadanie bez koloru');
+    await row.locator('[data-act="task-edit"]').click(); await A1.selectOption('#te-assignee', { index: 1 }); await A1.locator('#sheet button[type="submit"]').first().click();
+    ok(await until(() => row.evaluate(e => e.classList.contains('tint'))), 'A: przypisane zadanie ma odcień osoby');
+    await A1.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+    const aidNow = () => rowsOf('hh_tasks', keyA).find(x => x.id === t.id)?.assignee; await until(() => !!aidNow());
+    const aid = aidNow();
+    await A1.locator('[data-act="whoami"]:visible').first().click(); await A1.click(`[data-act="mem-color"][data-id="${aid}"]`); await A1.click('[data-act="mem-color-set"][data-k="fiolet"]');
+    ok(await until(() => rowsOf('hh_colors', keyA).some(x => x.color === 'fiolet')), 'A: kolor osoby zapisany dla domu');
+    await A1.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+    ok(await until(() => row.evaluate(e => e.style.getPropertyValue('--pc') === '#7448D6')), 'A: zadanie zmienia odcień');
+  }
+
   /* 11b3. Nowa pusta lista: „Pusta lista” zamiast szablonów, szybkie zadanie trafia do niej, zmiana nazwy */
   await A.page.click('[data-act="tlist-new"]');
   await A.page.fill('#tl-name', 'Zamówienia');

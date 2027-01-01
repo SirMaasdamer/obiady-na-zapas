@@ -335,6 +335,14 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq(E.matchOffers([{ page: 1, text: 'kawałku, XXL\n14,99 zł' }], [kaw]).length, 0, 'oferty: „kawa” w „kawałku” to nie kawa');
 }
 
+// ---------- kolory domowników ----------
+{
+  const ms = ['Ala', 'Olek', 'ala ', 'Ela'].map(name => ({ name }));
+  eq(JSON.stringify(L.personColors(ms, [])), '{"ala":"niebieski","olek":"roz","ela":"zielony"}', 'kolory: każda osoba inny, dwa telefony jednej osoby ten sam');
+  const c = L.personColors(ms, [{ person: 'olek', color: 'niebieski' }]);
+  eq([c.ala, c.olek, c.ela].join(), 'roz,niebieski,zielony', 'kolory: wybrany ma pierwszeństwo, reszta bierze wolne');
+}
+
 // ---------- lista: kupione osobno ----------
 {
   const l = L.S.list_items, pr = L.S.products;

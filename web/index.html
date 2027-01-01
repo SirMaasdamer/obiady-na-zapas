@@ -495,6 +495,16 @@ body.fab-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 .task.done .nm b{text-decoration:line-through;color:var(--muted)}
 .task .who{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}
 .task .who .face{width:18px;height:18px;font-size:10px;margin:0;border:0}
+.task.tint{background:color-mix(in srgb,var(--pc) 15%,var(--surface))}
+:root[data-theme="dark"] .task.tint{background:color-mix(in srgb,var(--pc) 30%,var(--surface))}
+:root[data-theme="dark"] .task .late{color:#FDA36B}
+.task.tint .ck:not(.on){border-color:color-mix(in srgb,var(--pc) 60%,var(--ink));background:var(--surface)}
+.task.tint .now{color:var(--soft-ink)}
+.mem button.face{cursor:pointer;padding:0;position:relative}
+.mem button.face::after{content:"";position:absolute;inset:-6px}
+.sw{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:6px;justify-content:space-between}
+.sw button{aspect-ratio:1;border:0;border-radius:50%;color:#fff;font-weight:800;padding:0}
+.sw button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 .task .late{color:#C2410C;font-weight:700}
 .task .now{color:var(--accent);font-weight:700}
 .grp-h .cnt{font-size:12.5px;color:var(--muted);font-weight:600}
