@@ -343,6 +343,16 @@ eq(R.joinShots(['a\nb\nc', 'b\nc\nd']), 'a\nb\nc\nd', 'paragon: łączenie zrzut
   eq([O.recipePic('Pierogi ruskie', 'wege', 'obiad')[0], O.recipePic('Coś dobrego', 'zupy', 'obiad')[0]].join(' '), '🥟 🍲', 'obrazki: przepisy');
 }
 
+// ---------- ostatnio na liście ----------
+{
+  const k = { l: L.S.list_items, p: L.S.products, r: L.S.hh_recent };
+  L.S.products = { t_c: { id: 't_c', name: 'Cebula', unit: 'kg' }, t_m: { id: 't_m', name: 'Mleko', unit: 'l' }, t_s: { id: 't_s', name: 'Sól', pantry: true } };
+  L.S.hh_recent = [{ key: 't_c', product_id: 't_c', qty: 0.5, last_at: '2027-01-01' }, { key: 't_m', product_id: 't_m', qty: 2, last_at: '2027-01-03' }, { key: '~baterie', name: 'Baterie', last_at: '2027-01-02' }, { key: 't_s', product_id: 't_s', last_at: '2027-01-04' }, { key: 'nie_ma', product_id: 'nie_ma', last_at: '2027-01-05' }];
+  L.S.list_items = []; eq(L.recents().map(r => `${r.name} ${r.qty}`).join(', '), 'Mleko 2, Baterie 0, Cebula 0.5', 'ostatnie: najnowsze pierwsze, bez spiżarni i wycofanych produktów');
+  L.S.list_items = [{ product_id: 't_m' }, { manual: true, name: 'baterie ' }]; eq(L.recents().map(r => r.name).join(), 'Cebula', 'ostatnie: bez tego, co jest na liście');
+  Object.assign(L.S, { list_items: k.l, products: k.p, hh_recent: k.r });
+}
+
 // ---------- kolory domowników ----------
 {
   const ms = ['Ala', 'Olek', 'ala ', 'Ela'].map(name => ({ name }));

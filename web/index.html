@@ -403,6 +403,15 @@ input,select,textarea,.input{font-size:16px!important}
 .hrow .row{flex-wrap:nowrap}
 .sugg{display:flex;flex-direction:column;gap:6px}
 .sugg:empty{display:none}
+.rec{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sugg .rec{margin:0 0 6px}
+.rec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.rec-c{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:42px;padding:6px 13px 6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left}
+.rchip i{font-style:normal;font-size:18px;line-height:1}
+.rchip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rchip b{color:var(--accent);font-size:16px}
+.rchip.more{color:var(--accent);background:transparent}
 .item[data-gone]{animation:itemgone .9s ease-in both}
 @keyframes itemgone{0%,55%{opacity:1}100%{opacity:0}}
 .bought{margin-top:12px}

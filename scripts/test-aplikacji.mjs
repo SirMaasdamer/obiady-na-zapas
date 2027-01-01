@@ -303,6 +303,19 @@ try {
   await A.page.click('button.tab[data-tab="zadania"]');
   ok(await until(async () => (await A.page.locator('.tlcard').count()) >= 2), 'A: ponowne stuknięcie zakładki Zadania wraca do list');
 
+  { // „Ostatnio na liście”: usunięta rzecz wraca jednym stuknięciem, a z podpowiedzi można ją usunąć
+    const P = A.page, n = () => rowsOf('list_items', keyA).filter(r => r.name === 'Lampion testowy').length, chip = P.locator('#llist .rchip', { hasText: 'Lampion testowy' });
+    await P.click('button.tab[data-tab="lista"]'); await P.locator('[data-act="list-quick"]:visible').first().click(); await P.fill('#manual', 'Lampion testowy'); await P.press('#manual', 'Enter'); await until(() => n() === 1);
+    await P.evaluate(() => document.querySelector('#sheet:not([hidden]) [data-act="close"]')?.click());
+    ok(await chip.count() === 0, 'A: rzecz na liście nie jest w „Ostatnio”');
+    await P.click(`[data-act="del-item"][data-id="${rowsOf('list_items', keyA).find(r => r.name === 'Lampion testowy').id}"]`);
+    ok(await until(async () => n() === 0 && await chip.count() === 1), 'A: po usunięciu jest w „Ostatnio na liście”');
+    await chip.click(); ok(await until(async () => n() === 1 && await chip.count() === 0), 'A: jedno stuknięcie dopisuje ją znowu');
+    await P.click(`[data-act="del-item"][data-id="${rowsOf('list_items', keyA).find(r => r.name === 'Lampion testowy').id}"]`); await until(async () => await chip.count() === 1);
+    await P.click('#llist [data-act="rec-edit"]'); await chip.click();
+    ok(await until(async () => !rowsOf('hh_recent', keyA).some(r => r.name === 'Lampion testowy') && await chip.count() === 0), 'A: rzecz usunięta z podpowiedzi');
+    await P.evaluate(() => document.querySelector('#llist [data-act="rec-edit"]')?.click());
+  }
   { // zadanie przypisane do osoby ma jej kolor; kolor zmieniony w ustawieniach domu
     const t = rowsOf('hh_tasks', keyA)[0], A1 = A.page;
     await A1.locator('button.tab[data-tab="zadania"]').click(); await A1.click('[data-act="tfilter"][data-k="wszystkie"]');

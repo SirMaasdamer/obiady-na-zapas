@@ -469,6 +469,14 @@ export function usuals(max = 8, t0 = today()) {
   return out.sort((a, b) => (b.due >= 1) - (a.due >= 1) || b.n - a.n || a.last.localeCompare(b.last) || a.name.localeCompare(b.name, 'pl')).slice(0, max);
 }
 
+/** Ostatnio na liście zakupów (zapisuje baza): najnowsze pierwsze, bez tego, co na liście jest teraz. */
+export function recents(max = 24) {
+  const listed = new Set(S.list_items.map(x => x.product_id && !x.manual ? x.product_id : '~' + String(x.name || '').trim().toLowerCase()));
+  return [...(S.hh_recent || [])].filter(r => !listed.has(r.key) && (r.product_id ? S.products[r.product_id] && !S.products[r.product_id].pantry : r.name))
+    .sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)) || a.key.localeCompare(b.key)).slice(0, max)
+    .map(r => ({ key: r.key, pid: r.product_id || null, name: r.product_id ? S.products[r.product_id].name : r.name, qty: +r.qty || 0 }));
+}
+
 /* ---------- kolory domowników ---------- */
 export const PCOLORS = { niebieski: ['Niebieski', '#2F6BD8'], roz: ['Różowy', '#C2347F'], zielony: ['Zielony', '#2E7D4F'], pomarancz: ['Pomarańczowy', '#B8560F'], fiolet: ['Fioletowy', '#7448D6'], mieta: ['Miętowy', '#0F766E'], zolty: ['Żółty', '#8A6D00'], szary: ['Szary', '#5B6275'] };
 export const personKey = n => String(n || '').trim().toLowerCase();

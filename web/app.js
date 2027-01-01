@@ -33,11 +33,11 @@ const ui = {
   member: String(lsGet('member', '')).slice(0, 40), justAdded: new Set(), month: new Date().toISOString().slice(0, 7),
 };
 let db = null, house = null, chan = null, houseTag = '';
-const HH_TABLES = ['hh_colors', 'hh_bad_offers', 'hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
+const HH_TABLES = ['hh_recent', 'hh_colors', 'hh_bad_offers', 'hh_own_recipes', 'feedback', 'hh_stock', 'hh_meals', 'hh_board', 'hh_task_lists', 'hh_tasks', 'hh_task_log', 'hh_aliases', 'hh_members', 'recipe_requests', 'hh_recipes', 'reactions', 'list_items', 'freezer', 'hh_prices', 'receipts', 'receipt_items', 'hh_settings'];
 // tabele wspólne i zbiory, od których zależą (wersje w dataset_versions; „dzien”: oferty filtrujemy po dacie)
 const SHARED = { products: ['katalog'], recipes: ['katalog'], prices: ['katalog', 'oferty'], offers: ['oferty', 'dzien'], scrape_runs: ['oferty'] };
 // klucze wierszy w tabelach domu (bez household_id); hh_settings ma jeden wiersz na dom
-const PK = { hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
+const PK = { hh_recent: ['key'], hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['id'], feedback: ['id'], hh_stock: ['id'], hh_meals: ['id'], hh_board: ['id'], hh_aliases: ['household_id', 'raw'], list_items: ['id'], freezer: ['id'], receipts: ['id'], receipt_items: ['id'], recipe_requests: ['id'], reactions: ['recipe_id', 'member'], hh_prices: ['product_id', 'store'], hh_recipes: ['recipe_id'], hh_settings: [] };
 const RAW = {}, VER = {};  // wiersze z serwera (albo z kopii w telefonie) i wersja danych, z którą się zgadzają
 let pendingOps = [];       // zapisy czekające na wysłanie (kolejka w IndexedDB); widok = RAW + te zapisy
 let netDown = false;
@@ -142,6 +142,7 @@ const TABLES = {
   prices: q => q.select('*').order('product_id').order('store'),
   recipes: q => q.select('*').order('name').order('id'),
   hh_recipes: q => q.select('*').order('recipe_id'),
+  hh_recent: q => q.select('key,product_id,name,qty,last_at').order('last_at', { ascending: false }).order('key'),
   hh_colors: q => q.select('person,color').order('person'),
   hh_bad_offers: q => q.select('*').gte('until', L.today()).order('product_id').order('store'),
   hh_own_recipes: q => q.select('*').order('created_at').order('id'),
@@ -836,7 +837,7 @@ const viewChips = () => `<div class="chips" role="group" aria-label="Układ list
 function renderList() {
   const box = $('#llist'), all = L.aggList();
   renderBadge();
-  if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Dopisz, czego brakuje, albo otwórz przepis i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="list-quick">Dopisz rzecz</button><button class="btn" data-tab="przepisy">Wybierz danie</button></div></div>`; return; }
+  if (!S.list_items.length) { box.innerHTML = `<div class="empty"><h3>Lista jest pusta</h3><div>Dopisz, czego brakuje, albo otwórz przepis i dodaj składniki. Policzę, gdzie wyjdzie najtaniej.</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="list-quick">Dopisz rzecz</button><button class="btn" data-tab="przepisy">Wybierz danie</button></div></div>` + recentsHtml(16); return; }
   // odhaczone znika z listy (przez chwilę jeszcze je widać) i trafia do zwiniętej sekcji „Kupione” na dole
   const show = x => !x.done || going(x), rows = all.rows.filter(show), pantry = all.pantry.filter(show), manual = all.manual.filter(show);
   const bought = [...all.rows, ...all.pantry, ...all.manual].filter(x => !show(x));
@@ -870,7 +871,7 @@ function renderList() {
   if (manual.length) h += `<div class="grp"><div class="grp-h"><h3>${pic(PIC_CATS.Inne)}Inne</h3></div>${manual.map(m => `<div class="item wi ${m.done ? 'done' : ''}"${goneAt(m)}><button class="ck ${m.done ? 'on' : ''}" data-act="tick-m" data-id="${esc(m.id)}" aria-label="Kupione">${m.done ? CHECK : ''}</button>${itemPic(m.name || S.products[m.product_id]?.name || '', null)}<div class="nm" data-act="item-edit-m" data-id="${esc(m.id)}" role="button" tabindex="0" title="Zmień"><b>${esc(m.name || S.products[m.product_id]?.name || '?')}</b>${m.member && m.member !== ui.member ? `<small>dopisał(a): ${esc(m.member)}</small>` : ''}</div><div class="pr"><button class="btn sm ghost" data-act="del-item" data-id="${esc(m.id)}" aria-label="Usuń">✕</button></div></div>`).join('')}</div>`;
   if (pantry.length) h += `<div class="grp"><div class="grp-h"><h3>${pic(['🔎', '#6B7A8F'])}Sprawdź w domu</h3><span class="sub">przyprawy i zapasy</span></div>${pantry.map(g => `<div class="item wi ${g.done ? 'done' : ''}"${goneAt(g)}><button class="ck ${g.done ? 'on' : ''}" data-act="tick" data-on="${g.done ? 1 : ''}" data-pid="${esc(g.pid)}" aria-label="Mam">${g.done ? CHECK : ''}</button>${itemPic(g.p.name, g.p)}<div class="nm" data-act="item-edit" data-pid="${esc(g.pid)}" role="button" tabindex="0" title="Zmień ilość"><b>${esc(g.p.name)}</b><small>${esc([...g.srcs].join(', '))}</small></div><div class="pr"></div></div>`).join('')}</div>`;
   if (!rows.length && !pantry.length && !manual0) h += '<div class="empty allok"><h3>Wszystko kupione</h3><div>Lista jest pusta. Dopisz coś, gdy znowu czegoś zabraknie.</div></div>';
-  box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>' + boughtHtml(bought);
+  box.innerHTML = h + '<button class="addrow solo" data-act="list-quick"><b>+</b>Dopisz rzecz</button>' + recentsHtml(12) + boughtHtml(bought);
 }
 // Pozycje odhaczone przed chwilą na tym telefonie: jeszcze widoczne (przekreślone). Znikają razem, GONE_MS po ostatnim
 // stuknięciu, żeby przy szybkim odhaczaniu kilku rzeczy lista nie przesuwała się pod palcem.
@@ -1370,6 +1371,7 @@ function shortcutSheet() {
 // Wpisy starsze niż tydzień usuwaj stąd przy kolejnej zmianie (aplikacja i tak ich już nie pokazuje).
 // Pola: d – data publikacji (czas polski), ic – ikona, t – tytuł, x – opis, go – ekran albo @akcja, hello – część startu Domownika.
 const CHANGES = [
+  { d: '2027-01-01T12:12', ic: 'cart', t: 'Ostatnio na liście', x: 'Pod listą zakupów i po stuknięciu + są rzeczy, które ostatnio na niej były. Jedno stuknięcie dopisuje je z poprzednią ilością.', go: 'lista' },
   { d: '2027-01-01T10:43', ic: 'palette', t: 'Nowe kolory i obrazki', x: 'Cieplejsze tło, wyraźniejsze przyciski i kolorowe obrazki przy produktach, zadaniach i przepisach. Poprzednie kolory znajdziesz w Więcej → Wygląd.', go: '@look' },
   { d: '2027-01-01T10:32', ic: 'clean', t: 'Zadania w kolorach domowników', x: 'Kafelek zadania ma teraz odcień osoby, która je wykonuje. Kolor zmienisz w ustawieniach domu: stuknij kółko z inicjałem przy imieniu.', go: 'zadania' },
 ];
@@ -1754,6 +1756,15 @@ function readEntry(raw) {
   if (pq.n == null || Object.values(S.products).some(p => !p.pantry && (fold(p.name).includes(q) || (p.kw || []).some(k => k.includes(q))))) return { q, pq: null, text: raw };
   return { q: fold(pq.text), pq, text: pq.text };
 }
+// „Ostatnio na liście”: jedno stuknięcie dopisuje z ostatnią ilością; w trybie porządków usuwa z podpowiedzi
+function recentsHtml(max) {
+  const all = L.recents(150); if (!all.length) { ui.recEdit = false; return ''; }
+  const xs = all.slice(0, ui.recAll ? 150 : max), ed = ui.recEdit;
+  return `<section class="rec" aria-label="Ostatnio na liście"><div class="rec-h"><b>${ed ? 'Stuknij, żeby usunąć z podpowiedzi' : 'Ostatnio na liście'}</b><button type="button" class="btn sm ghost" data-act="rec-edit">${ed ? 'Gotowe' : 'Edytuj'}</button></div><div class="rec-c">${xs.map(r => {
+    const p = S.products[r.pid], lab = p && r.qty > 0 ? buyText(p, r.qty) : '', a = ed ? `data-act="rec-del" data-key="${esc(r.key)}"` : p ? `data-act="pick" data-r="1" data-pid="${esc(r.pid)}" data-q="${r.qty || ''}" data-l="${esc(lab)}"` : `data-act="pick-r" data-r="1" data-n="${esc(r.name)}"`;
+    return `<button type="button" class="rchip" ${a} aria-label="${ed ? 'Usuń z podpowiedzi' : 'Dopisz'}: ${esc(r.name)}${lab && !ed ? ', ' + esc(lab) : ''}"><i aria-hidden="true">${productPic(r.name, catOfItem(r.name, p))[0]}</i><span>${esc(r.name)}</span><b aria-hidden="true">${ed ? '✕' : '+'}</b></button>`;
+  }).join('')}${all.length > xs.length ? `<button type="button" class="rchip more" data-act="rec-all">Pokaż więcej (${all.length - xs.length})</button>` : ''}</div></section>`;
+}
 // puste pole: rzeczy, które zwykle kupujecie (z paragonów), a których nie ma na liście – jedno stuknięcie dopisuje
 function usualsHtml() {
   const us = L.usuals(8); if (!us.length) return '';
@@ -1763,9 +1774,10 @@ function usualsHtml() {
     return `<button type="button" class="sg" ${p ? `data-act="pick" data-pid="${esc(u.pid)}" data-q="${u.qty}" data-l="${esc(lab)}"` : `data-act="pick-r" data-n="${esc(u.name + (u.qty > 1 ? ` × ${u.qty}` : ''))}"`}><span><b>${esc(u.name)}${lab ? ` <i class="qtag">${esc(lab)}</i>` : ''}</b><small>ostatnio ${dPL(u.last)}${u.due >= 1 ? ' · chyba pora' : ''}</small></span>${best ? `<span class="sg-p">od ${zl(best.pr.p)}${p.loose ? '/' + (p.unit === 'kg' ? 'kg' : p.unit) : ''}<small class="store ${best.s}">${SN[best.s]}${best.pr.promo ? ' · promocja' : ''}</small></span>` : ''}</button>`;
   }).join('');
 }
+function redrawRec() { if (ui.sheet?.type === 'listq') renderSugg(); else if (ui.tab === 'lista') renderList(); }
 function renderSugg() {
   const box = $('#sugg'); if (!box) return; const raw = $('#manual')?.value.trim() || '';
-  if (fold(raw).length < 2) { box.innerHTML = usualsHtml(); return; }
+  if (fold(raw).length < 2) { box.innerHTML = recentsHtml(16) + usualsHtml(); return; }
   const { q, pq } = readEntry(raw); if (q.length < 2) { box.innerHTML = ''; return; }
   const hits = listHits(q)
     .map(p => ({ p, s: fold(p.name).split(/\s+/).includes(q) ? -1 : fold(p.name).startsWith(q) ? 0 : fold(p.name).split(/\s+/).some(w => w.startsWith(q)) ? 1 : fold(p.name).includes(q) ? 2 : 3 }))
@@ -1917,7 +1929,10 @@ document.addEventListener('click', async e => {
     case 'tq-when': case 'tq-who': { const st = ui.sheet; if (st?.type !== 'taskq') break; if (a === 'tq-when') st.when = d.k || ''; else st.who = d.id || '';
       t.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === t)); $('#task-q')?.focus(); break; }
     case 'tq-more': { const st = ui.sheet || {}; ui.sheet = { type: 'task', f: { title: cleanT($('#task-q')?.value || '', 200), notes: '', list_id: realList(), assignee: st.who || '', due: whenDate(st.when) || '', repeat: '', rotate: false } }; drawSheet(); break; }
-    case 'list-quick': ui.sheet = { type: 'listq' }; drawSheet(); break;
+    case 'rec-edit': ui.recEdit = !ui.recEdit; redrawRec(); break;
+    case 'rec-all': ui.recAll = true; redrawRec(); break;
+    case 'rec-del': write({ t: 'hh_recent', kind: 'delete', match: { key: d.key } }); redrawRec(); break;
+    case 'list-quick': ui.recEdit = false; ui.sheet = { type: 'listq' }; drawSheet(); break;
     case 'stock-quick': ui.sheet = { type: 'stockq' }; drawSheet(); renderStockSugg(); break;
     case 'receipt-add': $('#rfile').click(); break;
     case 'task-edit': ui.sheet = { type: 'task', id: d.id }; drawSheet(); break;
@@ -1957,9 +1972,9 @@ document.addEventListener('click', async e => {
     case 'mem-ask': ui.sheet.confirmRm = d.id; drawSheet(); break;
     case 'mem-cancel': ui.sheet.confirmRm = null; drawSheet(); break;
     case 'mem-rm': busy(t, () => removeMember(d.id)); break;
-    case 'pick-r': write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: String(d.n).slice(0, 200), member: ui.member || null }] }, `Dodano: ${d.n}`); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
+    case 'pick-r': { write({ t: 'list_items', kind: 'insert', rows: [{ id: newId(), manual: true, name: String(d.n).slice(0, 200), member: ui.member || null }] }, `Dodano: ${d.n}`); const m = $('#manual'); if (m) { const f = document.activeElement === m; m.value = ''; renderSugg(); if (f || !d.r) m.focus(); } break; }
     case 'list-view': ui.listView = d.k; lsSet('listView', d.k); renderList(); break;
-    case 'pick': addOwn(d.pid, +d.q || 0, d.l || ''); $('#manual').value = ''; renderSugg(); $('#manual').focus(); break;
+    case 'pick': { addOwn(d.pid, +d.q || 0, d.l || ''); const m = $('#manual'); if (m) { const f = document.activeElement === m; m.value = ''; renderSugg(); if (f || !d.r) m.focus(); } break; }
     case 'own-inc': addOwn(d.pid); break;
     case 'own-dec': { const own = S.list_items.filter(x => x.product_id === d.pid && !x.recipe_id && !x.manual && !x.done); const last = own[own.length - 1]; if (last) write({ t: 'list_items', kind: 'delete', match: { id: last.id } }); break; }
     case 'del-item': if (ui.sheet?.type === 'item') closeSheet(); write({ t: 'list_items', kind: 'delete', match: { id: d.id } }); break;
@@ -2062,8 +2077,8 @@ document.addEventListener('change', e => {
   if (e.target.classList?.contains('pu-k')) { pushSet({ [e.target.dataset.k]: e.target.checked }); return; }
  if (e.target.id === 'te-repeat' && ui.sheet?.type === 'task') { readTaskForm(); drawSheet(); return; } if (e.target.id === 'rfile' && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ''; importReceipt(fs); } });
 // stuknięcie w podpowiedź albo „Dodaj” na liście zakupów nie chowa klawiatury: przycisk nie przejmuje fokusu
-document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
-document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('#sugg .sg, #sugg .rchip, #f-manual button, #stsugg .sg, #f-stock button')) e.preventDefault(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(renderRecipes, 220); }
   else if (e.target.id === 'manual') renderSugg();
@@ -2164,7 +2179,7 @@ async function rotateKey() {
   forget(house.key); const h = { key: data.secret, name: house.name }; remember(h); lsSet('house', h); lsSet('rotated', true);
   location.replace(`${appUrl()}?dom=${h.key}#przepisy`);
 }
-const EXPORT_ORDER = { hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
+const EXPORT_ORDER = { hh_recent: ['key'], hh_colors: ['person'], hh_bad_offers: ['product_id', 'store'], hh_own_recipes: ['created_at', 'id'], feedback: ['created_at', 'id'], hh_stock: ['created_at', 'id'], hh_meals: ['day', 'id'], hh_board: ['created_at', 'id'], hh_task_lists: ['created_at', 'id'], hh_tasks: ['created_at', 'id'], hh_task_log: ['created_at', 'id'], hh_aliases: ['raw'], hh_members: ['created_at', 'id'], recipe_requests: ['created_at', 'id'], hh_recipes: ['recipe_id'], reactions: ['recipe_id', 'member'], list_items: ['created_at', 'id'], freezer: ['id'], hh_prices: ['product_id', 'store'], receipts: ['bought_on', 'id'], receipt_items: ['id'], hh_settings: ['household_id'] };
 async function exportData() {
   try {
     const out = { aplikacja: 'Domownik', wyeksportowano: new Date().toISOString(), dom: house.name, tabele: {} };
