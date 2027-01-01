@@ -483,7 +483,8 @@ body.fab-on .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 .dock{position:fixed;z-index:7;left:max(18px,calc((100vw - 640px) / 2 + 18px),env(safe-area-inset-left,0px));bottom:calc(102px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:calc(100vw - 104px)}
 .dock[hidden]{display:none}
 .dock .kseg,.dk{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 22px rgba(30,27,75,.18);height:50px}
-:root[data-theme="dark"] :is(.dock .kseg,.dk){background:color-mix(in srgb,var(--surface) 84%,var(--ink));border-color:color-mix(in srgb,var(--surface) 65%,var(--ink))}
+:root[data-theme="dark"] :is(.dock .kseg,.dk){background:color-mix(in srgb,var(--bg) 84%,#fff);border-color:color-mix(in srgb,var(--bg) 70%,#fff)}
+:root[data-theme="dark"] .dock .kseg button{color:var(--ink)}:root[data-theme="dark"] .dock .kseg button[aria-pressed="true"]{color:var(--accent)}
 .dock .kseg{display:flex;padding:4px;gap:2px}
 .dock .kseg button{border:0;background:none;border-radius:14px;padding:0 11px;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
 .dock .kseg button[aria-pressed="true"]{background:var(--soft);color:var(--accent)}
