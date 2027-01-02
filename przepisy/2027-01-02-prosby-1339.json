@@ -1,0 +1,91 @@
+{
+  "opis": "Prośby z aplikacji: jajka faszerowane tuńczykiem i jajka faszerowane szpinakiem (Ania Gotuje)",
+  "products": [],
+  "recipes": [
+    {
+      "id": "jajka-faszerowane-tunczykiem-ania-gotuje",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Jajka faszerowane tuńczykiem z papryką i ogórkiem",
+      "base": 16,
+      "minutes": 30,
+      "freezer": false,
+      "sides": "pieczywo, świeże zioła do dekoracji",
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/jajka-faszerowane-tunczykiem",
+      "orig": {
+        "yield": "16 połówek jajek faszerowanych",
+        "items": [
+          "8 średnich jajek",
+          "puszka tuńczyka z puszki - pojemność 185 g",
+          "pół czerwonej papryki - 80 g",
+          "2 ogórki konserwowe - 50 g",
+          "małą czerwona cebula - 50 g",
+          "2 łyżki majonezu",
+          "łyżeczka musztardy np. Dijon"
+        ]
+      },
+      "ingredients": [
+        { "pid": "jajka", "amt": 8, "unit": "szt" },
+        { "pid": "tunczyk", "amt": 185, "unit": "g" },
+        { "pid": "papryka", "amt": 80, "unit": "g" },
+        { "pid": "ogorki_konserwowe", "amt": 2, "unit": "szt" },
+        { "pid": "cebula_czerwona", "amt": 50, "unit": "g" },
+        { "pid": "majonez", "amt": 2, "unit": "łyżka" },
+        { "pid": "musztarda", "amt": 1, "unit": "łyżeczka" },
+        { "pid": "sol", "amt": 1, "unit": "szczypta" },
+        { "pid": "pieprz", "amt": 1, "unit": "szczypta" }
+      ],
+      "steps": [
+        "Włóż jajka do garnka z zimną wodą i zagotuj. Od chwili wrzenia gotuj je na małym ogniu około 9 minut. Warto ugotować 1–2 jajka więcej na wypadek pęknięcia.",
+        "Przełóż jajka do zimnej wody, a gdy przestygną, obtłucz i obierz. Przekrój każde wzdłuż na pół i wyjmij żółtka do miski.",
+        "Paprykę oczyść z nasion i pokrój w bardzo drobną kostkę. Tak samo drobno posiekaj ogórki konserwowe i czerwoną cebulę.",
+        "Tuńczyka dokładnie odsącz. Dodaj go do żółtek razem z warzywami, majonezem i musztardą, po czym wymieszaj na jednolitą pastę.",
+        "Dopraw pastę solą i pieprzem, a jeśli lubisz, odrobiną chrzanu. Nałóż ją łyżeczką na połówki białek i udekoruj świeżymi ziołami. Trzymaj w lodówce do podania."
+      ]
+    },
+    {
+      "id": "jajka-faszerowane-szpinakiem-ania-gotuje",
+      "meal": "przekaska",
+      "category": "wege",
+      "name": "Jajka faszerowane szpinakiem z cytryną",
+      "base": 10,
+      "minutes": 25,
+      "freezer": false,
+      "sides": "pieczywo, pokruszona feta albo ricotta do posypania",
+      "inspired_by": "Ania Gotuje",
+      "source_url": "https://aniagotuje.pl/przepis/jajka-faszerowane-szpinakiem",
+      "orig": {
+        "yield": "10 połówek jajek faszerowanych",
+        "items": [
+          "5 średniej wielkości jajek ugotowanych na twardo",
+          "100 g szpinaku świeżego baby - dwie duże garście",
+          "2 pełne łyżki dobrej jakości majonezu - około 60 g",
+          "1 łyżeczka świeżo wyciśniętego soku z cytryny",
+          "po sporej szczypcie soli i pieprzu",
+          "ewentualnie do posypania: ser ricotta lub ser feta"
+        ]
+      },
+      "ingredients": [
+        { "pid": "jajka", "amt": 5, "unit": "szt" },
+        { "pid": "szpinak", "amt": 100, "unit": "g" },
+        { "pid": "majonez", "amt": 60, "unit": "g" },
+        { "pid": "cytryna", "amt": 0.25, "unit": "szt" },
+        { "pid": "sol", "amt": 1, "unit": "szczypta" },
+        { "pid": "pieprz", "amt": 1, "unit": "szczypta" }
+      ],
+      "steps": [
+        "Ugotuj jajka na twardo w osolonej wodzie, około 8 minut od zagotowania. Zahartuj je w bardzo zimnej wodzie, obierz i przekrój wzdłuż na połówki. Żółtka przełóż do osobnej miski.",
+        "Szpinak umyj i osusz. Wrzuć go na suchą patelnię i trzymaj na małym ogniu, aż zwiędnie. Odciśnij nadmiar wody.",
+        "Połącz szpinak z żółtkami i majonezem. Rozgnieć widelcem, jeśli wolisz farsz z kawałkami, albo zmiksuj blenderem na gładki krem.",
+        "Wyciśnij sok z cytryny i dodaj łyżeczkę do farszu. Dopraw solą i pieprzem do smaku.",
+        "Nałóż farsz na połówki białek łyżeczką albo rękawem cukierniczym. Możesz posypać je pokruszoną fetą lub ricottą i udekorować listkiem szpinaku.",
+        "Jajka możesz przygotować dzień wcześniej i trzymać w lodówce pod przykryciem."
+      ]
+    }
+  ],
+  "prosby": [
+    { "id": "de3da45f-1728-4bc1-ba43-01f650a328fc", "status": "gotowe", "recipe_ids": ["jajka-faszerowane-tunczykiem-ania-gotuje"] },
+    { "id": "7c861657-4e78-4cdb-9641-f3964a9fe2ef", "status": "gotowe", "recipe_ids": ["jajka-faszerowane-szpinakiem-ania-gotuje"] }
+  ]
+}
